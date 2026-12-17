@@ -102,7 +102,7 @@ Det kör en vanlig installationsguide – welcome, licence, setup type, optional
 Till och med version 26.05.1 hette 7zSTAR 7-ZSTar. Installera 26.06.1 ovanpå med paketet av samma slag – `.msi` över `.msi`, `-user.msi` över `-user.msi` – så ersätter det den gamla versionen; du behöver inte avinstallera först. Programmet flyttar till `Program Files\7zSTAR` (med paketet per användare till `%LOCALAPPDATA%\Programs\7zSTAR`), och dess registernycklar, filtypernas ProgID:n och Windows 11-paketet byter namn på motsvarande sätt:
 
 - **Inställningarna** – filhanterarens layout, standardvalen för komprimering och uppackning, alternativen för högerklicksmenyn – kopieras från `HKCU\Software\7-ZSTar` till `HKCU\Software\7zSTAR` första gången varje konto använder 7zSTAR. Den gamla nyckeln lämnas kvar.
-- **Filassociationerna måste ställas in på nytt.** Installationsprogrammet tar bort det installerande kontots gamla `7-ZSTar.<ext>`-ProgID:n som pekar på det borttagna programmet, och `.msi` för alla användare även de som ställts in för alla användare; ställ in formaten igen enligt beskrivningen [nedan](#filassociationer-och-vad-avinstallationen-gör-med-dem). Andra konton behåller sina gamla poster tills de gör samma sak.
+- **Filassociationerna måste ställas in på nytt.** Installationsprogrammet tar bort det installerande kontots gamla `7-ZSTar.<ext>`-ProgID:n som pekar på det borttagna programmet, och `.msi` för alla användare tar även bort de som ställts in för alla användare; ställ in formaten igen enligt beskrivningen [nedan](#filassociationer-och-vad-avinstallationen-gör-med-dem). Andra konton behåller sina gamla poster tills de gör samma sak.
 - Den portabla `.zip`-filen packas upp till en ny mapp; ta bort den gamla själv.
 
 ### Högerklicksmenyn i Windows 11
