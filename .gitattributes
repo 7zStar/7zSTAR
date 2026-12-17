@@ -41,6 +41,11 @@ makefile.7zstar.gcc text eol=lf
 # 7zSTAR: shell scripts must stay LF - with CRLF the shebang line becomes
 # "bash\r" and the script dies with "bad interpreter" on Linux.
 *.sh text eol=lf
+# 7zSTAR: GitHub's workflows and settings are read from the repository, never
+# from a Windows checkout, and they are edited with GitHub's own LF tooling in
+# mind; keep the working copy LF too so a diff against what GitHub shows is
+# clean (ZST-340). The stored content was LF already.
+.github/** text eol=lf
 
 # Upstream's own rules (added in 26.03).
 *.dsp text eol=crlf
