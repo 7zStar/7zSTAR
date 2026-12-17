@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the [latest release](https://github.com/7zStar/7-ZSTar/releases/latest)
+Only the [latest release](https://github.com/7zStar/7zSTAR/releases/latest)
 is supported. A fix ships as a new release; older releases are not patched, so
 if you are on one, update first and check whether the problem is still there.
 
@@ -11,7 +11,7 @@ if you are on one, update first and check whether the problem is still there.
 Please do not report a vulnerability in a public issue, discussion or pull
 request. Use GitHub's private vulnerability reporting instead:
 
-1. Open the repository's main page, <https://github.com/7zStar/7-ZSTar>.
+1. Open the repository's main page, <https://github.com/7zStar/7zSTAR>.
 2. Click the **Security and quality** tab. If you cannot see it, open the
    **⋯** dropdown menu and choose it there.
 3. Click **Report a vulnerability** and fill in the form.
@@ -25,7 +25,7 @@ way to reach the maintainers. Do not describe the vulnerability in it.
 
 ### What to include
 
-- The 7-ZSTar version (from **Help > About**, or the package file name), the
+- The 7zSTAR version (from **Help > About**, or the package file name), the
   package (`.msi`, `-user.msi` or `.zip`), the architecture, and your Windows
   version.
 - What goes wrong and what an attacker gains from it: code execution, a file
@@ -36,8 +36,8 @@ way to reach the maintainers. Do not describe the vulnerability in it.
   Please do not post such a file publicly. A command line that makes it happen
   is also enough.
 - If you know where the cause is, say so. In particular, say whether it looks
-  like it comes from code 7-ZSTar took from another project (zstd, brotli, lz4,
-  lizard, fast-lzma2, or upstream 7-Zip itself) rather than from what 7-ZSTar
+  like it comes from code 7zSTAR took from another project (zstd, brotli, lz4,
+  lizard, fast-lzma2, or upstream 7-Zip itself) rather than from what 7zSTAR
   added, so the fix can also reach that project.
 
 ## What is not a vulnerability

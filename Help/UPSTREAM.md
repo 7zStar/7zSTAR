@@ -43,7 +43,7 @@ available here, and decompiling to rebrand would mean maintaining a fork of
 ## What that means for readers
 
 The help file describes **7-Zip's** interface and options, and says "7-Zip"
-throughout. Everything it documents that 7-ZSTar inherited behaves the same
+throughout. Everything it documents that 7zSTAR inherited behaves the same
 way; what this fork adds - zstd/brotli/lz4/lz5/lizard compression, the
 one-step `tar.*` formats - it does not mention at all. `README.md` and
 `CHANGELOG.md` are the reference for those, and the README's *Documentation*
