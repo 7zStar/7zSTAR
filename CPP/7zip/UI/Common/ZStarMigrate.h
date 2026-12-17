@@ -158,13 +158,16 @@ inline void ZStar_MigrateUserSettings()
 {
   // 0 = not started, 1 = running, 2 = done. A function-local static in an
   // inline function is one object per module, however many files include it.
+  // Every read goes through an interlocked call as well: on ARM64 a plain
+  // volatile load has no ordering guarantee (MSVC warning C4746, an error
+  // under -WX). Comparing 2 with 2 reads the value without changing it.
   static volatile LONG s_state = 0;
-  if (s_state == 2)
+  if (InterlockedCompareExchange(&s_state, 2, 2) == 2)
     return;
   if (InterlockedCompareExchange(&s_state, 1, 0) != 0)
   {
     // Another thread is copying; wait so this one does not read defaults.
-    while (s_state != 2)
+    while (InterlockedCompareExchange(&s_state, 2, 2) != 2)
       Sleep(1);
     return;
   }
