@@ -231,7 +231,8 @@ serta paket Windows 11-nya ikut berganti nama:
   lama dibiarkan di tempatnya.
 - **Asosiasi file harus diatur ulang.** Penginstal menghapus ProgID
   `7-ZSTar.<ext>` lama milik akun yang menginstal, yaitu yang menunjuk ke
-  program yang sudah dihapus; atur ulang formatnya seperti dijelaskan
+  program yang sudah dihapus, dan `.msi` untuk semua pengguna juga menghapus
+  yang disetel untuk semua pengguna; atur ulang formatnya seperti dijelaskan
   [di bawah](#asosiasi-file-dan-dampak-uninstal-terhadapnya). Akun lain tetap
   menyimpan entri lamanya sampai mereka melakukan hal yang sama.
 - `.zip` portabel diekstrak ke folder baru; hapus sendiri folder lamanya.
@@ -293,7 +294,13 @@ terdaftar, sehingga hanya menu klasik di bawah *Tampilkan opsi lainnya* yang mun
 pengujian, `msiexec /i ... /qn` dari sesi SSH (sesi 0) selesai dengan kode 0
 sementara `Setup-ShellIntegration.ps1` melaporkan `registration failed: 0x80070005`
 (akses ditolak); `.msi` yang sama yang diinstal dari sesi konsol Administrator
-terdaftar secara normal.
+terdaftar secara normal. Sejak 26.06.1, log `%TEMP%\7zSTAR-shell-setup.log`
+milik akun yang menginstal menyatakannya secara gamblang. Untuk menambahkan
+entri itu belakangan, masuk (sign-in) ke desktop dengan akun tersebut lalu
+perbaiki 7zSTAR (*Pengaturan > Aplikasi > Aplikasi terinstal*, 7zSTAR, *Ubah*,
+*Repair*; atau `msiexec /fa 7zSTAR-<version>-<arch>.msi`), atau jalankan skrip
+di atas dengan `-Register`. Diuji dengan `msiexec /fa` dari sesi konsol: paket
+yang tidak terdaftar lewat instalasi SSH kini terdaftar.
 
 `-Status` mencetak apa yang sudah dan belum terpasang.
 

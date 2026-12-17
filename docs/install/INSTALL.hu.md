@@ -138,9 +138,11 @@ Windows 11-es csomagja is új nevet kap:
   először használja a 7zSTAR-t. A régi kulcs a helyén marad.
 - **A fájltársításokat újra be kell állítani.** A telepítő eltávolítja a
   telepítő fióknak azokat a régi `7-ZSTar.<ext>` ProgID-jait, amelyek az
-  eltávolított programra mutatnak; állítsd be újra a formátumokat a
-  [lent](#fájltársítások-és-mit-tesz-velük-az-eltávolítás) leírtak szerint. A
-  többi fiók megtartja a régi bejegyzéseit, amíg ugyanezt meg nem teszi.
+  eltávolított programra mutatnak, a minden felhasználónak szóló `.msi` pedig
+  a minden felhasználó számára beállítottakat is; állítsd be újra a
+  formátumokat a [lent](#fájltársítások-és-mit-tesz-velük-az-eltávolítás)
+  leírtak szerint. A többi fiók megtartja a régi bejegyzéseit, amíg ugyanezt
+  meg nem teszi.
 - A hordozható `.zip` új mappába csomagolódik ki; a régit neked kell törölnöd.
 
 ### A Windows 11 jobb gombos menüje
@@ -170,7 +172,25 @@ A csomagregisztráció felhasználónkénti, és a telepítő csak annak futtatj
 - Az eltávolítás csak annak vonja vissza a regisztrációt, aki az eltávolítást végzi. Ha valaki más regisztrálta, az ő regisztrációja túléli az eltávolítást, és egy már nem létező mappára mutat; az a fiók a
   `Get-AppxPackage 7zSTAR | Remove-AppxPackage` paranccsal törli.
 
-**Ismert korlátozás: az első szintű menü csak akkor regisztrálódik, ha a telepítés interaktív, bejelentkezett munkamenetben fut.** A minden felhasználónak szóló `.msi` telepítése távoli vagy nem interaktív munkamenetből – SSH-n keresztül, vagy felügyeleti eszközből végzett csendes telepítéssel – továbbra is sikert jelez, de a Windows 11-es csomag nem regisztrálódik, ezért csak a klasszikus menü jelenik meg a *További lehetőségek megjelenítése* alatt. A tesztben az `msiexec /i ... /qn` SSH-munkamenetből (0. munkamenet) 0-val lépett ki, miközben a `Setup-ShellIntegration.ps1` `registration failed: 0x80070005` üzenetet jelentett (hozzáférés megtagadva); ugyanez az `.msi` egy rendszergazda konzolmunkamenetéből telepítve normálisan regisztrált.
+**Ismert korlátozás: az első szintű menü csak akkor regisztrálódik, ha a
+telepítés interaktív, bejelentkezett munkamenetben fut.** A minden
+felhasználónak szóló `.msi` telepítése távoli vagy nem interaktív
+munkamenetből – SSH-n keresztül, vagy felügyeleti eszközből végzett csendes
+telepítéssel – továbbra is sikert jelez, de a Windows 11-es csomag nem
+regisztrálódik, ezért csak a klasszikus menü jelenik meg a *További
+lehetőségek megjelenítése* alatt. A tesztben az `msiexec /i ... /qn`
+SSH-munkamenetből (0. munkamenet) 0-val lépett ki, miközben a
+`Setup-ShellIntegration.ps1` `registration failed: 0x80070005` üzenetet
+jelentett (hozzáférés megtagadva); ugyanez az `.msi` egy rendszergazda
+konzolmunkamenetéből telepítve normálisan regisztrált. A 26.06.1-es verziótól
+a telepítő fiók `%TEMP%\7zSTAR-shell-setup.log` naplója ezt szó szerint
+leírja. Ha utólag szeretnéd felvenni a bejegyzést, jelentkezz be azzal a
+fiókkal az asztalon, és javítsd meg a 7zSTAR-t (*Gépház > Alkalmazások >
+Telepített alkalmazások*, 7zSTAR, *Módosítás*, *Repair* (javítás); vagy
+`msiexec /fa 7zSTAR-<version>-<arch>.msi`), illetve futtasd a fenti szkriptet
+a `-Register` kapcsolóval. Konzolmunkamenetből `msiexec /fa` paranccsal
+kipróbálva: regisztrálta azt a csomagot, amelyet az SSH-n keresztüli telepítés
+nem.
 
 A `-Status` kiírja, mi van a helyén és mi nincs.
 

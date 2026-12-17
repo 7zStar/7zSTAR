@@ -98,7 +98,7 @@ MSI 一律安装到 `Program Files\7zSTAR`：和仅当前用户安装包不同�
 7zSTAR 在 26.05.1 及之前的版本叫 7-ZSTar。用同一类安装包直接安装 26.06.1（`.msi` 覆盖 `.msi`，`-user.msi` 覆盖 `-user.msi`）就会替换旧版本，不需要先卸载。程序改装到 `Program Files\7zSTAR`（仅当前用户安装包则是 `%LOCALAPPDATA%\Programs\7zSTAR`），注册表项、各文件类型的 ProgID 和 Windows 11 包也随之改名：
 
 - **设置**（文件管理器的布局、压缩和解压的默认值、右键菜单选项）会在每个账户第一次使用 7zSTAR 时，从 `HKCU\Software\7-ZSTar` 复制到 `HKCU\Software\7zSTAR`。旧的注册表项原样保留。
-- **文件关联需要重新设置。** 安装程序会删除执行安装的账户中指向已删除程序的旧 `7-ZSTar.<ext>` ProgID；请按[下文](#文件关联以及卸载对它们的影响)的说明重新分配格式。其他账户会保留旧条目，直到他们也这样做。
+- **文件关联需要重新设置。** 安装程序会删除执行安装的账户中指向已删除程序的旧 `7-ZSTar.<ext>` ProgID，为所有用户安装的 `.msi` 还会一并删除为所有用户设置的那些；请按[下文](#文件关联以及卸载对它们的影响)的说明重新分配格式。其他账户会保留旧条目，直到他们也这样做。
 - 免安装的 `.zip` 会解压到新文件夹，旧文件夹请自行删除。
 
 ### Windows 11 右键菜单
@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellInt
 - 同一台电脑上的第二个账户，只有传统右键菜单，直到它用同一个脚本加上 `-Register` 运行为止。
 - 卸载时，只会替执行卸载的人取消注册。如果是别人注册的，他的注册在卸载后依然存在，并指向一个已经不存在的文件夹；那个账户用 `Get-AppxPackage 7zSTAR | Remove-AppxPackage` 清除它。
 
-**已知限制：只有在交互式、已登录的会话中安装时，才会注册第一级菜单。** 通过远程或非交互式会话安装为所有用户安装的 `.msi`（经由 SSH，或管理工具的静默部署），仍然会报告成功，但 Windows 11 包没有注册，所以只会出现“显示更多选项”下面的传统右键菜单。测试中，从 SSH 会话（会话 0）运行 `msiexec /i ... /qn`，退出码是 0，而 `Setup-ShellIntegration.ps1` 报告了 `registration failed: 0x80070005`（拒绝访问）；同一个 `.msi` 从管理员的控制台会话安装，就能正常注册。
+**已知限制：只有在交互式、已登录的会话中安装时，才会注册第一级菜单。** 通过远程或非交互式会话安装为所有用户安装的 `.msi`（经由 SSH，或管理工具的静默部署），仍然会报告成功，但 Windows 11 包没有注册，所以只会出现“显示更多选项”下面的传统右键菜单。测试中，从 SSH 会话（会话 0）运行 `msiexec /i ... /qn`，退出码是 0，而 `Setup-ShellIntegration.ps1` 报告了 `registration failed: 0x80070005`（拒绝访问）；同一个 `.msi` 从管理员的控制台会话安装，就能正常注册。从 26.06.1 起，执行安装的账户的日志 `%TEMP%\7zSTAR-shell-setup.log` 会直接写明这一点。要事后补上这个条目，请用该账户在桌面登录，然后修复 7zSTAR（在“设置 > 应用 > 安装的应用”中找到 7zSTAR，点“修改”，再点 *Repair*；或运行 `msiexec /fa 7zSTAR-<version>-<arch>.msi`），或者用 `-Register` 运行上述脚本。已在控制台会话中实测 `msiexec /fa`：它注册了 SSH 安装没有注册上的包。
 
 `-Status` 会打印出哪些项目已就位、哪些没有。
 

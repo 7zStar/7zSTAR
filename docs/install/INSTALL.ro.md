@@ -170,8 +170,9 @@ sunt redenumite în mod corespunzător:
   cont folosește 7zSTAR. Cheia veche rămâne la locul ei.
 - **Asocierile de fișiere trebuie setate din nou.** Programul de instalare
   elimină vechile ProgID-uri `7-ZSTar.<ext>` ale contului care instalează,
-  cele care indică spre programul eliminat; setați din nou formatele așa cum
-  este descris
+  cele care indică spre programul eliminat, iar `.msi`-ul pentru toți
+  utilizatorii le elimină și pe cele setate pentru toți utilizatorii; setați
+  din nou formatele așa cum este descris
   [mai jos](#asocieri-de-fișiere-și-efectul-dezinstalării-asupra-lor).
   Celelalte conturi își păstrează intrările vechi până fac la fel.
 - Arhiva `.zip` portabilă se extrage într-un folder nou; pe cel vechi
@@ -232,7 +233,14 @@ este înregistrat, așa că apare doar meniul clasic de sub *Afișați mai multe
 test, `msiexec /i ... /qn` dintr-o sesiune SSH (sesiunea 0) s-a încheiat cu 0, în timp ce
 `Setup-ShellIntegration.ps1` a raportat `registration failed: 0x80070005`
 (Access is denied.); același `.msi` instalat din sesiunea de consolă a unui Administrator
-s-a înregistrat normal.
+s-a înregistrat normal. Începând cu 26.06.1, jurnalul
+`%TEMP%\7zSTAR-shell-setup.log` al contului care instalează spune acest lucru
+explicit. Pentru a adăuga intrarea ulterior, conectați-vă la desktop cu acel
+cont și reparați 7zSTAR (*Setări > Aplicații > Aplicații instalate*, 7zSTAR,
+*Modificare*, *Repair*; sau `msiexec /fa 7zSTAR-<version>-<arch>.msi`) ori
+rulați scriptul de mai sus cu `-Register`. Testat cu `msiexec /fa` din
+sesiunea de consolă: a înregistrat pachetul pe care instalarea prin SSH nu îl
+înregistrase.
 
 `-Status` afișează ce este și ce nu este configurat.
 
