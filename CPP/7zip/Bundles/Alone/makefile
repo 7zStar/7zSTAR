@@ -326,7 +326,7 @@ LZ5_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LZ5_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lizard 2.1.0 (C/lizard/) + mcmilk's MT wrapper
+# 7-ZSTar: M6a -- vendored lizard 2.2.0 (C/lizard/) + mcmilk's MT wrapper
 # (C/zstdmt/lizard-mt_*.c); see the matching, more detailed comment in
 # ../Format7zF/Arc.mak.
 LIZARD_ENC_OBJS = \

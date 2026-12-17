@@ -432,7 +432,7 @@ LZ5_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LZ5_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lizard 2.1.0 (C/lizard/, UPSTREAM.txt: 8 objects,
+# 7-ZSTar: M6a -- vendored lizard 2.2.0 (C/lizard/, UPSTREAM.txt: 8 objects,
 # core codec + its own vendored FSE/HUF entropy backend) + mcmilk's MT
 # wrapper (C/zstdmt/lizard-mt_*.c). zstd-mt_threading.obj already linked via
 # LZ4_ENC_OBJS above, not repeated here.
