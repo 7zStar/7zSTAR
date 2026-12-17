@@ -70,9 +70,15 @@ about what the intersection does not show.
 Then, on `main` (or a branch cut from it) with a clean working tree:
 
 ```bash
-git diff --binary upstream/<old> upstream/<new> | git apply -3
+git diff --binary --output=_tmp/upstream.patch upstream/<old> upstream/<new> -- . ":(exclude).github/workflows/build.yml"
+git apply -3 _tmp/upstream.patch
 git status                                     # unmerged paths are the conflicts
 ```
+
+Note: write the patch to a file instead of piping through PowerShell 5.1,
+whose pipeline re-encodes binary diffs and corrupts them; exclude
+`.github/workflows/build.yml` because 7-ZSTar maintains its own workflow
+under that path.
 
 `--binary` puts upstream's binary files in the patch; without it they come
 through as "Binary files differ" and cannot be applied. `-3` merges each
@@ -375,7 +381,7 @@ upstream's and check the gap by hand.**
 ### 3.3 The shell-extension CLSID has more sites than `installer/GUIDS.md` lists
 
 `GUIDS.md` names four places for `{E9471EF7-A2B2-46B9-95AB-E4421B50C777}`.
-The full set is ten, from `git grep -il "E9471EF7"`:
+The full set is nine, from `git grep -il "E9471EF7"`:
 
 - `installer/7-ZSTar.wxs` (the `ShellExtId` define)
 - **`installer/sparse/AppxManifest.xml`** — twice, once in
@@ -384,8 +390,7 @@ The full set is ten, from `git grep -il "E9471EF7"`:
   Windows 11 first-level context menu; get it wrong and that menu silently
   loses the entry while the classic one keeps working, which makes it look
   like a Windows problem rather than a typo.
-- `DOC/7zip.wxs` (upstream's own installer definition, one line swapped)
-- `CPP/7zip/Guid.txt` (the ledger)
+- `CPP/7zip/Guid.txt` (the ledger; `DOC/7zip.wxs` stays unmodified against upstream)
 - `CPP/7zip/UI/Explorer/DllExportsExplorer.cpp` (the `DEFINE_GUID` - a binary
   struct, so a search for the dashed form will not find it in that shape)
 - `CPP/7zip/UI/Explorer/RegistryContextMenu.cpp`

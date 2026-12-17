@@ -1,5 +1,20 @@
 # 7-ZSTar Changelog
 
+## 26.06.1 (unreleased)
+
+- **Now based on 7-Zip 26.06** (commit
+  [d3296e3](https://github.com/ip7z/7zip/commit/d3296e39e1f1f92c7b41c0c3848e65640428d42d)
+  in ip7z/7zip, 2026-11-06). Brings upstream's improved support for files
+  created by the Linux `split` utility along with upstream bug and
+  vulnerability fixes. Re-vendored `Help/7-zip.chm` from the 26.06 binary
+  release; `Lang/` and `LICENSE-7-Zip.txt` were also refreshed from the 26.06
+  MSI and are unchanged from 26.05.
+- **zstd 1.6.0** (was 1.5.7; `C/zstd/`).
+- **lz4 1.11.1** (was 1.10.0; `C/lz4/`).
+- **lizard 2.2.0** (was 2.1.0; `C/lizard/`): drops the previously vendored
+  post-2.1 patch `d3becc7e` (`Lizard_writeBlock()` output-bound check), which
+  is now included in 2.2.0.
+
 ## 26.05.1 (2026-11-09)
 
 Fork of 7-Zip 26.05 (commit
