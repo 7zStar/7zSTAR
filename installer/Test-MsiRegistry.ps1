@@ -22,7 +22,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File installer\Test-MsiRegistry.ps1
-    powershell -ExecutionPolicy Bypass -File installer\Test-MsiRegistry.ps1 -Msi dist\7zSTAR-26.05.1-arm64.msi
+    powershell -ExecutionPolicy Bypass -File installer\Test-MsiRegistry.ps1 -Msi dist\7zSTAR-26.06.1-arm64.msi
 #>
 [CmdletBinding()]
 param(

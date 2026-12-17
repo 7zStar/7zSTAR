@@ -1,6 +1,6 @@
 # Check that build artifacts were made from the source tree as it is now.
 #
-#   pwsh build\Assert-Fresh.ps1 installer\dist\7zSTAR-26.05.1-x64.msi
+#   pwsh build\Assert-Fresh.ps1 installer\dist\7zSTAR-26.06.1-x64.msi
 #   pwsh build\Assert-Fresh.ps1 CPP\7zip\UI\Console\x64\7z.exe CPP\7zip\Bundles\Format7zF\x64\7z.dll
 #
 # Exit code 0: every artifact matches the current source.

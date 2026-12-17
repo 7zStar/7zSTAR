@@ -42,7 +42,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File installer\Test-SparseIntegration.ps1
-    powershell -ExecutionPolicy Bypass -File installer\Test-SparseIntegration.ps1 -Msi dist\7zSTAR-26.05.1-x64.msi
+    powershell -ExecutionPolicy Bypass -File installer\Test-SparseIntegration.ps1 -Msi dist\7zSTAR-26.06.1-x64.msi
 #>
 [CmdletBinding()]
 param(
