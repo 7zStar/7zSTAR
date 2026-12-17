@@ -216,6 +216,26 @@ Windows set to another language (seen on Traditional Chinese Windows 10; the
 `.msi` is built with no other language), and its finish page has *Launch
 7zSTAR File Manager* ticked by default.
 
+### Upgrading from 7-ZSTar 26.05.1
+
+7zSTAR was called 7-ZSTar up to 26.05.1. Install 26.06.1 over it with the
+package of the same kind - the `.msi` over the `.msi`, the `-user.msi` over
+the `-user.msi` - and it replaces the old version; there is no need to
+uninstall first. The program moves to `Program Files\7zSTAR` (the per-user
+package to `%LOCALAPPDATA%\Programs\7zSTAR`), and its registry keys,
+file-type ProgIDs and Windows 11 package are renamed to match:
+
+- **Settings** - the file manager's layout, the compression and extraction
+  defaults, the right-click menu options - are copied from
+  `HKCU\Software\7-ZSTar` to `HKCU\Software\7zSTAR` the first time each
+  account uses 7zSTAR. The old key is left in place.
+- **File associations have to be set again.** The installer removes the
+  installing account's old `7-ZSTar.<ext>` ProgIDs that point at the removed
+  program; set the formats again as described
+  [below](#file-associations-and-what-uninstalling-does-to-them). Other
+  accounts keep their old entries until they do the same.
+- The portable `.zip` unpacks to a new folder; delete the old one yourself.
+
 ### The Windows 11 right-click menu
 
 On Windows 11 the entry is in the first-level menu, not buried under *Show

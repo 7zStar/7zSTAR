@@ -93,6 +93,14 @@ MSI 一律安裝到 `Program Files\7zSTAR`：和個別使用者版不同，它�
 
 它會執行一般的安裝精靈：welcome, licence, setup type, optional feature tree, finish（歡迎、授權、安裝類型、選用功能樹、完成）。安靜安裝照樣可以用，行為不變（`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`），因為 msiexec 在安靜模式下會跳過整個使用者介面流程。這個精靈只有英文，即使 Windows 設成其他語言也一樣（在繁體中文版 Windows 10 上看到的；`.msi` 沒有內建其他語言），結束頁面上的 *Launch 7zSTAR File Manager* 預設是勾選的。
 
+### 從 7-ZSTar 26.05.1 升級
+
+7zSTAR 在 26.05.1（含）以前的名稱是 7-ZSTar。用同一種安裝包直接安裝 26.06.1（`.msi` 蓋過 `.msi`，`-user.msi` 蓋過 `-user.msi`）就會取代舊版，不必先解除安裝。程式改裝到 `Program Files\7zSTAR`（個別使用者安裝包則是 `%LOCALAPPDATA%\Programs\7zSTAR`），登錄機碼、各檔案類型的 ProgID 和 Windows 11 套件也跟著改名：
+
+- **設定**（檔案管理員的版面配置、壓縮與解壓縮的預設值、右鍵選單選項）會在每個帳號第一次使用 7zSTAR 時，從 `HKCU\Software\7-ZSTar` 複製到 `HKCU\Software\7zSTAR`。舊的機碼會原樣留著。
+- **檔案關聯要重新設定。** 安裝程式會移除執行安裝的帳號中，指向已移除程式的舊 `7-ZSTar.<ext>` ProgID；請照[下文](#檔案關聯以及解除安裝對它們的影響)的說明重新指派格式。其他帳號的舊項目會一直留著，直到他們也照做為止。
+- 免安裝的 `.zip` 會解壓縮到新的資料夾，舊資料夾請自行刪除。
+
 ### Windows 11 右鍵選單
 
 在 Windows 11 上，這個項目會出現在第一層選單，而不是像官方 7-Zip 和 WinRAR 那樣仍然埋在「顯示其他選項」底下。Windows 11 只有在殼層擴充帶有套件身分時，才會把它列在那裡，所以 MSI 會在程式旁邊附上一個只有身分的小型 MSIX 套件，並在安裝時註冊它。傳統的註冊方式也照樣保留：Windows 10 與 Windows 7 的右鍵選單只有一層，沒有「顯示其他選項」，這個項目就是靠它出現在選單裡；對還原了舊式右鍵選單的人，也靠它繼續運作。

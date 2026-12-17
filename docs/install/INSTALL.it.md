@@ -97,6 +97,14 @@ L'MSI si installa in `Program Files\7zSTAR`, sempre: a differenza del pacchetto 
 
 Esegue una normale procedura guidata di installazione (welcome, licence, setup type, optional feature tree, finish: benvenuto, licenza, tipo di installazione, albero delle funzionalità opzionali, fine) e l'installazione silenziosa funziona ancora invariata (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), perché msiexec salta l'intera sequenza dell'interfaccia in modalità silenziosa. La procedura guidata è solo in inglese, anche su un Windows impostato su un'altra lingua (visto su Windows 10 in cinese tradizionale; l'`.msi` è compilato senza altre lingue), e nella sua pagina finale *Launch 7zSTAR File Manager* è spuntato per impostazione predefinita.
 
+### Aggiornamento da 7-ZSTar 26.05.1
+
+Fino alla versione 26.05.1, 7zSTAR si chiamava 7-ZSTar. Installa la 26.06.1 sopra quella vecchia con un pacchetto dello stesso tipo (l'`.msi` sull'`.msi`, l'`-user.msi` sull'`-user.msi`): la sostituisce, senza bisogno di disinstallare prima. Il programma passa in `Program Files\7zSTAR` (con il pacchetto per utente, in `%LOCALAPPDATA%\Programs\7zSTAR`), e le sue chiavi di registro, i ProgID dei tipi di file e il pacchetto per Windows 11 cambiano nome di conseguenza:
+
+- **Le impostazioni** (disposizione del file manager, valori predefiniti di compressione ed estrazione, opzioni del menu contestuale) vengono copiate da `HKCU\Software\7-ZSTar` a `HKCU\Software\7zSTAR` la prima volta che ogni account usa 7zSTAR. La vecchia chiave resta dov'è.
+- **Le associazioni di file vanno impostate di nuovo.** L'installer rimuove i vecchi ProgID `7-ZSTar.<ext>` dell'account che installa, quelli che puntano al programma rimosso; riassegna i formati come descritto [sotto](#associazioni-di-file-e-cosa-succede-disinstallando). Gli altri account conservano le vecchie voci finché non fanno lo stesso.
+- Lo `.zip` portabile si estrae in una cartella nuova; la vecchia eliminala tu.
+
 ### Il menu contestuale di Windows 11
 
 Su Windows 11 la voce è nel menu al primo livello, non nascosta sotto *Mostra altre opzioni* dove stanno ancora il 7-Zip ufficiale e WinRAR. Windows 11 elenca un'estensione della shell lì solo se arriva con un'identità di pacchetto, quindi l'MSI include accanto al programma un piccolo pacchetto MSIX con la sola identità e lo registra durante l'installazione. Viene mantenuta anche la registrazione classica. È quella che mette la voce nel menu contestuale su Windows 10 e Windows 7, il cui menu ha un solo livello e nessun *Mostra altre opzioni*, ed è quella che la fa continuare a funzionare per chi ha ripristinato il vecchio menu contestuale.

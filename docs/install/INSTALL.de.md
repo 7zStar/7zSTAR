@@ -97,6 +97,14 @@ Die MSI installiert nach `Program Files\7zSTAR` – immer: Anders als das Paket 
 
 Sie führt einen normalen Installationsassistenten aus (welcome, licence, setup type, optional feature tree, finish: Willkommen, Lizenz, Setup-Typ, Baum der optionalen Funktionen, Abschluss), und die stille Installation funktioniert weiterhin unverändert (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), weil msiexec im stillen Modus die gesamte Oberflächensequenz überspringt. Der Assistent ist nur auf Englisch, auch unter einem Windows, das auf eine andere Sprache eingestellt ist (gesehen unter Windows 10 in traditionellem Chinesisch; die `.msi` wird ohne weitere Sprache gebaut), und auf seiner Abschlussseite ist *Launch 7zSTAR File Manager* (7zSTAR-Dateimanager starten) standardmäßig angehakt.
 
+### Upgrade von 7-ZSTar 26.05.1
+
+Bis einschließlich 26.05.1 hieß 7zSTAR noch 7-ZSTar. Installieren Sie 26.06.1 einfach mit dem Paket derselben Art darüber – die `.msi` über die `.msi`, die `-user.msi` über die `-user.msi`. Die neue Version ersetzt die alte; vorher deinstallieren müssen Sie nicht. Das Programm zieht nach `Program Files\7zSTAR` um (beim Paket pro Benutzer nach `%LOCALAPPDATA%\Programs\7zSTAR`), und seine Registry-Schlüssel, die ProgIDs der Dateitypen und das Windows-11-Paket werden entsprechend umbenannt:
+
+- **Die Einstellungen** – Layout des Dateimanagers, Standardwerte fürs Komprimieren und Entpacken, Optionen des Kontextmenüs – werden von `HKCU\Software\7-ZSTar` nach `HKCU\Software\7zSTAR` kopiert, sobald ein Konto 7zSTAR zum ersten Mal benutzt. Der alte Schlüssel bleibt erhalten.
+- **Die Dateizuordnungen müssen neu festgelegt werden.** Das Installationsprogramm entfernt die alten `7-ZSTar.<ext>`-ProgIDs des installierenden Kontos, die auf das entfernte Programm zeigen. Legen Sie die Formate wie [unten](#dateizuordnungen-und-was-die-deinstallation-damit-macht) beschrieben neu fest. Andere Konten behalten ihre alten Einträge, bis sie dasselbe tun.
+- Die portable `.zip` wird in einen neuen Ordner entpackt; den alten löschen Sie selbst.
+
 ### Das Windows-11-Kontextmenü
 
 Unter Windows 11 steht der Eintrag im Menü der ersten Ebene und nicht versteckt unter *Weitere Optionen anzeigen*, wo das offizielle 7-Zip und WinRAR noch immer stehen. Windows 11 listet dort eine Shell-Erweiterung nur auf, wenn sie mit Paketidentität kommt. Deshalb liefert die MSI neben dem Programm ein kleines MSIX-Paket nur mit Identität mit und registriert es bei der Installation. Die klassische Registrierung bleibt zusätzlich erhalten. Sie bringt den Eintrag unter Windows 10 und Windows 7 ins Kontextmenü, dessen Menü nur eine Ebene hat und kein *Weitere Optionen anzeigen* kennt, und sie sorgt dafür, dass er für alle funktioniert, die das alte Kontextmenü wiederhergestellt haben.

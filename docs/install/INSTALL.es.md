@@ -97,6 +97,14 @@ El MSI se instala en `Program Files\7zSTAR`, siempre: a diferencia del paquete p
 
 Ejecuta un asistente de instalación normal (welcome, licence, setup type, optional feature tree, finish: bienvenida, licencia, tipo de instalación, árbol de funciones opcionales y finalización) y la instalación silenciosa sigue funcionando sin cambios (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), porque msiexec se salta toda la secuencia de interfaz en modo silencioso. El asistente está solo en inglés, también en un Windows configurado en otro idioma (visto en Windows 10 en chino tradicional; el `.msi` se compila sin otros idiomas), y en su página final *Launch 7zSTAR File Manager* viene marcado de forma predeterminada.
 
+### Actualización desde 7-ZSTar 26.05.1
+
+Hasta la versión 26.05.1, 7zSTAR se llamaba 7-ZSTar. Instala la 26.06.1 encima con un paquete del mismo tipo (el `.msi` sobre el `.msi`, el `-user.msi` sobre el `-user.msi`) y sustituirá a la versión antigua; no hace falta desinstalarla antes. El programa pasa a `Program Files\7zSTAR` (con el paquete por usuario, a `%LOCALAPPDATA%\Programs\7zSTAR`), y sus claves de registro, los ProgID de los tipos de archivo y el paquete de Windows 11 cambian de nombre en consonancia:
+
+- **La configuración** (disposición del administrador de archivos, valores predeterminados de compresión y extracción, opciones del menú contextual) se copia de `HKCU\Software\7-ZSTar` a `HKCU\Software\7zSTAR` la primera vez que cada cuenta usa 7zSTAR. La clave antigua se queda donde está.
+- **Hay que volver a establecer las asociaciones de archivos.** El instalador elimina, en la cuenta que instala, los ProgID `7-ZSTar.<ext>` antiguos que apuntan al programa eliminado; vuelve a asignar los formatos como se describe [más abajo](#asociaciones-de-archivos-y-qué-hace-la-desinstalación-con-ellas). Las demás cuentas conservan sus entradas antiguas hasta que hagan lo mismo.
+- El `.zip` portátil se descomprime en una carpeta nueva; borra tú la antigua.
+
 ### El menú contextual de Windows 11
 
 En Windows 11 la entrada está en el menú de primer nivel, no escondida bajo *Mostrar Más opciones*, donde siguen estando el 7-Zip oficial y WinRAR. Windows 11 solo muestra allí una extensión de shell cuando viene con identidad de paquete, así que el MSI incluye, junto al programa, un pequeño paquete MSIX solo de identidad y lo registra durante la instalación. También se conserva el registro clásico. Es el que pone la entrada en el menú contextual de Windows 10 y Windows 7, cuyo menú tiene un único nivel y no tiene *Mostrar Más opciones*, y el que lo mantiene funcionando para quien haya restaurado el menú contextual antiguo.

@@ -95,6 +95,14 @@ La MSI instalas al `Program Files\7zSTAR` - ĉiam: male al la pakaĵo por unu uz
 
 Ĝi rulas normalan instalan asistanton - welcome, licence, setup type, optional feature tree, finish (bonvenigo, permesilo, tipo de instalo, arbo de nedevigaj funkcioj, fino) - kaj silenta instalado ankoraŭ funkcias senŝanĝe (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), ĉar msiexec preterlasas la tutan sekvencon de la fasado en silenta reĝimo. La asistanto estas nur en la angla, ankaŭ en Windows agordita al alia lingvo (vidite en tradicia ĉina Windows 10; la `.msi` estas konstruita sen alia lingvo), kaj ĝia fina paĝo havas *Launch 7zSTAR File Manager* (ruli la dosiermastrumilon de 7zSTAR) markita implicite.
 
+### Ĝisdatigo de 7-ZSTar 26.05.1
+
+Ĝis la versio 26.05.1 la nomo de 7zSTAR estis 7-ZSTar. Instalu 26.06.1 super ĝi per pakaĵo de la sama speco - `.msi` super `.msi`, `-user.msi` super `-user.msi` - kaj ĝi anstataŭigos la malnovan version; ne necesas unue malinstali. La programo translokiĝas al `Program Files\7zSTAR` (ĉe la pakaĵo por unu uzanto al `%LOCALAPPDATA%\Programs\7zSTAR`), kaj ĝiaj registraj ŝlosiloj, la ProgID-oj de la dosiertipoj kaj la pakaĵo por Windows 11 estas konforme renomitaj:
+
+- **La agordoj** - la aranĝo de la dosiermastrumilo, la defaŭltoj de densigo kaj eltiro, la opcioj de la kunteksta menuo - estas kopiataj de `HKCU\Software\7-ZSTar` al `HKCU\Software\7zSTAR`, kiam ĉiu konto unuafoje uzas 7zSTAR. La malnova ŝlosilo restas.
+- **Dosierasociojn necesas agordi denove.** La instalilo forigas la malnovajn ProgID-ojn `7-ZSTar.<ext>` de la instalanta konto, kiuj montras al la forigita programo; agordu la formatojn denove, kiel priskribite [sube](#dosierasocioj-kaj-kio-okazas-ĉe-malinstalado). Aliaj kontoj konservas siajn malnovajn erojn, ĝis oni faros same por ili.
+- La portebla `.zip` malpakiĝas en novan dosierujon; la malnovan forigu mem.
+
 ### La kunteksta menuo de Windows 11
 
 En Windows 11 la ero estas en la menuo de la unua nivelo, ne enterigita sub *Show more options* (montri pliajn opciojn), kie la oficiala 7-Zip kaj WinRAR ankoraŭ troviĝas. Windows 11 listigas tie ŝelan etendaĵon nur se ĝi venas kun pakaĵa identeco, do la MSI liveras apud la programo malgrandan MSIX-pakaĵon nur kun identeco kaj registras ĝin dum la instalado. La klasika registrado estas konservata ankaŭ. Ĝi estas tio, kio metas la eron en la kuntekstan menuon en Windows 10 kaj Windows 7, kies menuo havas unu solan nivelon sen *Show more options*, kaj tio, kio daŭrigas ĝian funkciadon por ĉiu, kiu restarigis la malnovan kuntekstan menuon.

@@ -97,6 +97,14 @@ MSI cài vào `Program Files\7zSTAR`, luôn luôn như vậy: không giống gó
 
 Nó chạy một trình hướng dẫn cài đặt thông thường (welcome, licence, setup type, optional feature tree, finish: chào mừng, giấy phép, kiểu cài đặt, cây tính năng tùy chọn, hoàn tất) và cài đặt im lặng vẫn hoạt động như cũ (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), vì msiexec bỏ qua toàn bộ chuỗi giao diện ở chế độ im lặng. Trình hướng dẫn chỉ có tiếng Anh, kể cả trên Windows được đặt sang ngôn ngữ khác (đã thấy trên Windows 10 tiếng Trung phồn thể; `.msi` được dựng không có ngôn ngữ nào khác), và trang cuối của nó có ô *Launch 7zSTAR File Manager* được đánh dấu sẵn theo mặc định.
 
+### Nâng cấp từ 7-ZSTar 26.05.1
+
+Cho đến phiên bản 26.05.1, 7zSTAR có tên là 7-ZSTar. Hãy cài đè 26.06.1 bằng gói cùng loại (`.msi` đè lên `.msi`, `-user.msi` đè lên `-user.msi`), bản mới sẽ thay thế bản cũ; bạn không cần gỡ cài đặt trước. Chương trình chuyển sang `Program Files\7zSTAR` (với gói cài cho từng người dùng là `%LOCALAPPDATA%\Programs\7zSTAR`), đồng thời các khóa registry, ProgID của loại tệp và gói Windows 11 cũng được đổi tên theo:
+
+- **Thiết lập** (bố cục trình quản lý tệp, giá trị mặc định khi nén và giải nén, tùy chọn của menu chuột phải) được sao chép từ `HKCU\Software\7-ZSTar` sang `HKCU\Software\7zSTAR` vào lần đầu mỗi tài khoản dùng 7zSTAR. Khóa cũ vẫn được giữ nguyên.
+- **Phải thiết lập lại liên kết tệp.** Trình cài đặt xóa các ProgID `7-ZSTar.<ext>` cũ của tài khoản đang cài đặt mà trỏ tới chương trình đã gỡ; hãy gán lại các định dạng như mô tả [bên dưới](#liên-kết-tệp-và-tác-động-của-việc-gỡ-cài-đặt). Các tài khoản khác vẫn giữ mục cũ cho đến khi họ làm tương tự.
+- Bản `.zip` di động được giải nén vào thư mục mới; bạn tự xóa thư mục cũ.
+
 ### Menu chuột phải của Windows 11
 
 Trên Windows 11, mục này nằm ở menu cấp đầu tiên, không bị chôn dưới *Xem thêm tùy chọn* như 7-Zip chính thức và WinRAR vẫn đang ở đó. Windows 11 chỉ liệt kê một phần mở rộng shell ở đó khi nó đi kèm danh tính gói, nên MSI kèm theo một gói MSIX nhỏ chỉ chứa danh tính bên cạnh chương trình và đăng ký nó trong lúc cài đặt. Cách đăng ký cổ điển cũng được giữ lại. Chính nó đưa mục này vào menu chuột phải trên Windows 10 và Windows 7, vốn có menu chỉ một cấp và không có *Xem thêm tùy chọn*, và cũng chính nó giữ cho mục này hoạt động với những ai đã khôi phục menu ngữ cảnh cũ.

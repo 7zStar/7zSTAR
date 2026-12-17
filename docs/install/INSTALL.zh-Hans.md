@@ -93,6 +93,14 @@ MSI 一律安装到 `Program Files\7zSTAR`：和仅当前用户安装包不同�
 
 它会运行一个普通的安装向导：welcome, licence, setup type, optional feature tree, finish（欢迎、许可协议、安装类型、可选功能树、完成）。静默安装照样可用，行为不变（`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`），因为 msiexec 在静默模式下会跳过整个用户界面流程。这个向导只有英文，即使 Windows 设成了其他语言也一样（在繁体中文版 Windows 10 上看到的；`.msi` 没有内置其他语言），结束页面上的 *Launch 7zSTAR File Manager*（启动 7zSTAR 文件管理器）默认是勾选的。
 
+### 从 7-ZSTar 26.05.1 升级
+
+7zSTAR 在 26.05.1 及之前的版本叫 7-ZSTar。用同一类安装包直接安装 26.06.1（`.msi` 覆盖 `.msi`，`-user.msi` 覆盖 `-user.msi`）就会替换旧版本，不需要先卸载。程序改装到 `Program Files\7zSTAR`（仅当前用户安装包则是 `%LOCALAPPDATA%\Programs\7zSTAR`），注册表项、各文件类型的 ProgID 和 Windows 11 包也随之改名：
+
+- **设置**（文件管理器的布局、压缩和解压的默认值、右键菜单选项）会在每个账户第一次使用 7zSTAR 时，从 `HKCU\Software\7-ZSTar` 复制到 `HKCU\Software\7zSTAR`。旧的注册表项原样保留。
+- **文件关联需要重新设置。** 安装程序会删除执行安装的账户中指向已删除程序的旧 `7-ZSTar.<ext>` ProgID；请按[下文](#文件关联以及卸载对它们的影响)的说明重新分配格式。其他账户会保留旧条目，直到他们也这样做。
+- 免安装的 `.zip` 会解压到新文件夹，旧文件夹请自行删除。
+
 ### Windows 11 右键菜单
 
 在 Windows 11 上，这个项目会出现在第一级菜单里，而不是像官方 7-Zip 和 WinRAR 那样仍然埋在“显示更多选项”下面。Windows 11 只有在外壳扩展带有包标识时，才会把它列在那里，所以 MSI 会在程序旁边附带一个只含标识的小型 MSIX 包，并在安装时注册它。传统的注册方式也保留着：Windows 10 和 Windows 7 的右键菜单只有一级，没有“显示更多选项”，这个项目就是靠它出现在菜单里的；对恢复了旧版右键菜单的用户，也靠它继续工作。

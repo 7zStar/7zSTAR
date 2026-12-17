@@ -98,6 +98,14 @@ MSI instaluje się w `Program Files\7zSTAR` – zawsze: w odróżnieniu od pakie
 
 Uruchamia zwykły kreator instalacji – welcome, licence, setup type, optional feature tree, finish (czyli powitanie, licencja, typ instalacji, drzewo funkcji opcjonalnych, zakończenie) – a cicha instalacja nadal działa bez zmian (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), ponieważ msiexec w trybie cichym pomija całą sekwencję interfejsu. Kreator jest wyłącznie po angielsku, także w Windows ustawionym na inny język (widziane w tradycyjnym chińskim Windows 10; `.msi` jest budowany bez innego języka), a na jego stronie końcowej domyślnie zaznaczona jest opcja *Launch 7zSTAR File Manager* (uruchom menedżer plików 7zSTAR).
 
+### Aktualizacja z 7-ZSTar 26.05.1
+
+Do wersji 26.05.1 włącznie 7zSTAR nazywał się 7-ZSTar. Zainstaluj 26.06.1 na starą wersję pakietem tego samego rodzaju – `.msi` na `.msi`, `-user.msi` na `-user.msi` – a zostanie ona zastąpiona; nie trzeba jej najpierw odinstalowywać. Program przenosi się do `Program Files\7zSTAR` (w pakiecie dla bieżącego użytkownika do `%LOCALAPPDATA%\Programs\7zSTAR`), a jego klucze rejestru, ProgID-y typów plików i pakiet Windows 11 otrzymują odpowiednio nowe nazwy:
+
+- **Ustawienia** – układ menedżera plików, domyślne opcje kompresji i rozpakowywania, opcje menu kontekstowego – są kopiowane z `HKCU\Software\7-ZSTar` do `HKCU\Software\7zSTAR`, gdy dane konto po raz pierwszy używa 7zSTAR. Stary klucz pozostaje na miejscu.
+- **Skojarzenia plików trzeba ustawić od nowa.** Instalator usuwa należące do konta instalującego stare ProgID-y `7-ZSTar.<ext>`, które wskazują na usunięty program; przypisz formaty ponownie, jak opisano [poniżej](#skojarzenia-plików-i-co-się-z-nimi-dzieje-po-odinstalowaniu). Pozostałe konta zachowują stare wpisy, dopóki nie zrobią tego samego.
+- Przenośny `.zip` rozpakowuje się do nowego folderu; stary usuń samodzielnie.
+
 ### Menu kontekstowe Windows 11
 
 W Windows 11 wpis znajduje się w menu na pierwszym poziomie, a nie schowany pod *Pokaż więcej opcji*, gdzie nadal są oficjalny 7-Zip i WinRAR. Windows 11 wymienia tam rozszerzenie powłoki tylko wtedy, gdy ma ono tożsamość pakietu, więc MSI dostarcza obok programu mały pakiet MSIX zawierający wyłącznie tożsamość i rejestruje go podczas instalacji. Klasyczna rejestracja jest zachowana również. To ona umieszcza wpis w menu kontekstowym w Windows 10 i Windows 7, których menu ma jeden poziom i nie ma *Pokaż więcej opcji*, i to ona sprawia, że wpis działa u każdego, kto przywrócił stare menu kontekstowe.

@@ -95,6 +95,14 @@ MSI se instaluje do `Program Files\7zSTAR` – vždy: na rozdíl od balíčku pr
 
 Spouští běžného instalačního průvodce (welcome, licence, setup type, optional feature tree, finish – tedy uvítání, licence, typ instalace, strom volitelných funkcí, dokončení) a tichá instalace stále funguje beze změny (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), protože msiexec v tichém režimu celou posloupnost uživatelského rozhraní přeskočí. Průvodce je jen v angličtině, i na Windows nastaveném na jiný jazyk (viděno na tradičním čínském Windows 10; `.msi` je sestaveno bez dalšího jazyka) a na jeho poslední stránce je ve výchozím stavu zaškrtnuto *Launch 7zSTAR File Manager*.
 
+### Upgrade z 7-ZSTar 26.05.1
+
+Do verze 26.05.1 včetně se 7zSTAR jmenoval 7-ZSTar. Nainstalujte 26.06.1 přes starou verzi balíčkem stejného druhu – `.msi` přes `.msi`, `-user.msi` přes `-user.msi` – a ta se nahradí; odinstalovávat ji předem nemusíte. Program se přesune do `Program Files\7zSTAR` (u balíčku pro jednoho uživatele do `%LOCALAPPDATA%\Programs\7zSTAR`) a podle toho se přejmenují i jeho klíče v registru, ProgID typů souborů a balíček pro Windows 11:
+
+- **Nastavení** – rozvržení správce souborů, výchozí volby komprese a rozbalování, možnosti kontextové nabídky – se zkopíruje z `HKCU\Software\7-ZSTar` do `HKCU\Software\7zSTAR`, když daný účet 7zSTAR použije poprvé. Starý klíč zůstane na místě.
+- **Přidružení souborů je potřeba nastavit znovu.** Instalační program odebere staré ProgID `7-ZSTar.<ext>` instalujícího účtu, které ukazují na odstraněný program; přiřaďte formáty znovu podle popisu [níže](#přidružení-souborů-a-co-s-nimi-dělá-odinstalace). Ostatním účtům zůstanou staré položky, dokud neudělají totéž.
+- Přenosný `.zip` se rozbalí do nové složky; starou smažte sami.
+
 ### Kontextová nabídka Windows 11
 
 Ve Windows 11 je položka v nabídce první úrovně, ne ukrytá pod *Zobrazit další možnosti*, kde oficiální 7-Zip a WinRAR stále sedí. Windows 11 uvádí rozšíření shellu v nabídce první úrovně jen tehdy, když přichází s identitou balíčku, proto MSI vedle programu dodává malý balíček MSIX pouze s identitou a při instalaci ho registruje. Klasická registrace je zachována také. Právě ta zajišťuje položku v kontextové nabídce ve Windows 10 a Windows 7, jejichž nabídka má jedinou úroveň bez *Zobrazit další možnosti*, a právě ta zachovává funkčnost pro každého, kdo obnovil starou kontextovou nabídku.

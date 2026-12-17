@@ -97,6 +97,14 @@ MSI installerar i `Program Files\7zSTAR` – alltid: till skillnad från paketet
 
 Det kör en vanlig installationsguide – welcome, licence, setup type, optional feature tree, finish (välkomstsida, licens, installationstyp, träd med valfria funktioner, slutsida) – och tyst installation fungerar fortfarande oförändrat (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), eftersom msiexec hoppar över hela användargränssnittssekvensen i tyst läge. Guiden är bara på engelska, även i ett Windows inställt på ett annat språk (sett i Windows 10 på traditionell kinesiska; `.msi` byggs utan något annat språk), och på dess sista sida är *Launch 7zSTAR File Manager* ikryssat som standard.
 
+### Uppgradering från 7-ZSTar 26.05.1
+
+Till och med version 26.05.1 hette 7zSTAR 7-ZSTar. Installera 26.06.1 ovanpå med paketet av samma slag – `.msi` över `.msi`, `-user.msi` över `-user.msi` – så ersätter det den gamla versionen; du behöver inte avinstallera först. Programmet flyttar till `Program Files\7zSTAR` (med paketet per användare till `%LOCALAPPDATA%\Programs\7zSTAR`), och dess registernycklar, filtypernas ProgID:n och Windows 11-paketet byter namn på motsvarande sätt:
+
+- **Inställningarna** – filhanterarens layout, standardvalen för komprimering och uppackning, alternativen för högerklicksmenyn – kopieras från `HKCU\Software\7-ZSTar` till `HKCU\Software\7zSTAR` första gången varje konto använder 7zSTAR. Den gamla nyckeln lämnas kvar.
+- **Filassociationerna måste ställas in på nytt.** Installationsprogrammet tar bort det installerande kontots gamla `7-ZSTar.<ext>`-ProgID:n som pekar på det borttagna programmet; ställ in formaten igen enligt beskrivningen [nedan](#filassociationer-och-vad-avinstallationen-gör-med-dem). Andra konton behåller sina gamla poster tills de gör samma sak.
+- Den portabla `.zip`-filen packas upp till en ny mapp; ta bort den gamla själv.
+
 ### Högerklicksmenyn i Windows 11
 
 I Windows 11 finns posten i menyn på första nivån, inte undanstoppad under *Visa fler alternativ* där den officiella 7-Zip och WinRAR fortfarande sitter. Windows 11 listar ett shell-tillägg där bara när det kommer med paketidentitet, så MSI levererar ett litet MSIX-paket med enbart identitet bredvid programmet och registrerar det under installationen. Den klassiska registreringen behålls också. Det är den som lägger posten i högerklicksmenyn i Windows 10 och Windows 7, vars meny bara har en nivå utan *Visa fler alternativ*, och som håller den igång för den som har återställt den gamla snabbmenyn.

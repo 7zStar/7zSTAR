@@ -95,6 +95,14 @@ MSI her zaman `Program Files\7zSTAR` içine kurulur: kullanıcıya özel paketin
 
 Normal bir kurulum sihirbazı çalıştırır: welcome, licence, setup type, optional feature tree, finish (karşılama, lisans, kurulum türü, isteğe bağlı özellik ağacı, bitiş). Sessiz kurulum da değişmeden çalışır (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), çünkü msiexec sessiz kipte tüm arayüz dizisini atlar. Sihirbaz yalnızca İngilizcedir, başka bir dile ayarlı Windows’ta da (Geleneksel Çince Windows 10’da görüldü; `.msi` başka hiçbir dille derlenmemiştir) ve bitiş sayfasında *Launch 7zSTAR File Manager* (7zSTAR Dosya Yöneticisi’ni başlat) varsayılan olarak işaretlidir.
 
+### 7-ZSTar 26.05.1’den yükseltme
+
+7zSTAR’ın adı, 26.05.1 dahil o sürüme kadar 7-ZSTar’dı. 26.06.1’i aynı türden paketle üzerine kurun (`.msi` üzerine `.msi`, `-user.msi` üzerine `-user.msi`); eski sürümün yerini alır, önce kaldırmanız gerekmez. Program `Program Files\7zSTAR` klasörüne (kullanıcıya özel pakette `%LOCALAPPDATA%\Programs\7zSTAR` klasörüne) taşınır; kayıt defteri anahtarları, dosya türü ProgID’leri ve Windows 11 paketi de buna göre yeniden adlandırılır:
+
+- **Ayarlar** (dosya yöneticisinin düzeni, sıkıştırma ve çıkarma varsayılanları, sağ tık menüsü seçenekleri), her hesap 7zSTAR’ı ilk kez kullandığında `HKCU\Software\7-ZSTar` anahtarından `HKCU\Software\7zSTAR` anahtarına kopyalanır. Eski anahtar yerinde bırakılır.
+- **Dosya ilişkilendirmelerinin yeniden yapılması gerekir.** Yükleyici, kurulumu yapan hesabın, kaldırılan programı gösteren eski `7-ZSTar.<ext>` ProgID’lerini siler; biçimleri [aşağıda](#dosya-ilişkilendirmeleri-ve-kaldırmanın-onlara-yaptığı) anlatıldığı gibi yeniden atayın. Diğer hesaplar aynı şeyi yapana kadar eski girişlerini korur.
+- Taşınabilir `.zip` yeni bir klasöre açılır; eskisini kendiniz silin.
+
 ### Windows 11 sağ tık menüsü
 
 Windows 11’de giriş, resmî 7-Zip ile WinRAR’ın hâlâ durduğu *Daha fazla seçenek göster* altına gömülü değil, ilk düzey menüdedir. Windows 11, bir kabuk uzantısını orada yalnızca paket kimliğiyle (package identity) geldiğinde listeler; bu yüzden MSI, programın yanında yalnızca kimlik içeren küçük bir MSIX paketi getirir ve kurulum sırasında onu kaydeder. Klasik kayıt da korunur. Girişi, tek düzeyli ve *Daha fazla seçenek göster* bulunmayan Windows 10 ve Windows 7 menüsüne koyan ve eski sağ tık menüsünü geri getirmiş olanlar için çalışmasını sürdüren de odur.

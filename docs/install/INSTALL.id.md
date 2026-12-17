@@ -216,6 +216,26 @@ Windows yang diatur ke bahasa lain (terlihat pada Windows 10 berbahasa Mandarin 
 dibangun tanpa bahasa lain), dan halaman selesainya memiliki *Launch
 7zSTAR File Manager* yang tercentang secara default.
 
+### Meningkatkan dari 7-ZSTar 26.05.1
+
+Sampai versi 26.05.1, 7zSTAR bernama 7-ZSTar. Instal 26.06.1 di atasnya dengan
+paket yang sejenis - `.msi` di atas `.msi`, `-user.msi` di atas `-user.msi` -
+dan versi lama akan digantikan; Anda tidak perlu melakukan uninstal lebih
+dulu. Program pindah ke `Program Files\7zSTAR` (pada paket per pengguna ke
+`%LOCALAPPDATA%\Programs\7zSTAR`), dan kunci registri, ProgID jenis file,
+serta paket Windows 11-nya ikut berganti nama:
+
+- **Pengaturan** - tata letak pengelola file, nilai bawaan kompresi dan
+  ekstraksi, opsi menu klik kanan - disalin dari `HKCU\Software\7-ZSTar` ke
+  `HKCU\Software\7zSTAR` saat setiap akun pertama kali memakai 7zSTAR. Kunci
+  lama dibiarkan di tempatnya.
+- **Asosiasi file harus diatur ulang.** Penginstal menghapus ProgID
+  `7-ZSTar.<ext>` lama milik akun yang menginstal, yaitu yang menunjuk ke
+  program yang sudah dihapus; atur ulang formatnya seperti dijelaskan
+  [di bawah](#asosiasi-file-dan-dampak-uninstal-terhadapnya). Akun lain tetap
+  menyimpan entri lamanya sampai mereka melakukan hal yang sama.
+- `.zip` portabel diekstrak ke folder baru; hapus sendiri folder lamanya.
+
 ### Menu klik kanan Windows 11
 
 Di Windows 11, entri 7zSTAR berada di menu tingkat pertama, tidak terkubur di bawah *Tampilkan opsi lainnya*

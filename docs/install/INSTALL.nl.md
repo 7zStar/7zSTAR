@@ -99,6 +99,14 @@ De MSI installeert in `Program Files\7zSTAR` - altijd: anders dan het pakket per
 
 Het draait een gewone installatiewizard - welcome, licence, setup type, optional feature tree, finish (welkom, licentie, installatietype, boomstructuur met optionele onderdelen, voltooien) - en stil installeren werkt nog steeds ongewijzigd (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), omdat msiexec in de stille modus de hele UI-reeks overslaat. De wizard is alleen in het Engels, ook op een Windows die op een andere taal staat (gezien op Windows 10 in het traditioneel Chinees; de `.msi` wordt zonder andere talen gebouwd), en op de laatste pagina staat *Launch 7zSTAR File Manager* (7zSTAR File Manager starten) standaard aangevinkt.
 
+### Upgraden vanaf 7-ZSTar 26.05.1
+
+Tot en met versie 26.05.1 heette 7zSTAR nog 7-ZSTar. Installeer 26.06.1 eroverheen met het pakket van dezelfde soort - de `.msi` over de `.msi`, de `-user.msi` over de `-user.msi` - en de oude versie wordt vervangen; je hoeft die niet eerst te verwijderen. Het programma verhuist naar `Program Files\7zSTAR` (bij het pakket per gebruiker naar `%LOCALAPPDATA%\Programs\7zSTAR`), en de registersleutels, de ProgID's van de bestandstypen en het Windows 11-pakket krijgen ook de nieuwe naam:
+
+- **Instellingen** - de indeling van het bestandsbeheer, de standaardwaarden voor comprimeren en uitpakken, de opties van het contextmenu - worden van `HKCU\Software\7-ZSTar` naar `HKCU\Software\7zSTAR` gekopieerd wanneer een account 7zSTAR voor het eerst gebruikt. De oude sleutel blijft staan.
+- **Bestandskoppelingen moet je opnieuw instellen.** Het installatieprogramma verwijdert van het installerende account de oude `7-ZSTar.<ext>`-ProgID's die naar het verwijderde programma wijzen; wijs de formaten opnieuw toe zoals [hieronder](#bestandskoppelingen-en-wat-verwijderen-ermee-doet) beschreven. Andere accounts houden hun oude vermeldingen tot ze hetzelfde doen.
+- De draagbare `.zip` wordt in een nieuwe map uitgepakt; de oude map verwijder je zelf.
+
 ### Het Windows 11-contextmenu
 
 Op Windows 11 staat het item in het menu op het eerste niveau, en niet verstopt onder *Meer opties weergeven*, waar de officiële 7-Zip en WinRAR nog steeds zitten. Windows 11 toont daar alleen een shell-extensie als die met pakketidentiteit wordt geleverd, dus de MSI levert naast het programma een klein MSIX-pakket dat alleen uit identiteit bestaat en registreert dat tijdens de installatie. De klassieke registratie blijft ook behouden. Die zorgt ervoor dat het item in het contextmenu staat op Windows 10 en Windows 7, waarvan het menu één niveau heeft zonder *Meer opties weergeven*, en houdt het werkend voor iedereen die het oude contextmenu heeft hersteld.

@@ -154,6 +154,29 @@ Windows setat pe altă limbă (observat pe Windows 10 în chineză tradițional�
 este compilat fără nicio altă limbă), iar pagina lui finală are bifat implicit *Launch
 7zSTAR File Manager*.
 
+### Actualizarea de la 7-ZSTar 26.05.1
+
+Până la versiunea 26.05.1 inclusiv, 7zSTAR s-a numit 7-ZSTar. Instalați
+26.06.1 peste ea cu pachetul de același fel - `.msi` peste `.msi`, `-user.msi`
+peste `-user.msi` - și versiunea veche este înlocuită; nu trebuie să o
+dezinstalați mai întâi. Programul se mută în `Program Files\7zSTAR` (la
+pachetul pe utilizator, în `%LOCALAPPDATA%\Programs\7zSTAR`), iar cheile lui
+de registry, ProgID-urile tipurilor de fișiere și pachetul pentru Windows 11
+sunt redenumite în mod corespunzător:
+
+- **Setările** - aspectul managerului de fișiere, valorile implicite pentru
+  comprimare și extragere, opțiunile meniului contextual - sunt copiate din
+  `HKCU\Software\7-ZSTar` în `HKCU\Software\7zSTAR` prima dată când fiecare
+  cont folosește 7zSTAR. Cheia veche rămâne la locul ei.
+- **Asocierile de fișiere trebuie setate din nou.** Programul de instalare
+  elimină vechile ProgID-uri `7-ZSTar.<ext>` ale contului care instalează,
+  cele care indică spre programul eliminat; setați din nou formatele așa cum
+  este descris
+  [mai jos](#asocieri-de-fișiere-și-efectul-dezinstalării-asupra-lor).
+  Celelalte conturi își păstrează intrările vechi până fac la fel.
+- Arhiva `.zip` portabilă se extrage într-un folder nou; pe cel vechi
+  ștergeți-l dumneavoastră.
+
 ### Meniul contextual din Windows 11
 
 În Windows 11, intrarea se află în meniul de prim nivel, nu ascunsă sub *Afișați mai multe opțiuni*,

@@ -122,6 +122,27 @@ Az MSI mindig a `Program Files\7zSTAR` mappába telepít: a felhasználónkénti
 
 Normál telepítővarázslót futtat – welcome, licence, setup type, optional feature tree, finish (üdvözlés, licenc, telepítési típus, választható funkciók fája, befejezés) –, és a csendes telepítés is változatlanul működik (`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), mert az msiexec csendes módban kihagyja a teljes felületi sorozatot. A varázsló csak angol nyelvű, más nyelvre állított Windowson is (hagyományos kínai Windows 10-en látták; az `.msi` más nyelv nélkül készül), és a befejező oldalán alapértelmezés szerint be van pipálva a *Launch 7zSTAR File Manager* (a 7zSTAR Fájlkezelő indítása).
 
+### Frissítés a 7-ZSTar 26.05.1-ről
+
+A 7zSTAR neve a 26.05.1-es verzióig bezárólag 7-ZSTar volt. Telepítsd rá a
+26.06.1-et ugyanolyan fajtájú csomaggal – az `.msi`-t az `.msi`-re, a
+`-user.msi`-t a `-user.msi`-re –, és az lecseréli a régi verziót; előtte nem
+kell eltávolítanod. A program a `Program Files\7zSTAR` mappába költözik (a
+felhasználónkénti csomagé a `%LOCALAPPDATA%\Programs\7zSTAR` mappába), és
+ennek megfelelően a beállításjegyzék-kulcsai, a fájltípusok ProgID-jai és a
+Windows 11-es csomagja is új nevet kap:
+
+- **A beállítások** – a fájlkezelő elrendezése, a tömörítés és a kicsomagolás
+  alapértékei, a jobb gombos menü beállításai – a `HKCU\Software\7-ZSTar`
+  kulcsból a `HKCU\Software\7zSTAR` kulcsba másolódnak, amikor egy fiók
+  először használja a 7zSTAR-t. A régi kulcs a helyén marad.
+- **A fájltársításokat újra be kell állítani.** A telepítő eltávolítja a
+  telepítő fióknak azokat a régi `7-ZSTar.<ext>` ProgID-jait, amelyek az
+  eltávolított programra mutatnak; állítsd be újra a formátumokat a
+  [lent](#fájltársítások-és-mit-tesz-velük-az-eltávolítás) leírtak szerint. A
+  többi fiók megtartja a régi bejegyzéseit, amíg ugyanezt meg nem teszi.
+- A hordozható `.zip` új mappába csomagolódik ki; a régit neked kell törölnöd.
+
 ### A Windows 11 jobb gombos menüje
 
 Windows 11-en a bejegyzés az első szintű menüben van, nem a *További lehetőségek megjelenítése* alá temetve, ahol a hivatalos 7-Zip és a WinRAR még mindig áll. A Windows 11 csak akkor listáz ott shell-bővítményt, ha az csomagidentitással érkezik, ezért az MSI a program mellé szállít egy kis, csak identitást hordozó MSIX-csomagot, és telepítés közben regisztrálja. A klasszikus regisztráció is megmarad. Ez teszi a bejegyzést a jobb gombos menübe Windows 10-en és Windows 7-en, amelyek menüje egyszintű, és nincs benne *További lehetőségek megjelenítése*, és ez tartja működőképesen azoknak is, akik visszaállították a régi helyi menüt.
