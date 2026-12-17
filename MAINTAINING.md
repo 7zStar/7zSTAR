@@ -112,7 +112,9 @@ git grep -n '"7-Zip"' -- CPP/ C/ | grep -v LangUtils   # see Part 3.1
 `Software\7zSTAR` in `CPP/7zip/UI/FileManager/RegistryUtils.cpp`,
 `ViewSettings.cpp` and `CPP/7zip/UI/Common/ZipRegistry.cpp`. These are not
 display strings: getting them wrong makes 7zSTAR read and write official
-7-Zip's settings, breaking the side-by-side promise silently. One more, and
+7-Zip's settings, breaking the side-by-side promise silently. Three of those
+readers also call `ZStar_MigrateUserSettings()` (marked; Part 3.17), and so
+does `FM.cpp`'s `WinMain2`. One more, and
 the first of two exceptions that carry a `// 7zSTAR:` marker: `kRegistryPath` in
 `CPP/7zip/UI/Common/LoadCodecs.cpp`, where the executables look up the install
 `Path`/`Path64` value when no `7z.dll`, `Codecs\` or `Formats\` sits next to
@@ -760,6 +762,78 @@ x64 leg of `.github/workflows/build.yml` before the build, so a change to the
 library or its tests that breaks a case fails that push or pull request;
 `release.yml` does not run it again.
 
+### 3.17 Upgrading from 7-ZSTar 26.05.1: the migration code and when it goes
+
+26.06.1 renamed the product from 7-ZSTar to 7zSTAR, and with it every
+internal name: the settings key, the ProgID prefix, the install folders, the
+MSIX identity and the signing certificate's subject. `docs/INSTALL.md`
+("Upgrading from 7-ZSTar 26.05.1") promises what an upgrade does; four pieces
+of code keep that promise, all of them temporary.
+
+- **Settings.** `CPP/7zip/UI/Common/ZStarMigrate.h` (header-only, so no
+  makefile lists it) copies `HKCU\Software\7-ZSTar` into
+  `HKCU\Software\7zSTAR` once per account: when the old key exists and the new
+  one has no `MigratedFrom` value. It never overwrites, skips the MSI's own
+  `Path`, `Path32`, `Path64` and `Capabilities`, writes
+  `MigratedFrom = "7-ZSTar"` and leaves the old key alone. Not "when the new
+  key is missing": the per-user MSI writes `Path` there before anything runs.
+  Copying `Path` would make the per-machine package think a per-user install
+  is present. It is called from four marked lines: `GetKeyPath` in
+  `ZipRegistry.cpp` (shell extension, 7zG, the compression and extraction
+  options), `ReadCuString` and `SaveCuString` in `RegistryUtils.cpp` (the
+  language, which the shell extension and 7zG read before anything in
+  `ZipRegistry.cpp` - without these the menu of an Explorer that loaded the
+  extension before the copy kept the default language until the next sign-in),
+  and `WinMain2` in `FM.cpp` (before `ViewSettings.cpp`, which builds its own
+  key path). `build/Test-SettingsMigration.ps1` compiles a small driver against
+  the real header and runs it under a scratch key; it compiles, so it is not
+  part of the smoke test. The smoke test checks only that the three readers
+  still call it.
+- **File associations.** `Setup-ShellIntegration.ps1 -RemoveLegacyAssociations`
+  clears the old `7-ZSTar.*` ProgIDs that point at the removed program, run at
+  every install and repair for the installing user and, in the per-machine
+  package, once more elevated with `-Machine` for HKLM. 26.05.1's own uninstall
+  keeps associations on an upgrade on purpose, and after the rename nothing
+  else would ever remove them. `installer/Test-RemoveAssociations.ps1` covers
+  it.
+- **Package and certificate.** `-Register` and `-TrustCert` first remove a
+  package named `7-ZSTar` and a certificate with subject `CN=7-ZSTar project`
+  if 26.05.1's own uninstall left either.
+- **Installer.** `OTHERSCOPEDETECTED` also searches `Software\7-ZSTar` for the
+  `Path` value, so the other scope's 26.05.1 still blocks a side-by-side
+  install. The per-user package's fixed component GUIDs were replaced
+  (`installer/GUIDS.md`); that is permanent, not migration code.
+
+**When to remove it.** Two releases after 26.06.1, or as soon as an upgrade
+straight from 26.05.1 is no longer offered - whichever is later. Remove the
+header and its four calls (`git grep -n ZStar_MigrateUserSettings`), the
+smoke check naming it, `build/Test-SettingsMigration.ps1` and its driver,
+`-RemoveLegacyAssociations` with its two custom actions and the legacy names
+at the top of `Setup-ShellIntegration.ps1`, the legacy test cases in
+`Test-RemoveAssociations.ps1`, the two or three `OtherScopeLegacy*` searches,
+and the upgrade section of `docs/INSTALL.md` in every language. An account
+that never ran 7zSTAR before then simply starts with default settings.
+
+### 3.18 Adding to an existing `tar.zst` says so (ZST-306)
+
+`7z a -ttar.zst x.tar.zst more.txt` on an existing `x.tar.zst` cannot work:
+the TarChain formats can be written but not opened for update
+(`TarChainRegister.cpp`'s `Open()` always declines, and `ZstdHandler` opens
+the file instead). Upstream reports the failed open as `S_FALSE`, which
+Windows renders as "Incorrect function" because `ERROR_INVALID_FUNCTION` is
+also 1. `CPP/7zip/UI/Common/ZStarUpdate.h` names the case, and one marked
+`if` in `UpdateArchive` (`Update.cpp`, between `RINOK(res2)` and
+`RINOK(result)`) fills `errorInfo.Message` and returns `E_NOTIMPL`, the way
+upstream's own multi-volume message right below it does. The test is the
+format given with `-t` being one whose name starts with `tar.` (upstream has
+none), or the archive's name ending in one of those names: without `-t` the
+format is inferred from the last extension alone, which makes `x.tar.zst`
+plain zstd. The existing file is left
+untouched, as before. A merge that loses the `if` brings back the bare error
+and nothing else: the smoke test's three "adding to an existing" checks catch
+it, and its `.zip` check makes sure the message never reaches upstream's own
+formats.
+
 ---
 
 ## Part 4 — After any merge or re-vendor, in order
@@ -822,7 +896,8 @@ an edit to a packed document back to step 9.
    (`installer\GUIDS.md`), but only for an architecture whose per-machine and
    per-user packages are both in `dist\` - which is why step 9 builds both. A
    "NOT checked" warning means that half did not run.
-11. **If anything under `installer/sparse/`, the five custom actions or
+11. **If anything under `installer/sparse/`, the seven custom actions (six in
+   the per-user package) or
    `Setup-ShellIntegration.ps1` changed:** both of
    `installer\Test-RemoveAssociations.ps1` (seconds, no elevation - runs the
    association cleanup against a scratch registry key and checks it takes our

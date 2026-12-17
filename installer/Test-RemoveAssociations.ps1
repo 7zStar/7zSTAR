@@ -98,6 +98,35 @@ New-ProgId '7zSTAR.gone' (Join-Path $tmpBase 'missing\7zFM.exe')
 New-ProgId '7zSTAR.notfm' (Join-Path $port 'other.exe')
 Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name '7zSTAR.port' -Value '' -Type String
 
+# 7-ZSTar 26.05.1's prefix, for -RemoveLegacyAssociations. The old install
+# folder is simulated under a LOCALAPPDATA the child process is given, which
+# makes <it>\Programs\7-ZSTar one of the script's legacy folders.
+# .lgone   old ProgID, program removed      -> must go
+# .lold    old ProgID, old install folder
+#          still holding a 7zFM.exe (locked
+#          file survived the upgrade)        -> must go
+# .lport   old ProgID, an old portable copy
+#          that still exists                -> must stay
+$lad = Join-Path $tmpBase 'lad'
+$oldInst = Join-Path $lad 'Programs\7-ZSTar'
+New-Item -ItemType Directory -Force $oldInst | Out-Null
+Set-Content -LiteralPath (Join-Path $oldInst '7zFM.exe') -Value ''
+function New-LegacyProgId($name, $exe) {
+    New-Key $name '7-ZSTar archive' | Out-Null
+    New-Key "$name\shell\open\command" "`"$exe`" `"%1`"" | Out-Null
+}
+New-Key '.lgone' '7-ZSTar.lgone' | Out-Null
+New-Key '.lold' '7-ZSTar.lold' | Out-Null
+New-Key '.lport' '7-ZSTar.lport' | Out-Null
+# .ldang   names an old ProgID that no longer
+#          exists (26.05.1's own, removed by
+#          its uninstall)                    -> must go
+New-Key '.ldang' '7-ZSTar.ldang' | Out-Null
+New-LegacyProgId '7-ZSTar.lgone' (Join-Path $tmpBase 'missing-old\7zFM.exe')
+New-LegacyProgId '7-ZSTar.lold' (Join-Path $oldInst '7zFM.exe')
+New-LegacyProgId '7-ZSTar.lport' (Join-Path $port '7zFM.exe')
+Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name '7-ZSTar.lgone' -Value '' -Type String
+
 Write-Host '--- before'
 Get-ChildItem $rootPs | ForEach-Object {
     Write-Host ("    {0,-16} default='{1}'" -f $_.PSChildName,
@@ -121,8 +150,45 @@ $owpNames = if ($owp) { @($owp.PSObject.Properties |
                           Where-Object { $_.Name -notlike 'PS*' } |
                           ForEach-Object { $_.Name }) } else { @() }
 Write-Host "    .other\OpenWithProgids = $($owpNames -join ', ')"
+$afterNew = $after.Clone()
+
+Write-Host '--- running Setup-ShellIntegration.ps1 -RemoveLegacyAssociations'
+& powershell.exe -NoProfile -ExecutionPolicy Bypass `
+    -Command "`$env:LOCALAPPDATA = '$lad'; & '$script' -RemoveLegacyAssociations -ClassesRoot '$root' -InstallFolder '$inst'" |
+    ForEach-Object { Write-Host "    $_" }
+$after = @{}
+Get-ChildItem $rootPs | ForEach-Object { $after[$_.PSChildName] = (Get-ItemProperty -LiteralPath $_.PSPath).'(default)' }
+$owp = Get-ItemProperty -LiteralPath "$rootPs\.other\OpenWithProgids" -ErrorAction SilentlyContinue
+$owpLegacy = if ($owp) { @($owp.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object { $_.Name }) } else { @() }
+
+# Nothing of the old prefix is left to do: the run that found nothing. On
+# PowerShell 2.0 this case used to throw (ZST-301); here, at least, it must
+# print the "no ProgIDs" line and write nothing to stderr.
+Write-Host '--- running -RemoveLegacyAssociations again, with nothing to remove'
+$emptyErr = Join-Path $tmpBase 'empty-stderr.txt'
+$emptyOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass `
+    -Command "`$env:LOCALAPPDATA = '$lad'; & '$script' -RemoveLegacyAssociations -ClassesRoot '$root\none' -InstallFolder '$inst'" 2> $emptyErr
+$emptyOut | ForEach-Object { Write-Host "    $_" }
+$emptyErrText = (Get-Content -LiteralPath $emptyErr -Raw -ErrorAction SilentlyContinue)
 
 $checks = [ordered]@{
+    'new-prefix run left every 7-ZSTar.* alone' = ($afterNew.ContainsKey('7-ZSTar.lgone') -and $afterNew.ContainsKey('7-ZSTar.lold') -and $afterNew.ContainsKey('7-ZSTar.lport') -and $afterNew['.lgone'] -eq '7-ZSTar.lgone')
+    'legacy: 7-ZSTar.lgone gone (program missing)'  = (-not $after.ContainsKey('7-ZSTar.lgone'))
+    'legacy: .lgone key gone entirely'              = (-not $after.ContainsKey('.lgone'))
+    'legacy: 7-ZSTar.lold gone (old install folder)' = (-not $after.ContainsKey('7-ZSTar.lold'))
+    'legacy: .lold key gone entirely'               = (-not $after.ContainsKey('.lold'))
+    'legacy: 7-ZSTar.lport kept (portable exists)'  = $after.ContainsKey('7-ZSTar.lport')
+    'legacy: .lport default kept'                   = ($after['.lport'] -eq '7-ZSTar.lport')
+    'legacy: .ldang (ProgID already gone) cleared'  = (-not $after.ContainsKey('.ldang'))
+    'new-prefix run left .ldang alone'              = ($afterNew['.ldang'] -eq '7-ZSTar.ldang')
+    "legacy: .other's OpenWithProgids lost 7-ZSTar.lgone" = ($owpLegacy -notcontains '7-ZSTar.lgone')
+    'legacy run left 7zSTAR.port alone'            = ($after['.port'] -eq '7zSTAR.port' -and $after.ContainsKey('7zSTAR.port'))
+    'empty run: says there is nothing'              = (($emptyOut -join "`n") -match "no '7-ZSTar\.\*' ProgIDs")
+    'empty run: nothing on stderr'                  = ([string]::IsNullOrWhiteSpace($emptyErrText))
+}
+$after = $afterNew
+
+$more = [ordered]@{
     '.keep7z key gone entirely'            = (-not $after.ContainsKey('.keep7z'))
     '.other kept, default untouched'       = ($after['.other'] -eq 'OtherApp.other')
     ".other's OpenWithProgids lost ours"   = ($owpNames -notcontains '7zSTAR.other')
@@ -147,6 +213,7 @@ $checks = [ordered]@{
     # left naming them.
     'no dangling 7zSTAR.* default left'   = (@($after.Values | Where-Object { $_ -like '7zSTAR.*' -and -not $after.ContainsKey($_) }).Count -eq 0)
 }
+foreach ($k in $more.Keys) { $checks[$k] = $more[$k] }
 
 Write-Host '--- verdict'
 $fail = 0

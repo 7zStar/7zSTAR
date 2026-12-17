@@ -1,0 +1,138 @@
+// ZStarMigrate.h -- 7zSTAR's own file, not upstream's.
+//
+// One-time copy of a user's settings from HKCU\Software\7-ZSTar, where
+// 7-ZSTar 26.05.1 and earlier kept them, to HKCU\Software\7zSTAR. Header-only
+// so that no makefile has to list a new object; every caller is one line in
+// an upstream file, marked "// 7zSTAR:". MAINTAINING.md Part 3.17 says when
+// this can go.
+//
+// Rules:
+// - Runs when the old key exists and the new key has no MigratedFrom value.
+//   Not "when the new key is missing": the per-user MSI writes
+//   HKCU\Software\7zSTAR\Path at install, before any program has run.
+// - Copies every value and subkey that the new key does not have yet; never
+//   overwrites. Skips the MSI's own entries at the top level (Path, Path32,
+//   Path64, Capabilities) - copying Path would make the per-machine package
+//   believe a per-user install is present (OTHERSCOPEDETECTED).
+// - Writes MigratedFrom = "7-ZSTar" when done. Leaves the old key alone: an old
+//   portable copy may still be using it.
+// - Once per module and process. Two processes migrating at the same time is
+//   harmless: neither overwrites, so they write the same values.
+
+#ifndef ZIP7_INC_ZSTAR_MIGRATE_H
+#define ZIP7_INC_ZSTAR_MIGRATE_H
+
+namespace NZStarMigrate {
+
+static const wchar_t * const kOldKey = L"Software\\7-ZSTar";
+static const wchar_t * const kNewKey = L"Software\\7zSTAR";
+static const wchar_t * const kMarker = L"MigratedFrom";
+static const wchar_t * const kMarkerValue = L"7-ZSTar";
+static const unsigned kMaxDepth = 16;
+static const DWORD kMaxName = 256;
+
+inline bool IsTopLevelSkip(const wchar_t *name, bool isKey)
+{
+  if (isKey)
+    return lstrcmpiW(name, L"Capabilities") == 0;
+  return lstrcmpiW(name, L"Path") == 0
+      || lstrcmpiW(name, L"Path32") == 0
+      || lstrcmpiW(name, L"Path64") == 0
+      || lstrcmpiW(name, kMarker) == 0;
+}
+
+inline void CopyMissing(HKEY src, HKEY dest, bool top, unsigned depth)
+{
+  if (depth > kMaxDepth)
+    return;
+  for (DWORD i = 0;; i++)
+  {
+    wchar_t name[kMaxName];
+    DWORD nameLen = kMaxName;
+    DWORD type = 0, size = 0;
+    const LONG res = RegEnumValueW(src, i, name, &nameLen, NULL, &type, NULL, &size);
+    if (res == ERROR_NO_MORE_ITEMS)
+      break;
+    if (res != ERROR_SUCCESS)
+      continue; // a name longer than kMaxName: none of ours is
+    if (top && IsTopLevelSkip(name, false))
+      continue;
+    if (RegQueryValueExW(dest, name, NULL, NULL, NULL, NULL) != ERROR_FILE_NOT_FOUND)
+      continue; // already there: never overwrite
+    BYTE *data = new BYTE[size + 2];
+    DWORD size2 = size;
+    if (RegQueryValueExW(src, name, NULL, &type, data, &size2) == ERROR_SUCCESS)
+      RegSetValueExW(dest, name, 0, type, data, size2);
+    delete []data;
+  }
+  for (DWORD i = 0;; i++)
+  {
+    wchar_t name[kMaxName];
+    DWORD nameLen = kMaxName;
+    const LONG res = RegEnumKeyExW(src, i, name, &nameLen, NULL, NULL, NULL, NULL);
+    if (res == ERROR_NO_MORE_ITEMS)
+      break;
+    if (res != ERROR_SUCCESS)
+      continue;
+    if (top && IsTopLevelSkip(name, true))
+      continue;
+    HKEY srcSub;
+    if (RegOpenKeyExW(src, name, 0, KEY_READ, &srcSub) != ERROR_SUCCESS)
+      continue;
+    HKEY destSub;
+    if (RegCreateKeyExW(dest, name, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &destSub, NULL) == ERROR_SUCCESS)
+    {
+      CopyMissing(srcSub, destSub, false, depth + 1);
+      RegCloseKey(destSub);
+    }
+    RegCloseKey(srcSub);
+  }
+}
+
+// The whole migration, under any root: HKEY_CURRENT_USER in the programs, a
+// scratch key in build\Test-SettingsMigration.ps1. Returns true when it copied.
+inline bool MigrateUnder(HKEY root, const wchar_t *oldPath, const wchar_t *newPath)
+{
+  HKEY oldKey;
+  if (RegOpenKeyExW(root, oldPath, 0, KEY_READ, &oldKey) != ERROR_SUCCESS)
+    return false;
+  bool copied = false;
+  HKEY newKey;
+  if (RegCreateKeyExW(root, newPath, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &newKey, NULL) == ERROR_SUCCESS)
+  {
+    if (RegQueryValueExW(newKey, kMarker, NULL, NULL, NULL, NULL) == ERROR_FILE_NOT_FOUND)
+    {
+      CopyMissing(oldKey, newKey, true, 0);
+      RegSetValueExW(newKey, kMarker, 0, REG_SZ, (const BYTE *)kMarkerValue,
+          (DWORD)((lstrlenW(kMarkerValue) + 1) * sizeof(wchar_t)));
+      copied = true;
+    }
+    RegCloseKey(newKey);
+  }
+  RegCloseKey(oldKey);
+  return copied;
+}
+
+} // namespace NZStarMigrate
+
+// Called at the top of every settings read and write path. Cheap after the
+// first call: one load of a static.
+inline void ZStar_MigrateUserSettings()
+{
+  // 0 = not started, 1 = running, 2 = done. A function-local static in an
+  // inline function is one object per module, however many files include it.
+  static volatile LONG s_state = 0;
+  if (s_state == 2)
+    return;
+  if (InterlockedCompareExchange(&s_state, 1, 0) != 0)
+  {
+    // Another thread is copying; wait so this one does not read defaults.
+    while (s_state != 2)
+      Sleep(1);
+    return;
+  }
+  NZStarMigrate::MigrateUnder(HKEY_CURRENT_USER, NZStarMigrate::kOldKey, NZStarMigrate::kNewKey);
+  InterlockedExchange(&s_state, 2);
+}
+
+#endif

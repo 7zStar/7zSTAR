@@ -7,6 +7,7 @@
 #include "../../../Windows/Registry.h"
 
 #include "RegistryUtils.h"
+#include "../Common/ZStarMigrate.h" // 7zSTAR: settings from 7-ZSTar 26.05.1
 
 using namespace NWindows;
 using namespace NRegistry;
@@ -42,6 +43,7 @@ static LPCTSTR const kFlatViewName = TEXT("FlatViewArc");
 
 static void SaveCuString(LPCTSTR keyPath, LPCWSTR valuePath, LPCWSTR value)
 {
+  ZStar_MigrateUserSettings(); // 7zSTAR: the shell extension and 7zG read Lang here first
   CKey key;
   key.Create(HKEY_CURRENT_USER, keyPath);
   key.SetValue(valuePath, value);
@@ -50,6 +52,7 @@ static void SaveCuString(LPCTSTR keyPath, LPCWSTR valuePath, LPCWSTR value)
 static void ReadCuString(LPCTSTR keyPath, LPCWSTR valuePath, UString &res)
 {
   res.Empty();
+  ZStar_MigrateUserSettings(); // 7zSTAR: as above
   CKey key;
   if (key.Open(HKEY_CURRENT_USER, keyPath, KEY_READ) == ERROR_SUCCESS)
     key.QueryValue(valuePath, res);

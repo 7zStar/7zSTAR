@@ -643,6 +643,19 @@ if ($haveSources) {
         ($text -replace '(?s)/\*.*?\*/', '') -replace '//[^\r\n]*', ''
     }
 
+    # The 26.05.1 settings migration (MAINTAINING.md Part 3.17) is one call in
+    # each of three upstream files. A merge that takes upstream's side of any
+    # of them builds and tests green and silently stops migrating for that
+    # component - the shell extension, 7zG or the file manager.
+    Check "settings migration from 7-ZSTar is wired into all three readers" {
+        foreach ($rel in 'CPP\7zip\UI\Common\ZipRegistry.cpp', 'CPP\7zip\UI\FileManager\RegistryUtils.cpp',
+                         'CPP\7zip\UI\FileManager\FM.cpp') {
+            if (-not (Select-String -LiteralPath (Join-Path $RepoRoot $rel) -SimpleMatch 'ZStar_MigrateUserSettings();' -Quiet)) {
+                return "$rel no longer calls ZStar_MigrateUserSettings"
+            }
+        }
+    }
+
     Check "context menu still has the one-step tar.zst item" {
         $live = LiveCode 'CPP\7zip\UI\Explorer\ContextMenu.cpp'
         if (-not $live.Contains('CMD_REC( kCompressToTarZst')) {
@@ -873,6 +886,38 @@ foreach ($fmt in 'tar.zst', 'tar.br', 'tar.gz', 'tar.bz2', 'tar.xz',
             if ((Sha $got) -ne $expected[$n]) { return "hash mismatch: $n" }
         }
     }
+}
+
+# ZST-306: adding to an existing TarChain archive is not supported and must say
+# so (ZStarUpdate.h), instead of upstream's "Incorrect function" - with the
+# format given and inferred from the name - and the file must be left as it was.
+# A target that is simply not an archive keeps upstream's own error.
+foreach ($case in @(@{ Fmt = 'tar.zst'; Typed = $true }, @{ Fmt = 'tar.gz'; Typed = $true },
+                    @{ Fmt = 'tar.zst'; Typed = $false })) {
+    $label = if ($case.Typed) { "-t$($case.Fmt)" } else { "$($case.Fmt) by name" }
+    Check "adding to an existing $($case.Fmt) says it is not supported ($label)" {
+        $arc = Join-Path $Work ("again-" + ($case.Fmt -replace '\.', '_') + "-$($case.Typed).$($case.Fmt)")
+        $tArg = "-t$($case.Fmt)"
+        Push-Location $srcDir
+        try {
+            $a = Sz @('a', $tArg, $arc, 'text.txt')
+            if ($a.Code -ne 0) { return "first add failed: " + $a.Out }
+            $before = Sha $arc
+            $again = if ($case.Typed) { @('a', $tArg, $arc, 'random.bin') } else { @('a', $arc, 'random.bin') }
+            $b = Sz $again
+        } finally { Pop-Location }
+        if ($b.Code -eq 0) { return "second add succeeded: " + $b.Out }
+        if ($b.Out -notmatch 'is not supported\. Choose a new archive name') { return "no clear message: " + $b.Out }
+        if ((Sha $arc) -ne $before) { return 'the existing archive was changed' }
+    }
+}
+Check "adding to a non-archive .zip keeps upstream's error" {
+    $junk = Join-Path $Work 'junk.zip'
+    Set-Content -LiteralPath $junk -Value 'not an archive'
+    Push-Location $srcDir
+    try { $r = Sz @('a', $junk, 'text.txt') } finally { Pop-Location }
+    if ($r.Code -eq 0) { return 'add succeeded' }
+    if ($r.Out -match 'is not supported\. Choose a new archive name') { return 'the tar.* message reached a .zip' }
 }
 
 # --- interop with an independent implementation ---------------------------

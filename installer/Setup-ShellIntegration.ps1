@@ -4,7 +4,7 @@
     Windows 11 first-level context menu.
 
 .DESCRIPTION
-    Installed next to the program and driven by four MSI custom actions. It can
+    Installed next to the program and driven by the MSI's custom actions. It can
     also be run by hand - to repair the integration for a second user account,
     for instance, since package registration is per user and the MSI only ever
     runs it for whoever installed.
@@ -60,7 +60,26 @@
                     ProgIDs - the same names - before this runs, so those are
                     removed whoever wrote them last.)
 
+      -RemoveLegacyAssociations
+                    the same cleanup for the ProgIDs of 7-ZSTar 26.05.1 and
+                    earlier ("7-ZSTar.*"), which this product was called
+                    before. The old MSI deliberately keeps associations on an
+                    upgrade, and after the rename they point at the deleted
+                    Program Files\7-ZSTar\7zFM.exe: a blank icon for every
+                    associated type. The install runs this for the installing
+                    user; anything under one of the old install folders counts
+                    as the old install's, and a ProgID naming a 7zFM.exe that
+                    still exists elsewhere (an old portable copy) is kept.
+      -Machine      with either of the two above: work on
+                    HKLM\Software\Classes instead of this user's - where the
+                    file manager's "all users" column writes. Needs elevation.
+
     -Status reports what is in place and changes nothing.
+
+    -TrustCert and -Register also remove what 7-ZSTar 26.05.1 left if it is
+    still there: a certificate with the old subject in the same store, and a
+    package with the old name for this user. The old MSI's own uninstall, which
+    runs during the upgrade, normally removes both first; this is the backstop.
 
     The four sparse-package steps are no-ops below Windows 11 (build 22000):
     older systems have no first-level menu, and the classic shellex
@@ -84,6 +103,8 @@ param(
     [switch]$Unregister,
     [switch]$UntrustCert,
     [switch]$RemoveAssociations,
+    [switch]$RemoveLegacyAssociations,
+    [switch]$Machine,
     [switch]$Status,
 
     # Where the program is installed - becomes the package's external location.
@@ -121,7 +142,19 @@ $CertSubject = 'CN=7zSTAR project'
 # Tools > Options > System. Chosen in M1 precisely so that 7zSTAR and
 # official 7-Zip ("7-Zip.*") never share one.
 $ProgIdPrefix = '7zSTAR.'
-$UserClasses  = "Registry::HKEY_CURRENT_USER\$ClassesRoot"
+# What the same things were called up to 26.05.1, when the product was 7-ZSTar.
+# Only exact matches are ever removed. Drop these, -RemoveLegacyAssociations and
+# its custom actions together, once 26.05.1 is old enough (MAINTAINING.md Part 3.17).
+$LegacyPackageName  = '7-ZSTar'
+$LegacyCertSubject  = 'CN=7-ZSTar project'
+$LegacyProgIdPrefix = '7-ZSTar.'
+$LegacyFolders = @(
+    $(if ($env:ProgramFiles) { Join-Path $env:ProgramFiles '7-ZSTar' }),
+    $(if (${env:ProgramFiles(x86)}) { Join-Path ${env:ProgramFiles(x86)} '7-ZSTar' }),
+    $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\7-ZSTar' })
+) | Where-Object { $_ }
+$Hive         = if ($Machine) { 'HKEY_LOCAL_MACHINE' } else { 'HKEY_CURRENT_USER' }
+$UserClasses  = "Registry::$Hive\$ClassesRoot"
 $MinBuild    = 22000
 
 # $PSScriptRoot is not populated while parameter defaults are bound on
@@ -142,9 +175,9 @@ function Test-Win11 {
     [Environment]::OSVersion.Version.Build -ge $MinBuild
 }
 
-function Get-TrustedCerts([string]$Store = $CertStore) {
+function Get-TrustedCerts([string]$Store = $CertStore, [string]$Subject = $CertSubject) {
     @(Get-ChildItem $Store -ErrorAction SilentlyContinue |
-      Where-Object { $_.Subject -eq $CertSubject })
+      Where-Object { $_.Subject -eq $Subject })
 }
 
 # Cert:\CurrentUser\<store> is a logical view that also lists every
@@ -154,13 +187,13 @@ function Get-TrustedCerts([string]$Store = $CertStore) {
 # user's profile - under HKCU\Software\Microsoft\SystemCertificates for most
 # stores, but as files under AppData for some (measured: CurrentUser\My is
 # file-backed) - so both places are checked.
-function Get-OwnUserCerts([string]$StoreName) {
+function Get-OwnUserCerts([string]$StoreName, [string]$Subject = $CertSubject) {
     $reg  = "Registry::HKEY_CURRENT_USER\Software\Microsoft\SystemCertificates\$StoreName\Certificates"
     # Empty for an account without a profile; Join-Path would throw on it and
     # take the rest of -Status down with it.
     $appData = [Environment]::GetFolderPath('ApplicationData')
     $file = if ($appData) { Join-Path $appData "Microsoft\SystemCertificates\$StoreName\Certificates" }
-    @(Get-TrustedCerts "Cert:\CurrentUser\$StoreName" |
+    @(Get-TrustedCerts "Cert:\CurrentUser\$StoreName" $Subject |
       Where-Object { (Test-Path -LiteralPath (Join-Path $reg $_.Thumbprint)) -or
                      ($file -and (Test-Path -LiteralPath (Join-Path $file $_.Thumbprint))) } |
       Sort-Object Thumbprint -Unique)
@@ -202,7 +235,27 @@ function Write-Step($text) {
     }
 }
 
+function Get-StoreCerts([string]$Subject) {
+    # A CurrentUser store also lists LocalMachine's copies (Get-OwnUserCerts
+    # above), and those belong to a per-machine install or to whoever trusted
+    # the certificate by hand: only the user's own are ours to drop.
+    if ($CertStore -like 'Cert:\CurrentUser\*') {
+        Get-OwnUserCerts (Split-Path -Leaf $CertStore) $Subject
+    } else {
+        Get-TrustedCerts $CertStore $Subject
+    }
+}
+
+# 7-ZSTar 26.05.1's certificate, if its own uninstall did not remove it.
+function Remove-LegacyCerts {
+    foreach ($c in @(Get-StoreCerts $LegacyCertSubject)) {
+        Remove-Item -LiteralPath $c.PSPath -Force
+        Write-Step "untrusted $($c.Thumbprint) ($LegacyCertSubject, left by 7-ZSTar 26.05.1)"
+    }
+}
+
 function Invoke-TrustCert {
+    Remove-LegacyCerts
     if (-not (Test-Path -LiteralPath $CerPath)) {
         Write-Step "certificate not found: $CerPath"
         return 1
@@ -220,14 +273,7 @@ function Invoke-TrustCert {
 }
 
 function Invoke-UntrustCert {
-    # A CurrentUser store also lists LocalMachine's copies (Get-OwnUserCerts
-    # above), and those belong to a per-machine install or to whoever trusted
-    # the certificate by hand: leave them. Only the user's own are ours to drop.
-    $found = if ($CertStore -like 'Cert:\CurrentUser\*') {
-        Get-OwnUserCerts (Split-Path -Leaf $CertStore)
-    } else {
-        Get-TrustedCerts
-    }
+    $found = @(Get-StoreCerts $CertSubject)
     foreach ($c in $found) {
         Remove-Item -LiteralPath $c.PSPath -Force
         Write-Step "untrusted $($c.Thumbprint)"
@@ -236,11 +282,40 @@ function Invoke-UntrustCert {
     return 0
 }
 
+# Whether this process can see a signed-in desktop: session 0 never has one
+# (services, and an install run over SSH or remote PowerShell), and a session
+# without this user's Explorer is not one somebody is using. ZST-294.
+function Get-SessionNote {
+    $sid = (Get-Process -Id $PID).SessionId
+    $shell = @(Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $sid })
+    if ($sid -eq 0 -or $shell.Count -eq 0) {
+        return "session $sid has no desktop (no Explorer running in it)"
+    }
+    return ''
+}
+
+# 7-ZSTar 26.05.1's package, if its own uninstall did not remove it. Both
+# packages would add the same verb to the menu.
+function Remove-LegacyPackage {
+    $old = Get-AppxPackage -Name $LegacyPackageName -ErrorAction SilentlyContinue
+    foreach ($p in @($old)) {
+        if (-not $p) { continue }
+        try {
+            Remove-AppxPackage -Package $p.PackageFullName -ErrorAction Stop
+            Write-Step "removed $($p.PackageFullName) (left by 7-ZSTar 26.05.1)"
+        } catch {
+            Write-Step "could not remove $($p.PackageFullName): $($_.Exception.Message)"
+        }
+    }
+}
+
 function Invoke-Register {
+    Remove-LegacyPackage
     if (-not (Test-Path -LiteralPath $MsixPath)) {
         Write-Step "package not found: $MsixPath"
         return 1
     }
+    $note = Get-SessionNote
     # No -ForceApplicationShutdown. It was here at one point to head off a
     # "the DLL is in use" failure that has never actually been observed - the
     # first manual registration and every run since worked without it - and it
@@ -253,6 +328,7 @@ function Invoke-Register {
         # the time this runs, so a failure here costs the Windows 11
         # first-level entry and nothing else.
         Write-Step "registration failed: $($_.Exception.Message)"
+        if ($note) { Write-NoDesktopHint $note }
         return 1
     }
     $pkg = Get-Package
@@ -262,9 +338,17 @@ function Invoke-Register {
         # Add-AppxPackage reported success and the package is not there: worth
         # saying so rather than logging a blank name.
         Write-Step "registration reported success but no package is registered"
+        if ($note) { Write-NoDesktopHint $note }
         return 1
     }
+    if ($note) { Write-Step "note: $note; registered anyway" }
     return 0
+}
+
+function Write-NoDesktopHint([string]$note) {
+    Write-Step ("the Windows 11 first-level menu entry was not set up because $note. " +
+                "Signed in at the desktop, repair 7zSTAR (Settings > Apps > Installed apps) " +
+                "or run: powershell -ExecutionPolicy Bypass -File `"$InstallFolder\Setup-ShellIntegration.ps1`" -Register")
 }
 
 function Invoke-Unregister {
@@ -283,9 +367,19 @@ function Invoke-Unregister {
     return 0
 }
 
-function Get-OurProgIds {
-    @(Get-ChildItem $UserClasses -ErrorAction SilentlyContinue |
-      Where-Object { $_.PSChildName -like "$ProgIdPrefix*" })
+# The subkey names under the classes root, read through .NET: the registry
+# provider takes minutes to list HKLM\Software\Classes (measured on Windows 11,
+# thousands of keys), and -Machine runs inside the install.
+function Get-ClassNames {
+    $base = if ($Machine) { [Microsoft.Win32.Registry]::LocalMachine } else { [Microsoft.Win32.Registry]::CurrentUser }
+    $rk = $base.OpenSubKey($ClassesRoot)
+    if (-not $rk) { return @() }
+    try { return @($rk.GetSubKeyNames()) } finally { $rk.Close() }
+}
+
+function Get-OurProgIds([string]$Prefix = $ProgIdPrefix) {
+    @(Get-ClassNames | Where-Object { $_ -like "$Prefix*" } |
+      ForEach-Object { Get-Item -LiteralPath "$UserClasses\$_" -ErrorAction SilentlyContinue })
 }
 
 # The program a ProgID's open command starts, or '' when it has none. The file
@@ -323,6 +417,11 @@ function Test-OtherCopyProgId($Key) {
         return $false
     }
     if ($full.StartsWith($mine, [StringComparison]::OrdinalIgnoreCase)) { return $false }
+    # The folders 7-ZSTar 26.05.1 installed to: whatever is left there belongs
+    # to the install this one replaced, even if a locked file survived it.
+    foreach ($f in $LegacyFolders) {
+        if ($full.StartsWith($f.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { return $false }
+    }
     if (-not $OtherCopyExists.ContainsKey($full)) {
         $OtherCopyExists[$full] = Test-Path -LiteralPath $full -PathType Leaf
     }
@@ -336,7 +435,8 @@ function Test-OtherCopyProgId($Key) {
 # and it has to be a real deletion rather than setting the value to "", or the
 # "is the key empty now" test below never fires.
 function Remove-DefaultValue([string]$SubKeyUnderHkcu) {
-    $rk = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($SubKeyUnderHkcu, $true)
+    $base = if ($Machine) { [Microsoft.Win32.Registry]::LocalMachine } else { [Microsoft.Win32.Registry]::CurrentUser }
+    $rk = $base.OpenSubKey($SubKeyUnderHkcu, $true)
     if (-not $rk) { return $false }
     try {
         $rk.DeleteValue('', $false)   # $false: do not throw when it is absent
@@ -346,16 +446,55 @@ function Remove-DefaultValue([string]$SubKeyUnderHkcu) {
     }
 }
 
-function Invoke-RemoveAssociations {
-    $all = Get-OurProgIds
+function Invoke-RemoveAssociations([string]$Prefix = $ProgIdPrefix) {
+    # @(): on PowerShell 2.0 a function that outputs nothing hands back a plain
+    # $null, which the pipeline below then iterates once - Remove-Item on a
+    # null path, an error on Windows 7 without WMF (ZST-301). 3.0 and later
+    # return an empty result that does not iterate; @() makes both the same.
+    $all = @(Get-OurProgIds $Prefix)
     $keptNames = @($all | Where-Object { Test-OtherCopyProgId $_ } | ForEach-Object { $_.PSChildName })
     foreach ($k in $keptNames) {
         Write-Step "kept $k (opens $(Get-OpenCommandExe "$UserClasses\$k"), another copy's)"
     }
     $progIds = @($all | Where-Object { $keptNames -notcontains $_.PSChildName })
     $names = @($progIds | ForEach-Object { $_.PSChildName })
-    if ($names.Count -eq 0) {
-        Write-Step "no 7zSTAR ProgIDs of this install registered for this user ($($keptNames.Count) kept)"
+    $where = if ($Machine) { 'for all users (HKLM)' } else { 'for this user' }
+
+    # File types still naming one of ours, found through .NET (Get-ClassNames).
+    # Besides the ProgIDs above, a file type naming a ProgID of ours that no
+    # longer exists counts too: 7-ZSTar 26.05.1's per-machine MSI registered
+    # its own 7-ZSTar.* ProgIDs in HKLM and its uninstall removes them, while
+    # the "all users" column of its file manager pointed HKLM's .tar and the
+    # like at those same names - which stay behind, dangling.
+    $classNames = @(Get-ClassNames)
+    $existing = @{}
+    foreach ($n in $classNames) { $existing[$n] = $true }
+    $base = if ($Machine) { [Microsoft.Win32.Registry]::LocalMachine } else { [Microsoft.Win32.Registry]::CurrentUser }
+    $classesKey = $base.OpenSubKey($ClassesRoot)
+    $candidates = @()
+    if ($classesKey) {
+        try {
+            foreach ($e in @($classNames | Where-Object { $_ -like '.*' })) {
+                $ek = $classesKey.OpenSubKey($e)
+                if (-not $ek) { continue }
+                try {
+                    $d = [string]$ek.GetValue('')
+                    $hit = $d -and $d -like "$Prefix*" -and $keptNames -notcontains $d
+                    if (-not $hit) {
+                        $ow = $ek.OpenSubKey('OpenWithProgids')
+                        if ($ow) {
+                            try { $hit = @($ow.GetValueNames() | Where-Object { $_ -like "$Prefix*" -and $keptNames -notcontains $_ }).Count -gt 0 }
+                            finally { $ow.Close() }
+                        }
+                    }
+                    if ($hit) { $candidates += $e }
+                } finally { $ek.Close() }
+            }
+        } finally { $classesKey.Close() }
+    }
+
+    if ($names.Count -eq 0 -and $candidates.Count -eq 0) {
+        Write-Step "no '$Prefix*' ProgIDs of this install registered $where ($($keptNames.Count) kept)"
         return 0
     }
 
@@ -364,14 +503,15 @@ function Invoke-RemoveAssociations {
     # extension whose ProgID does not resolve is exactly the blank icon this
     # step exists to prevent.
     $exts = 0
-    foreach ($k in Get-ChildItem $UserClasses -ErrorAction SilentlyContinue |
-                   Where-Object { $_.PSChildName -like '.*' }) {
+    foreach ($k in @($candidates | ForEach-Object { Get-Item -LiteralPath "$UserClasses\$_" -ErrorAction SilentlyContinue })) {
         $touched = $false
 
-        # Only when it still names one of ours: an extension the user has since
-        # given to another program must be left exactly as it is.
+        # Only when it still names one of ours, or one of ours that is gone: an
+        # extension the user has since given to another program must be left
+        # exactly as it is.
         $def = (Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue).'(default)'
-        if ($def -and ($names -contains $def)) {
+        $dangling = $def -and $def -like "$Prefix*" -and $keptNames -notcontains $def -and -not $existing.ContainsKey($def)
+        if ($def -and (($names -contains $def) -or $dangling)) {
             if ($PSCmdlet.ShouldProcess("$($k.PSChildName) (default = $def)", 'Clear file type')) {
                 $null = Remove-DefaultValue "$ClassesRoot\$($k.PSChildName)"
             }
@@ -386,7 +526,7 @@ function Invoke-RemoveAssociations {
         $vals = Get-ItemProperty -LiteralPath $owp -ErrorAction SilentlyContinue
         if ($vals) {
             foreach ($p in @($vals.PSObject.Properties |
-                             Where-Object { $_.Name -like "$ProgIdPrefix*" -and $keptNames -notcontains $_.Name })) {
+                             Where-Object { $_.Name -like "$Prefix*" -and $keptNames -notcontains $_.Name })) {
                 if ($PSCmdlet.ShouldProcess("$($k.PSChildName)\OpenWithProgids\$($p.Name)", 'Remove')) {
                     Remove-ItemProperty -LiteralPath $owp -Name $p.Name -Force -ErrorAction SilentlyContinue
                 }
@@ -419,13 +559,16 @@ function Invoke-RemoveAssociations {
 
     # Counted as candidates, not as completed deletions, so the figure means
     # the same thing under -WhatIf as it does in a real run.
-    Write-Step "$($names.Count) ProgID(s), $exts file type entr(ies), $($keptNames.Count) kept"
+    Write-Step "'$Prefix*' $where`: $($names.Count) ProgID(s), $exts file type entr(ies), $($keptNames.Count) kept"
     return 0
 }
 
 # --- dispatch --------------------------------------------------------------
 
-$doAny = $TrustCert -or $Register -or $Unregister -or $UntrustCert -or $RemoveAssociations
+$doAny = $TrustCert -or $Register -or $Unregister -or $UntrustCert -or $RemoveAssociations -or $RemoveLegacyAssociations
+if ($Machine -and ($TrustCert -or $Register -or $Unregister -or $UntrustCert)) {
+    throw '-Machine goes with -RemoveAssociations or -RemoveLegacyAssociations only'
+}
 
 if ($Status -or -not $doAny) {
     Write-Step "os build      : $([Environment]::OSVersion.Version.Build) (needs >= $MinBuild)"
@@ -435,7 +578,7 @@ if ($Status -or -not $doAny) {
     Write-Step "trusted (LM)  : $((Get-TrustedCerts 'Cert:\LocalMachine\TrustedPeople').Count) matching '$CertSubject' in LocalMachine\TrustedPeople"
     Write-Step "trusted (CU)  : $((Get-OwnUserCerts 'TrustedPeople').Count) matching '$CertSubject' in this user's own CurrentUser\TrustedPeople (LocalMachine copies not counted)"
     Write-Step "log           : $LogPath"
-    Write-Step "associations  : $((Get-OurProgIds).Count) '$ProgIdPrefix*' ProgIDs under HKCU\$ClassesRoot"
+    Write-Step "associations  : $(@(Get-OurProgIds).Count) '$ProgIdPrefix*' and $(@(Get-OurProgIds $LegacyProgIdPrefix).Count) '$LegacyProgIdPrefix*' ProgIDs under $Hive\$ClassesRoot"
     $pkg = Get-Package
     if ($pkg) {
         Write-Step "package       : $($pkg.PackageFullName)  status=$($pkg.Status)"
@@ -450,6 +593,7 @@ $rc = 0
 # File associations are not a Windows 11 feature, so this runs above the build
 # gate: a Windows 10 uninstall has exactly the same stale-ProgID problem.
 if ($RemoveAssociations) { $rc = [Math]::Max($rc, (Invoke-RemoveAssociations)) }
+if ($RemoveLegacyAssociations) { $rc = [Math]::Max($rc, (Invoke-RemoveAssociations $LegacyProgIdPrefix)) }
 
 $sparseWanted = $TrustCert -or $Register -or $Unregister -or $UntrustCert
 if ($sparseWanted -and -not (Test-Win11)) {

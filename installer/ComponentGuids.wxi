@@ -18,30 +18,32 @@
   own fixed ones, one set for the 32-bit package and one for the 64-bit ones
   (x64, arm64): a 32-bit and a 64-bit component must not share a component
   code, which is also why WiX folds the bitness into the automatic GUIDs.
-  Permanently fixed, like the UpgradeCodes: do not regenerate.
+  Fixed for as long as their key paths stay the same: do not regenerate. They
+  were regenerated once, for 26.06.1, because the rename from 7-ZSTar changed
+  every one of those key paths (installer/GUIDS.md).
 -->
 <Include>
   <?ifdef PerUser ?>
     <?if $(sys.BUILDARCH) = "x86" ?>
-      <?define InstallPathGuid = "{E2FB7B8D-E69E-4F72-94CE-AD300FE800DA}" ?>
-      <?define MenuAllFilesGuid = "{09DA7E0D-0092-406B-9E9E-E1B86EFA0E6B}" ?>
-      <?define MenuDirectoryGuid = "{80655B82-01BB-4EAE-928D-85EF4DA20D91}" ?>
-      <?define MenuFolderGuid = "{2CECE114-EF2C-427A-9D72-BDE6D7A9B407}" ?>
-      <?define DropDirectoryGuid = "{66FCCB15-9724-4CE2-BB72-F3EC78F3D420}" ?>
-      <?define DropDriveGuid = "{91FDB448-89E1-4204-9910-E7C98F9532DC}" ?>
-      <?define AssocProgIdsGuid = "{7E1231DA-A938-4553-B826-5DC4EA9A1BC8}" ?>
-      <?define AssocOpenWithGuid = "{99A03418-BB92-4E79-B1B0-537F9043F1ED}" ?>
-      <?define AssocCapabilitiesGuid = "{92043236-A2D3-4446-AA69-2FD2F469DE12}" ?>
+      <?define InstallPathGuid = "{05DEEB66-B59D-4EC8-A9F0-8150E560731D}" ?>
+      <?define MenuAllFilesGuid = "{3A3CA973-20DB-4401-8169-237D217A0A51}" ?>
+      <?define MenuDirectoryGuid = "{18D1A732-DAFE-41E0-AB58-53179193F41C}" ?>
+      <?define MenuFolderGuid = "{C9EE1FD8-D864-498A-8D19-E202F650C580}" ?>
+      <?define DropDirectoryGuid = "{41721898-BD82-450E-A01A-A5D9C21D2FC7}" ?>
+      <?define DropDriveGuid = "{726AA742-E0FA-4F54-94CA-EC723144CD10}" ?>
+      <?define AssocProgIdsGuid = "{F714F1C4-DA4E-49EE-93B2-3C258CDD340B}" ?>
+      <?define AssocOpenWithGuid = "{0B280EEA-4602-422A-9362-212F5C21DB29}" ?>
+      <?define AssocCapabilitiesGuid = "{38ECD666-F47F-4EE2-AB58-DFF7D096E484}" ?>
     <?else ?>
-      <?define InstallPathGuid = "{002D4F52-8980-4C36-96C5-FF7064D73103}" ?>
-      <?define MenuAllFilesGuid = "{9C06E266-CEE8-491D-B34C-C2ED732BC0AD}" ?>
-      <?define MenuDirectoryGuid = "{95DD3E4D-DCE7-4B95-97E4-2A1771AB015D}" ?>
-      <?define MenuFolderGuid = "{7E8ED003-2FE9-4270-A9CF-6568F433D934}" ?>
-      <?define DropDirectoryGuid = "{59FB4C34-CD6F-4317-AD6C-D6F70C9E6095}" ?>
-      <?define DropDriveGuid = "{8831AD71-8CDF-4557-A53E-AFBAEBF56B06}" ?>
-      <?define AssocProgIdsGuid = "{98F59B89-0E6F-4784-A71A-748F8A51D1A4}" ?>
-      <?define AssocOpenWithGuid = "{A8DBA1B5-F54C-4A44-A20F-533A2F30F3E2}" ?>
-      <?define AssocCapabilitiesGuid = "{1C2897A5-F363-49ED-85EE-9943B3574084}" ?>
+      <?define InstallPathGuid = "{4CE4AE9E-A5D4-4BD9-B3B7-1B287C93B2A9}" ?>
+      <?define MenuAllFilesGuid = "{C8D4EE4C-0859-430F-B8AE-ADADAAC379F6}" ?>
+      <?define MenuDirectoryGuid = "{18BE7421-047D-4E16-8FA3-7EBD27CAEBB2}" ?>
+      <?define MenuFolderGuid = "{A19FF0EA-36B4-4DF7-9E3E-DA47C55FFC6A}" ?>
+      <?define DropDirectoryGuid = "{E3E60C6A-C4C8-4058-BC07-1115890D2594}" ?>
+      <?define DropDriveGuid = "{F695D47A-79A1-48D8-97EA-E08FC69678B9}" ?>
+      <?define AssocProgIdsGuid = "{2BFEDED9-CEE7-4D48-9CE3-102798729C4F}" ?>
+      <?define AssocOpenWithGuid = "{306CF781-288C-4386-B2DC-A5491A357030}" ?>
+      <?define AssocCapabilitiesGuid = "{DBEAACDB-F8A6-4953-96AE-1BF6B998D942}" ?>
     <?endif ?>
   <?else ?>
     <?define InstallPathGuid = "*" ?>

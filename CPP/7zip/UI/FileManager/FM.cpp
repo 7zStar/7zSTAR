@@ -40,6 +40,7 @@
 #include "RegistryUtils.h"
 #include "StringUtils.h"
 #include "ViewSettings.h"
+#include "../Common/ZStarMigrate.h" // 7zSTAR: settings from 7-ZSTar 26.05.1
 
 using namespace NWindows;
 using namespace NFile;
@@ -581,6 +582,7 @@ static void ErrorMessage(const char *s)
 
 static int WINAPI WinMain2(int nCmdShow)
 {
+  ZStar_MigrateUserSettings(); // 7zSTAR: before ViewSettings.cpp reads FM's key directly
   g_RAM_Size_Defined = NSystem::GetRamSize(g_RAM_Size);
 
   #ifdef _WIN32

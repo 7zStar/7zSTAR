@@ -32,6 +32,7 @@
 #include "SetProperties.h"
 #include "TempFiles.h"
 #include "UpdateCallback.h"
+#include "ZStarUpdate.h" // 7zSTAR: ZST-306
 
 static const char * const kUpdateIsNotSupoorted =
   "update operations are not supported for this archive";
@@ -1316,6 +1317,13 @@ HRESULT UpdateArchive(
         return E_FAIL;
       */
       RINOK(res2)
+      if (result == S_FALSE && (ZStar_IsTarChainFormat(codecs, options.MethodMode.Type.FormatIndex)
+          || ZStar_IsTarChainName(codecs, arcPath))) // 7zSTAR: ZST-306
+      {
+        errorInfo.FileNames.Add(us2fs(arcPath));
+        errorInfo.Message = kZStar_UpdateTarChain;
+        return E_NOTIMPL;
+      }
       RINOK(result)
 
       if (arcLink.VolumePaths.Size() > 1)

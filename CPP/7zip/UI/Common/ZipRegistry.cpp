@@ -13,6 +13,7 @@
 
 #include "../Explorer/ContextMenuFlags.h" // 7zSTAR: upstream's own stub, enabled
 #include "ZipRegistry.h"
+#include "ZStarMigrate.h" // 7zSTAR: settings from 7-ZSTar 26.05.1
 
 using namespace NWindows;
 using namespace NRegistry;
@@ -22,7 +23,7 @@ static NSynchronization::CCriticalSection g_CS;
 
 static LPCTSTR const kCuPrefix = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("7zSTAR") TEXT(STRING_PATH_SEPARATOR);
 
-static CSysString GetKeyPath(LPCTSTR path) { return kCuPrefix + (CSysString)path; }
+static CSysString GetKeyPath(LPCTSTR path) { ZStar_MigrateUserSettings(); return kCuPrefix + (CSysString)path; } // 7zSTAR: migrate first
 
 static LONG OpenMainKey(CKey &key, LPCTSTR keyName)
 {

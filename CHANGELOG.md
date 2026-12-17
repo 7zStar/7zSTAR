@@ -3,13 +3,30 @@
 ## 26.06.1 (unreleased)
 
 - **Renamed to 7zSTAR** (formerly 7-ZSTar). The install folder and registry
-  keys have moved to `7zSTAR` as well. Existing settings are migrated
-  automatically on first launch; file associations must be re-selected under
-  **Tools > Options > System** in the file manager.
+  keys have moved to `7zSTAR` as well. Install 26.06.1 over 26.05.1 with the
+  package of the same kind and it replaces it. Settings are copied from
+  `HKCU\Software\7-ZSTar` the first time each account uses 7zSTAR (the old key
+  is left in place). File associations must be re-selected under
+  **Tools > Options > System** in the file manager: the installer removes the
+  installing account's old `7-ZSTar.*` file types that point at the removed
+  program - and, for the all-users package, those set for all users - so they
+  no longer show a blank icon. 26.05.1's Windows 11 package and certificate are
+  removed by its own uninstall, and by 26.06.1 if anything was left.
 - The Windows 11 first-level right-click entry no longer disappears on the
   redesigned context menu that Windows 11 is rolling out (from build
   26200.9807 / 26300.9807). In the classic menu (Show more options), the
   account that installed the all-users MSI now sees the entry twice.
+- Adding to an existing `.tar.zst` (or `.tar.gz`, `.tar.xz` and the rest of
+  that family) now says that this is not supported and to choose a new name
+  or delete the file, instead of the bare "Incorrect function". The archive is
+  still left as it was.
+- Installing over SSH, remote PowerShell or any other session without a
+  desktop: the Windows 11 first-level menu entry cannot be set up there, and
+  `%TEMP%\7zSTAR-shell-setup.log` now says so and what to run from the desktop.
+- Uninstalling the all-users MSI on Windows 7 with PowerShell 2.0 no longer
+  writes a "Cannot bind argument to parameter 'LiteralPath'" error when the
+  account has no 7zSTAR file associations. Nothing was left behind before
+  either.
 - **Now based on 7-Zip 26.06** (commit
   [d3296e3](https://github.com/ip7z/7zip/commit/d3296e39e1f1f92c7b41c0c3848e65640428d42d)
   in ip7z/7zip, 2026-11-06). Brings upstream's improved support for files
