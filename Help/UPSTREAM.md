@@ -17,12 +17,12 @@ nothing.
 
 | | |
 |---|---|
-| Version | 7-Zip **26.05** (2026-10-21) - the same release this fork is based on |
-| Source | `https://github.com/ip7z/7zip/releases/download/26.05/7z2605-x64.msi` |
-| MSI SHA-256 | `3fe4ab99fa15629c652944309a2b2bc6e41fc933fc6b63f5df1ebcf3aea68263` |
+| Version | 7-Zip **26.06** (2026-11-06) - the same release this fork is based on |
+| Source | `https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi` |
+| MSI SHA-256 | `6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f` |
 | Extracted with | `msiexec /a <msi> /qn TARGETDIR=<dir>` (administrative install - unpacks only, installs nothing) |
-| File | `Files\7-Zip\7-zip.chm`, 127,438 bytes |
-| File SHA-256 | `a2804a30e3bda46b4d5e2aa3148c9e72bc76453cc10b6848978af9278640e4a9` |
+| File | `Files\7-Zip\7-zip.chm`, 127,444 bytes |
+| File SHA-256 | `ead6f6a6b36c7bc39563d9eec1ea76f08c03c3e654e41c5e8804cbda35253b95` |
 
 The same download that `Lang/UPSTREAM.md` documents - one unpack supplies both.
 

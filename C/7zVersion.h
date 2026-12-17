@@ -1,7 +1,7 @@
 #define MY_VER_MAJOR 26
-#define MY_VER_MINOR 5
-#define MY_VER_BUILD 1 /* 7-ZSTar: revision number on top of upstream 26.05 */
-#define MY_VERSION_NUMBERS "26.05.1"
+#define MY_VER_MINOR 6
+#define MY_VER_BUILD 1 /* 7-ZSTar: revision number on top of upstream 26.06 */
+#define MY_VERSION_NUMBERS "26.06.1"
 #define MY_VERSION MY_VERSION_NUMBERS
 
 /* 7-ZSTar: product branding; upstream base stays visible in MY_VERSION_NUMBERS */
@@ -30,7 +30,7 @@
   #define MY_VERSION_CPU MY_VERSION
 #endif
 
-#define MY_DATE "2026-10-21"
+#define MY_DATE "2026-11-06"
 #undef MY_COPYRIGHT
 #undef MY_VERSION_COPYRIGHT_DATE
 #define MY_AUTHOR_NAME "Igor Pavlov"

@@ -205,7 +205,7 @@ source tree, because that is the only place upstream publishes them:
 
 **Their terms are the binary package's terms, not the source tree's**, and the
 two documents differ. `LICENSE-7-Zip.txt` is what shipped in
-`7z2605-x64.msi` (byte-identical to 26.02's); it lists the licences per file of the binary distribution
+`7z2606-x64.msi` (byte-identical to 26.02's and 26.05's); it lists the licences per file of the binary distribution
 and says of everything that is not `7z.dll`:
 
 > All other files: the "GNU LGPL".

@@ -11,10 +11,10 @@ on purpose: `installer/Build-Package.ps1` picks up `Lang/*.txt` wholesale, so a
 
 | | |
 |---|---|
-| Version | 7-Zip **26.05** (2026-10-21) - the same release this fork is based on |
-| Source | `https://github.com/ip7z/7zip/releases/download/26.05/7z2605-x64.msi` |
-| SHA-256 | `3fe4ab99fa15629c652944309a2b2bc6e41fc933fc6b63f5df1ebcf3aea68263` |
-| Size | 2,008,576 bytes |
+| Version | 7-Zip **26.06** (2026-11-06) - the same release this fork is based on |
+| Source | `https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi` |
+| SHA-256 | `6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f` |
+| Size | 2,003,456 bytes |
 | Extracted with | `msiexec /a <msi> /qn TARGETDIR=<dir>` (administrative install - unpacks only, installs nothing) |
 | Contents | 92 `.txt` + `en.ttt`, all `;!@Lang2@!UTF-8!`, no README or other stowaways |
 
