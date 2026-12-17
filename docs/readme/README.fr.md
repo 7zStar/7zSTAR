@@ -1,7 +1,7 @@
 <!-- synced-with: README.md @ 039715e -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../logo/wordmark-dark@3x.png">
-  <img src="../logo/wordmark-light@3x.png" alt="7-ZSTar" width="230">
+  <img src="../logo/wordmark-light@3x.png" alt="7zSTAR" width="230">
 </picture>
 
 [English](../../README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Nederlands](README.nl.md) · [Українська](README.uk.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [Čeština](README.cs.md) · [Magyar](README.hu.md) · [Română](README.ro.md) · [Svenska](README.sv.md) · [Ελληνικά](README.el.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [עברית](README.he.md) · [Esperanto](README.eo.md)
@@ -10,11 +10,11 @@
 
 **Un fork de 7-Zip plus agréable pour les utilisateurs de Windows 11 d’aujourd’hui : un menu contextuel au premier niveau, la compression zstd et tar.zst en une seule passe.**
 
-[Télécharger](https://github.com/7zStar/7-ZSTar/releases/latest) · [Site web](https://www.7zstar.com) · [Journal des modifications](../../CHANGELOG.md)
+[Télécharger](https://github.com/7zStar/7zSTAR/releases/latest) · [Site web](https://www.7zstar.com) · [Journal des modifications](../../CHANGELOG.md)
 
-## Pourquoi 7-ZSTar
+## Pourquoi 7zSTAR
 
-- **Fini « Afficher d’autres options ».** Sous Windows 11, 7-ZSTar se trouve directement au premier niveau du menu contextuel.
+- **Fini « Afficher d’autres options ».** Sous Windows 11, 7zSTAR se trouve directement au premier niveau du menu contextuel.
 - **tar.zst en une seule étape.** Compressez un dossier en .tar.zst, ou extrayez-en un, en une seule étape, sans qu’aucun .tar ne reste sur le disque. Le 7-Zip officiel ne sait pas créer de .tar.zst, et en extrait un en deux étapes, en passant par un .tar.
 - **Environ 10× plus rapide que 7z.** Sur de vrais dossiers de projet, tar.zst a compressé 10 à 18 fois plus vite.
 
@@ -28,7 +28,7 @@
 
 tar.zst est ressorti 15 à 23 % plus petit que zip, sans être plus lent. 7z produit toujours les plus petits fichiers (tar.zst était 15 à 27 % plus gros), mais il a pris beaucoup plus de temps. L’extraction a pris à peu près le même temps avec les trois.
 
-Réglages par défaut pour les trois ; 7-ZSTar 26.05.1 x64, Intel Core Ultra 7 155H, SSD NVMe, médiane de 3 exécutions, 2026-11.
+Réglages par défaut pour les trois ; 7zSTAR 26.05.1 x64, Intel Core Ultra 7 155H, SSD NVMe, médiane de 3 exécutions, 2026-11.
 
 ## Formats
 
@@ -39,7 +39,7 @@ Réglages par défaut pour les trois ; 7-ZSTar 26.05.1 x64, Intel Core Ultra 7 1
 
 ## Télécharger
 
-La plupart des gens veulent le `.msi` x64 pour tous les utilisateurs, disponible sur la page des [Versions](https://github.com/7zStar/7-ZSTar/releases/latest).
+La plupart des gens veulent le `.msi` x64 pour tous les utilisateurs, disponible sur la page des [Versions](https://github.com/7zStar/7zSTAR/releases/latest).
 
 | | Tous les utilisateurs `.msi` | Vous seul `-user.msi` | Portable `.zip` |
 |---|---|---|---|
@@ -47,11 +47,11 @@ La plupart des gens veulent le `.msi` x64 pour tous les utilisateurs, disponible
 | Menu contextuel | 1er niveau sous Windows 11 | Menu classique (sous « Afficher d’autres options » sous Windows 11) | Aucun |
 | Entrée dans le Menu Démarrer | Oui | Oui | Non |
 
-Chacun existe aussi en x86 et en arm64 ; choisissez celui qui correspond à votre Windows. Sous Windows 64 bits, les packages x86 peuvent n’avoir aucun menu contextuel, et les builds arm64 n’ont pas encore été essayés sur du matériel réel. 7-ZSTar s’installe à côté du 7-Zip officiel, sans l’affecter.
+Chacun existe aussi en x86 et en arm64 ; choisissez celui qui correspond à votre Windows. Sous Windows 64 bits, les packages x86 peuvent n’avoir aucun menu contextuel, et les builds arm64 n’ont pas encore été essayés sur du matériel réel. 7zSTAR s’installe à côté du 7-Zip officiel, sans l’affecter.
 
 **Windows peut afficher un avertissement la première fois.** Les fichiers ne sont pas signés (signature de code) ; SmartScreen peut donc les bloquer (« Windows a protégé votre ordinateur » ; il peut falloir cliquer sur *Informations complémentaires* pour voir *Exécuter quand même*), et sous Windows 11 avec Contrôle intelligent des applications activé, le `.msi` est purement et simplement bloqué. Chaque version comprend un fichier `SHA256SUMS` qui permet de vérifier votre téléchargement. [Le guide d’installation](../install/INSTALL.fr.md#packages-non-signés-smartscreen-et-contrôle-intelligent-des-applications) explique comment faire, et quoi faire à propos de Contrôle intelligent des applications.
 
-**À propos du menu au premier niveau :** sous Windows 11, le `.msi` pour tous les utilisateurs ajoute un petit package signé avec un certificat auto-signé et approuve ce certificat ; c’est ce que Windows exige pour le premier niveau. La désinstallation retire les deux. Si vous préférez éviter cela, installez avec `msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0`. Le package est enregistré pour le compte qui exécute le programme d’installation ; les autres comptes l’enregistrent séparément.
+**À propos du menu au premier niveau :** sous Windows 11, le `.msi` pour tous les utilisateurs ajoute un petit package signé avec un certificat auto-signé et approuve ce certificat ; c’est ce que Windows exige pour le premier niveau. La désinstallation retire les deux. Si vous préférez éviter cela, installez avec `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0`. Le package est enregistré pour le compte qui exécute le programme d’installation ; les autres comptes l’enregistrent séparément.
 
 Les associations de fichiers, la désinstallation et le package par utilisateur sont décrits dans [le guide d’installation](../install/INSTALL.fr.md).
 
@@ -66,8 +66,8 @@ Dans PowerShell, mettez le commutateur entre guillemets : `7z a "-ttar.zst" back
 
 ## À savoir
 
-- **Décocher « Intégrer 7-ZSTar au menu contextuel »** (gestionnaire de fichiers, **Outils > Options > 7-ZSTar**) supprime l’entrée du menu contextuel, comme dans le 7-Zip officiel. Avec le package pour tous les utilisateurs, on la rétablit en lançant le gestionnaire de fichiers avec « Exécuter en tant qu’administrateur ». Avec le package par utilisateur, c’est impossible (« Accès refusé. ») ; exécutez de nouveau le `.msi` et choisissez *Repair* (réparer).
-- **Les installations silencieuses ou à distance sous Windows 11** (par SSH, ou depuis un outil de déploiement) réussissent, mais l’entrée du premier niveau n’est pas enregistrée ; 7-ZSTar n’apparaît donc que sous « Afficher d’autres options ». [Plus de détails dans le guide d’installation](../install/INSTALL.fr.md#le-menu-contextuel-de-windows-11).
+- **Décocher « Intégrer 7zSTAR au menu contextuel »** (gestionnaire de fichiers, **Outils > Options > 7zSTAR**) supprime l’entrée du menu contextuel, comme dans le 7-Zip officiel. Avec le package pour tous les utilisateurs, on la rétablit en lançant le gestionnaire de fichiers avec « Exécuter en tant qu’administrateur ». Avec le package par utilisateur, c’est impossible (« Accès refusé. ») ; exécutez de nouveau le `.msi` et choisissez *Repair* (réparer).
+- **Les installations silencieuses ou à distance sous Windows 11** (par SSH, ou depuis un outil de déploiement) réussissent, mais l’entrée du premier niveau n’est pas enregistrée ; 7zSTAR n’apparaît donc que sous « Afficher d’autres options ». [Plus de détails dans le guide d’installation](../install/INSTALL.fr.md#le-menu-contextuel-de-windows-11).
 - **Extraire du tar.br, tar.lz4, tar.lz5, tar.liz ou tar.Z** reste une seule étape pour vous, mais passe par un fichier temporaire qui est supprimé ensuite.
 
 ## Configuration requise
@@ -76,15 +76,15 @@ Windows 7 / Server 2008 R2 ou version ultérieure (x64, x86), ou Windows 10 ou v
 
 ## Documentation
 
-**Aide > Contenu** et F1 ouvrent `7-zip.chm`, le fichier d’aide du 7-Zip officiel. Il dit « 7-Zip » partout et ne couvre pas ce qu’ajoute 7-ZSTar ; cette page et le [journal des modifications](../../CHANGELOG.md) le font. Si le fichier d’aide est absent, ces mêmes entrées ouvrent cette section en ligne.
+**Aide > Contenu** et F1 ouvrent `7-zip.chm`, le fichier d’aide du 7-Zip officiel. Il dit « 7-Zip » partout et ne couvre pas ce qu’ajoute 7zSTAR ; cette page et le [journal des modifications](../../CHANGELOG.md) le font. Si le fichier d’aide est absent, ces mêmes entrées ouvrent cette section en ligne.
 
-Pour compiler 7-ZSTar vous-même, voir [build/README.md](../../build/README.md) ; avant de fusionner une nouvelle version de upstream, lisez [MAINTAINING.md](../../MAINTAINING.md).
+Pour compiler 7zSTAR vous-même, voir [build/README.md](../../build/README.md) ; avant de fusionner une nouvelle version de upstream, lisez [MAINTAINING.md](../../MAINTAINING.md).
 
 <a id="donate"></a>
 
 ## Faire un don
 
-7-ZSTar est gratuit, que vous donniez ou non. S’il vous a fait gagner du temps et que vous souhaitez dire merci, vous pouvez envoyer de la cryptomonnaie à l’adresse ci-dessous. Les sommes reçues me reviennent, à moi, DraftingDreamer, pour mes propres frais de développement ; elles ne donnent droit ni à des fonctionnalités, ni à de l’aide, ni à la moindre promesse sur la suite.
+7zSTAR est gratuit, que vous donniez ou non. S’il vous a fait gagner du temps et que vous souhaitez dire merci, vous pouvez envoyer de la cryptomonnaie à l’adresse ci-dessous. Les sommes reçues me reviennent, à moi, DraftingDreamer, pour mes propres frais de développement ; elles ne donnent droit ni à des fonctionnalités, ni à de l’aide, ni à la moindre promesse sur la suite.
 
 Tout token sur Ethereum ou Polygon est le bienvenu : ETH, POL, USDT, USDC ou autre. L’adresse est la même sur les deux réseaux.
 
@@ -104,4 +104,4 @@ Une étoile sur GitHub ou une recommandation à un ami, c’est aussi un coup de
 
 LGPL v3, voir [LICENSE](../../LICENSE). Certaines parties sont soumises à d’autres conditions : la décompression RAR est soumise à la restriction unRAR ; un build avec prise en charge de RAR n’est donc pas purement sous LGPL v3. La liste complète figure dans [LICENSE-EXCEPTIONS.md](../../LICENSE-EXCEPTIONS.md), et les mentions de copyright dans [NOTICE](../../NOTICE).
 
-Merci à toutes celles et tous ceux qui ont consacré leur temps à 7-Zip, aux algorithmes de compression et au logiciel libre en général. Sans vous, 7-ZSTar n’existerait pas.
+Merci à toutes celles et tous ceux qui ont consacré leur temps à 7-Zip, aux algorithmes de compression et au logiciel libre en général. Sans vous, 7zSTAR n’existerait pas.

@@ -79,7 +79,7 @@ jobs:
 
       # The per-machine MSI carries a signed sparse MSIX (the Windows 11
       # first-level context menu), and a runner has no signing certificate.
-      # -CreateSigningCert makes a throwaway self-signed one for CN=7-ZSTar
+      # -CreateSigningCert makes a throwaway self-signed one for CN=7zSTAR
       # project in this job's Cert:\CurrentUser\My, signs the MSIX with it and
       # ships its public half inside the MSI. The private key never leaves the
       # runner and nothing is stored in GitHub secrets. A different certificate
@@ -115,7 +115,7 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 7-ZSTar-${{ matrix.platform }}
+          name: 7zSTAR-${{ matrix.platform }}
           path: |
             installer/dist/*.msi
             installer/dist/*.zip
@@ -173,7 +173,7 @@ jobs:
       - name: Upload 7zz
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 7-ZSTar-linux-x64
+          name: 7zSTAR-linux-x64
           path: CPP/7zip/Bundles/Alone2/b/g/7zz
           if-no-files-found: error
           retention-days: 7

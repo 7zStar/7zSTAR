@@ -2,7 +2,7 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
 
   <!--
-    7-ZSTar installer, WiX v6.
+    7zSTAR installer, WiX v6.
 
     Written from scratch rather than converted from upstream's DOC/7zip.wxs:
     that file uses the WiX v2 schema (schemas.microsoft.com/wix/2003/01/wi),
@@ -15,22 +15,22 @@
         source builds per-machine (default) or per-user (-d PerUser=1 from
         Build-Package.ps1 -PerUser); each refuses to install while the other
         scope's copy is present (OTHERSCOPEDETECTED below).
-      * No .sfx components. 7-ZSTar does not ship self-extracting stubs at
+      * No .sfx components. 7zSTAR does not ship self-extracting stubs at
         all; that "stub exe + appended payload" shape is the antivirus
         false-positive problem this project exists to avoid.
       * No App Paths registration. Upstream registers
         HKLM\...\App Paths\7zFM.exe, but our executable has the same name as
         official 7-Zip's, so whichever product installed last would silently
         win that key. Skipping it keeps the side-by-side promise; the cost is
-        that Win+R "7zFM" does not resolve to 7-ZSTar.
+        that Win+R "7zFM" does not resolve to 7zSTAR.
       * The .chm is upstream's, unmodified. It comes from the same binary
         release Lang\ is vendored from, and it documents 7-Zip's UI - which
-        7-ZSTar inherits almost entirely. What this fork adds is not in it;
+        7zSTAR inherits almost entirely. What this fork adds is not in it;
         README.md says so, and its Documentation section is where the help
         links point when no .chm is installed.
       * Own GUID family. Upstream derives everything from Igor Pavlov's
         23170F69-40C1-... prefix; reusing it would make Windows Installer
-        treat 7-ZSTar as the same product as 7-Zip. See installer/GUIDS.md.
+        treat 7zSTAR as the same product as 7-Zip. See installer/GUIDS.md.
 
     This is not the only source file compiled into the package:
     Build-Package.ps1 generates obj\Languages-<arch>.wxs - one Feature per
@@ -45,8 +45,8 @@
       CPP\7zip\UI\FileManager\   7zstar.ico for the ARP entry
   -->
 
-  <?define ProductName = "7-ZSTar" ?>
-  <?define Manufacturer = "7-ZSTar project" ?>
+  <?define ProductName = "7zSTAR" ?>
+  <?define Manufacturer = "7zSTAR project" ?>
 
   <!-- Permanently fixed. Never change this: it is how future versions
        recognise an existing install to upgrade. See installer/GUIDS.md.
@@ -138,12 +138,12 @@
          the same way.
 
          So this looks for the Path value the other scope's package writes
-         under HKMU\Software\7-ZSTar (the install-path component below):
+         under HKMU\Software\7zSTAR (the install-path component below):
          Windows Installer creates it on install and removes it on uninstall -
          which holds only because that component's GUID differs by scope
          (ComponentGuids.wxi); with a shared GUID it outlived the uninstall.
          It searches for the value, not the key: the file manager keeps its
-         own settings under HKCU\Software\7-ZSTar, and that key outlives an
+         own settings under HKCU\Software\7zSTAR, and that key outlives an
          uninstall. Nothing in the program writes a value named Path there.
          - Per-user package: HKLM, in both registry views, because an x86
            per-machine install on 64-bit Windows lands under WOW6432Node.
@@ -177,7 +177,7 @@
       DisplayIcon empty and the Settings list falls back to a generic package
       icon. ICE50 warns that the shell does not reliably render icons held in
       files whose name lacks an .exe/.ico extension, so the Id carries one even
-      though it is only a table key. It cannot be "7-ZSTar.ico": WiX identifiers
+      though it is only a table key. It cannot be "7zSTAR.ico": WiX identifiers
       allow letters, digits, underscores and periods, but not the hyphen.
     -->
     <Icon Id="ProductIcon.ico" SourceFile="7zstar.ico" />
@@ -259,7 +259,7 @@
       user's Explorer loads. Program Files is writable by administrators only.
       A folder made elsewhere inherits its parent's permissions instead, and
       under C:\ that includes Modify for every Authenticated User: measured, a
-      standard user replaced the script in C:\7-ZSTar and it ran as SYSTEM at
+      standard user replaced the script in C:\7zSTAR and it ran as SYSTEM at
       the administrator's next repair (a repair keeps a modified unversioned
       file) and again at uninstall. Locking such a folder down is not
       something the installer can do on its own: MsiLockPermissionsEx applied
@@ -304,7 +304,7 @@
       <ComponentGroupRef Id="ShellIntegration" />
       <!-- Default Programs: a ProgID per format, our entry in each
            extension's OpenWithProgids, and the Capabilities block that puts
-           7-ZSTar in Settings > Default apps. Generated into
+           7zSTAR in Settings > Default apps. Generated into
            obj\Associations-<arch>.wxs by Build-Package.ps1 from the same
            extension/icon table the shell extension compiles, so the installer
            and the DLL cannot disagree about which icon a format gets.
@@ -407,7 +407,7 @@
 
   <Fragment>
     <!--
-      Shell integration. Every handler key is named "7-ZSTar" rather than
+      Shell integration. Every handler key is named "7zSTAR" rather than
       "7-Zip" and points at our own CLSID, so installing or removing either
       product leaves the other's context menu intact.
     -->
@@ -479,7 +479,7 @@
       This installer never claims a file type: it only advertises ProgIDs for
       Default Programs (the generated Associations component group). The
       associations themselves are what Tools > Options > System in the file
-      manager writes, per user, into HKCU\Software\Classes as 7-ZSTar.<ext>
+      manager writes, per user, into HKCU\Software\Classes as 7zSTAR.<ext>
       ProgIDs - the same names, and for a per-user install the same hive, as
       the advertised ones (its All Users column writes HKLM\Software\Classes,
       the per-machine install's hive). Clearing a format there deletes both
@@ -542,7 +542,7 @@
     -->
     <ComponentGroup Id="SparsePackage" Directory="INSTALLFOLDER">
       <Component>
-        <File Source="7-ZSTar.msix" KeyPath="yes" />
+        <File Source="7zSTAR.msix" KeyPath="yes" />
       </Component>
       <Component>
         <!-- Public half of the signing certificate. Self-signed, so it has to
@@ -551,7 +551,7 @@
              (per-machine) or standard user context (per-user).
              Ships as a file rather than being embedded in the custom action so
              that what is trusted can be inspected before and after. -->
-        <File Source="7-ZSTar.cer" KeyPath="yes" />
+        <File Source="7zSTAR.cer" KeyPath="yes" />
       </Component>
     </ComponentGroup>
 
@@ -578,7 +578,7 @@
       context menu - is already in place by then. That does hide failures, and
       an /l*v log does not help: measured, the MSI captures nothing a
       Directory-type custom action writes to stdout. So the script keeps its
-      own log, %TEMP%\7-ZSTar-shell-setup.log - C:\Windows\Temp for the
+      own log, %TEMP%\7zSTAR-shell-setup.log - C:\Windows\Temp for the
       elevated pair, the user's temp for the impersonated pair.
     -->
     <CustomAction Id="SparseTrustCert" Directory="INSTALLFOLDER"
@@ -595,12 +595,12 @@
                   Execute="deferred" Impersonate="$(var.SparseCertImpersonate)" Return="ignore" />
 
     <!--
-      Opt-out: msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0
+      Opt-out: msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 
       Trusting a self-signed certificate machine-wide is a decision somebody
       may reasonably decline, and declining should not cost them the whole
       installer. With SPARSE=0 the files are still laid down but nothing is
-      trusted and nothing is registered, so 7-ZSTar behaves the way it does on
+      trusted and nothing is registered, so 7zSTAR behaves the way it does on
       Windows 10: present, under "Show more options". Setup-ShellIntegration.ps1
       -TrustCert -Register turns it on later without reinstalling.
 

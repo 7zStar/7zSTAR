@@ -1,5 +1,5 @@
 /*
- * 7-ZSTar brotli 16-byte content-detection harness (ASCII only).
+ * 7zSTAR brotli 16-byte content-detection harness (ASCII only).
  *
  * Links the real production sources (C/zstdmt/brotli-mt_*.c plus the
  * vendored brotli library) and drives BROTLIMT_decompressDCtx() through

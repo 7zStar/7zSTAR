@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Register (or remove) the sparse MSIX package that puts 7-ZSTar in the
+    Register (or remove) the sparse MSIX package that puts 7zSTAR in the
     Windows 11 first-level context menu.
 
 .DESCRIPTION
@@ -12,7 +12,7 @@
     Four steps, which combine, and run in this order whatever order they are
     written in:
 
-      -TrustCert    import 7-ZSTar.cer into LocalMachine\TrustedPeople (or
+      -TrustCert    import 7zSTAR.cer into LocalMachine\TrustedPeople (or
                     -CertStore for per-user installs).
                     Needs elevation for LocalMachine. Appx deployment refuses
                     a package whose chain does not end in a trusted root, and
@@ -38,13 +38,13 @@
     And one step that is not about the sparse package at all:
 
       -RemoveAssociations
-                    delete this user's 7-ZSTar.* ProgIDs and the file-type
+                    delete this user's 7zSTAR.* ProgIDs and the file-type
                     entries still pointing at them. Tools > Options > System in
                     the file manager writes these, per user. The per-machine
                     MSI's own ProgIDs are in HKLM and out of reach here; the
                     per-user MSI's are in this same HKCU\Software\Classes, so
                     on a per-user install this removes those too. At uninstall
-                    that is harmless; run by hand there, it takes 7-ZSTar out
+                    that is harmless; run by hand there, it takes 7zSTAR out
                     of Default apps and Open with for every format until the
                     install is repaired. Leaving them behind after an uninstall
                     points every associated extension at a ProgID whose icon
@@ -53,7 +53,7 @@
                     ProgIDs are touched, so an extension handed to another
                     program in the meantime is left alone. So is a ProgID whose
                     open command names a 7zFM.exe outside this install that
-                    still exists: another copy of 7-ZSTar - a portable one, say
+                    still exists: another copy of 7zSTAR - a portable one, say
                     - writes the same names, and its associations are not this
                     install's to remove. (When the per-user MSI is uninstalled,
                     Windows Installer deletes the open command of its own
@@ -100,7 +100,7 @@ param(
     [string]$CertStore = 'Cert:\LocalMachine\TrustedPeople',
 
     # Testability hook, not for normal use: which key under HKCU holds the
-    # ProgIDs. -RemoveAssociations deletes every 7-ZSTar.* ProgID it finds, so
+    # ProgIDs. -RemoveAssociations deletes every 7zSTAR.* ProgID it finds, so
     # it cannot be exercised against the live hive without destroying the
     # user's real associations. Pointing it at a scratch key lets the actual
     # code be tested rather than a copy of it.
@@ -113,14 +113,14 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Must match Identity/@Name in sparse\AppxManifest.xml.
-$PackageName = '7-ZSTar'
+$PackageName = '7zSTAR'
 # Must match Identity/@Publisher, which is the signing certificate's subject,
 # and $SigningCertSubject in Build-Package.ps1. See installer\GUIDS.md.
-$CertSubject = 'CN=7-ZSTar project'
+$CertSubject = 'CN=7zSTAR project'
 # The ProgID prefix the file manager writes when you tick a format under
-# Tools > Options > System. Chosen in M1 precisely so that 7-ZSTar and
+# Tools > Options > System. Chosen in M1 precisely so that 7zSTAR and
 # official 7-Zip ("7-Zip.*") never share one.
-$ProgIdPrefix = '7-ZSTar.'
+$ProgIdPrefix = '7zSTAR.'
 $UserClasses  = "Registry::HKEY_CURRENT_USER\$ClassesRoot"
 $MinBuild    = 22000
 
@@ -135,8 +135,8 @@ function Get-SelfDir {
 
 if (-not $InstallFolder) { $InstallFolder = Get-SelfDir }
 $InstallFolder = $InstallFolder.TrimEnd('\')
-if (-not $MsixPath) { $MsixPath = Join-Path $InstallFolder '7-ZSTar.msix' }
-if (-not $CerPath)  { $CerPath  = Join-Path $InstallFolder '7-ZSTar.cer' }
+if (-not $MsixPath) { $MsixPath = Join-Path $InstallFolder '7zSTAR.msix' }
+if (-not $CerPath)  { $CerPath  = Join-Path $InstallFolder '7zSTAR.cer' }
 
 function Test-Win11 {
     [Environment]::OSVersion.Version.Build -ge $MinBuild
@@ -187,12 +187,12 @@ function Get-Package {
 # in: the elevated half lands in C:\Windows\Temp, the per-user half in the
 # user's own temp directory. Program Files is not writable by the
 # unelevated custom action.
-$LogPath = Join-Path $env:TEMP '7-ZSTar-shell-setup.log'
+$LogPath = Join-Path $env:TEMP '7zSTAR-shell-setup.log'
 
 # Write-Host, not Write-Output: on the output stream these progress notes
 # would end up mixed into the functions' return values below.
 function Write-Step($text) {
-    $line = "[7-ZSTar shell] $text"
+    $line = "[7zSTAR shell] $text"
     Write-Host $line
     try {
         Add-Content -LiteralPath $LogPath -Encoding utf8 `
@@ -302,7 +302,7 @@ function Get-OpenCommandExe([string]$ProgIdPath) {
     return ($cmd -split '\s+', 2)[0]
 }
 
-# Every copy of 7-ZSTar writes the same ProgID names - the installed one and a
+# Every copy of 7zSTAR writes the same ProgID names - the installed one and a
 # portable one alike - so a name says nothing about whose it is; the open
 # command does. One naming a 7zFM.exe outside this install that is still there
 # belongs to another copy, and the user set it up with that copy: left alone.
@@ -355,7 +355,7 @@ function Invoke-RemoveAssociations {
     $progIds = @($all | Where-Object { $keptNames -notcontains $_.PSChildName })
     $names = @($progIds | ForEach-Object { $_.PSChildName })
     if ($names.Count -eq 0) {
-        Write-Step "no 7-ZSTar ProgIDs of this install registered for this user ($($keptNames.Count) kept)"
+        Write-Step "no 7zSTAR ProgIDs of this install registered for this user ($($keptNames.Count) kept)"
         return 0
     }
 

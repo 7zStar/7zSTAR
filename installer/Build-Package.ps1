@@ -1,4 +1,4 @@
-# 7-ZSTar release packaging (M7): portable .zip + .msi
+# 7zSTAR release packaging (M7): portable .zip + .msi
 #
 # Usage:
 #   pwsh installer\Build-Package.ps1                    # x64, zip + msi
@@ -85,7 +85,7 @@ $Stage = Join-Path $PSScriptRoot "stage\$Platform"
 # this string is the search key when no thumbprint is given. It also has to
 # match $CertSubject in Setup-ShellIntegration.ps1, which removes the
 # certificate again on uninstall.
-$SigningCertSubject = 'CN=7-ZSTar project'
+$SigningCertSubject = 'CN=7zSTAR project'
 
 # MakeAppx and SignTool ship with the Windows SDK, which is not on PATH and
 # keeps one directory per SDK version. Newest wins; the x64 build of the tool
@@ -156,7 +156,7 @@ $scopeLabel = if ($PerUser) {
 } else {
     'per-machine'
 }
-Write-Host "7-ZSTar $Version ($Platform) [$scopeLabel]  msi-version=$MsiVersion  package-version=$PkgVersion"
+Write-Host "7zSTAR $Version ($Platform) [$scopeLabel]  msi-version=$MsiVersion  package-version=$PkgVersion"
 
 # --- payload ---------------------------------------------------------------
 
@@ -280,22 +280,22 @@ foreach ($f in $LangFiles) {
 # Only the .zip carries this note; the .wxs does not reference it, so it
 # never reaches the MSI.
 @"
-7-ZSTar $Version ($Platform) - portable package
+7zSTAR $Version ($Platform) - portable package
 ===============================================
 
 This is the no-install package. Unzip anywhere and run 7zFM.exe.
 
 What you do NOT get compared to the .msi installers:
 
-  * No Explorer context menu ("7-ZSTar" on right-click). That needs a
+  * No Explorer context menu ("7zSTAR" on right-click). That needs a
     registered shell extension, which needs a real install. Without
     administrator rights, the per-user installer (-user.msi) provides it
     for your own account. Use the one matching Windows (x86 on 32-bit
     Windows, x64 on 64-bit, arm64 on Windows on Arm): the x86 shell
     extension cannot load into 64-bit Explorer.
   * No Start menu entry and no file associations.
-  * Nothing is written to the registry by unzipping. 7-ZSTar will still
-    create its own settings under HKCU\Software\7-ZSTar the first time you
+  * Nothing is written to the registry by unzipping. 7zSTAR will still
+    create its own settings under HKCU\Software\7zSTAR the first time you
     change a setting in the GUI.
 
 Translations are included: keep the Lang\ folder next to 7zFM.exe and pick a
@@ -303,7 +303,7 @@ language under Tools > Options > Language.
 
 To remove it, delete this folder.
 
-7-ZSTar installs side by side with official 7-Zip and does not touch its
+7zSTAR installs side by side with official 7-Zip and does not touch its
 settings, its file associations or its context menu.
 
 Licensing: LGPL v3, with exceptions listed in LICENSE-EXCEPTIONS.md
@@ -319,7 +319,7 @@ Write-Host ("  staged $stagedCount files + $($LangFiles.Count) language files " 
 
 # The portable .zip is scope-independent; skip rebuilding it for per-user runs.
 if (-not $SkipZip -and -not $PerUser) {
-    $zipPath = Join-Path $OutputDir "7-ZSTar-$Version-$Platform.zip"
+    $zipPath = Join-Path $OutputDir "7zSTAR-$Version-$Platform.zip"
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     Remove-SourceStamp (Get-SourceStampPath $zipPath)
     # Compress-Archive rather than the 7z.exe we just built: packaging must not
@@ -342,9 +342,9 @@ if (-not $SkipMsi) {
     }
 
     $msiLeaf = if ($PerUser) {
-        if ($SparseUser) { "7-ZSTar-$Version-$Platform-user-sparse.msi" } else { "7-ZSTar-$Version-$Platform-user.msi" }
+        if ($SparseUser) { "7zSTAR-$Version-$Platform-user-sparse.msi" } else { "7zSTAR-$Version-$Platform-user.msi" }
     } else {
-        "7-ZSTar-$Version-$Platform.msi"
+        "7zSTAR-$Version-$Platform.msi"
     }
     $msiPath = Join-Path $OutputDir $msiLeaf
     if (Test-Path $msiPath) { Remove-Item $msiPath -Force }
@@ -392,7 +392,7 @@ if (-not $SkipMsi) {
             $cert = New-SelfSignedCertificate -Type CodeSigningCert `
                         -Subject $SigningCertSubject `
                         -KeyUsage DigitalSignature `
-                        -FriendlyName '7-ZSTar package signing (self-signed)' `
+                        -FriendlyName '7zSTAR package signing (self-signed)' `
                         -CertStoreLocation Cert:\CurrentUser\My `
                         -NotAfter (Get-Date).AddYears(5) `
                         -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3')
@@ -409,7 +409,7 @@ if (-not $SkipMsi) {
             Write-Warning ("No signing certificate for '$SigningCertSubject' in " +
                            "Cert:\CurrentUser\My - building without the sparse package. " +
                            "The MSI will register only the classic context menu, so on " +
-                           "Windows 11 7-ZSTar stays under `"Show more options`". " +
+                           "Windows 11 7zSTAR stays under `"Show more options`". " +
                            "Re-run with -CreateSigningCert to make one.")
         } else {
             $SparseDir = Join-Path $PSScriptRoot "obj\sparse\$Platform"
@@ -432,7 +432,7 @@ if (-not $SkipMsi) {
 
             $makeappx = Find-SdkTool 'makeappx.exe'
             $signtool = Find-SdkTool 'signtool.exe'
-            $msixPath = Join-Path $SparseDir '7-ZSTar.msix'
+            $msixPath = Join-Path $SparseDir '7zSTAR.msix'
 
             # /nv skips semantic validation: the manifest names files that are
             # deliberately not in the package (7zFM.exe, 7-zip.dll), which is
@@ -455,9 +455,9 @@ if (-not $SkipMsi) {
             # The .cer travels with the MSI: the install-time custom action
             # imports this exact public key, so it cannot disagree with the
             # signature above.
-            Export-Certificate -Cert $cert -FilePath (Join-Path $SparseDir '7-ZSTar.cer') -Type CERT | Out-Null
+            Export-Certificate -Cert $cert -FilePath (Join-Path $SparseDir '7zSTAR.cer') -Type CERT | Out-Null
 
-            Write-Host ("  sparse  7-ZSTar.msix $((Get-Item $msixPath).Length) bytes, " +
+            Write-Host ("  sparse  7zSTAR.msix $((Get-Item $msixPath).Length) bytes, " +
                         "signed by $($cert.Thumbprint)")
         }
     }
@@ -492,9 +492,9 @@ if (-not $SkipMsi) {
     [void]$rtf.Append('\fs18 ')
 
     $body = @(
-        '7-ZSTar - licence summary',
+        '7zSTAR - licence summary',
         '',
-        '7-ZSTar is free software. It is an independent fork of 7-Zip by Igor',
+        '7zSTAR is free software. It is an independent fork of 7-Zip by Igor',
         'Pavlov, and the program as a whole is distributed under the GNU Lesser',
         'General Public License, version 3.',
         '',
@@ -657,7 +657,7 @@ if (-not $SkipMsi) {
     #   * our ProgID added to each extension's OpenWithProgids - additive, so
     #     it advertises without taking the file type from anyone;
     #   * Capabilities\FileAssociations plus the RegisteredApplications entry
-    #     that makes 7-ZSTar appear as an app in Settings > Default apps.
+    #     that makes 7zSTAR appear as an app in Settings > Default apps.
     #
     # Deliberately NOT written: the default value of HKCR\.<ext>. Claiming file
     # types at install time is what the coexistence promise rules out, and on
@@ -686,7 +686,7 @@ if (-not $SkipMsi) {
     [void]$ax.AppendLine('<!-- GENERATED by installer\Build-Package.ps1. Do not edit; do not commit. -->')
     [void]$ax.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">')
     # The per-scope component GUIDs; this file is preprocessed on its own, so
-    # it cannot see the defines 7-ZSTar.wxs includes.
+    # it cannot see the defines 7zSTAR.wxs includes.
     [void]$ax.AppendLine(('  <?include {0} ?>' -f (Join-Path $PSScriptRoot 'ComponentGuids.wxi')))
     [void]$ax.AppendLine('  <Fragment>')
     [void]$ax.AppendLine('    <ComponentGroup Id="Associations" Directory="INSTALLFOLDER">')
@@ -698,7 +698,7 @@ if (-not $SkipMsi) {
     $first = $true
     foreach ($ext in $assoc.Keys) {
         $x = ConvertTo-XmlAttr $ext
-        $progId = "7-ZSTar.$x"
+        $progId = "7zSTAR.$x"
         $key = if ($first) { ' KeyPath="yes"' } else { '' }
         $first = $false
         [void]$ax.AppendLine(('        <RegistryValue Root="HKCR" Key="{0}" Type="string" Value="{1} Archive"{2} />' -f $progId, $x, $key))
@@ -715,21 +715,21 @@ if (-not $SkipMsi) {
         $x = ConvertTo-XmlAttr $ext
         $key = if ($first) { ' KeyPath="yes"' } else { '' }
         $first = $false
-        [void]$ax.AppendLine(('        <RegistryValue Root="HKCR" Key=".{0}\OpenWithProgids" Name="7-ZSTar.{0}" Type="string" Value=""{1} />' -f $x, $key))
+        [void]$ax.AppendLine(('        <RegistryValue Root="HKCR" Key=".{0}\OpenWithProgids" Name="7zSTAR.{0}" Type="string" Value=""{1} />' -f $x, $key))
     }
     [void]$ax.AppendLine('      </Component>')
 
     [void]$ax.AppendLine('      <Component Id="AssocCapabilities" Guid="$(var.AssocCapabilitiesGuid)">')
-    [void]$ax.AppendLine('        <RegistryValue Root="HKMU" Key="Software\7-ZSTar\Capabilities" Name="ApplicationName" Type="string" Value="7-ZSTar" KeyPath="yes" />')
+    [void]$ax.AppendLine('        <RegistryValue Root="HKMU" Key="Software\7zSTAR\Capabilities" Name="ApplicationName" Type="string" Value="7zSTAR" KeyPath="yes" />')
     $appDesc = ConvertTo-XmlAttr 'Archive manager with zstd, brotli, lz4, lz5, lizard and one-step tar.* support.'
-    [void]$ax.AppendLine(('        <RegistryValue Root="HKMU" Key="Software\7-ZSTar\Capabilities" Name="ApplicationDescription" Type="string" Value="{0}" />' -f $appDesc))
-    [void]$ax.AppendLine('        <RegistryValue Root="HKMU" Key="Software\7-ZSTar\Capabilities" Name="ApplicationIcon" Type="string" Value="[INSTALLFOLDER]7zFM.exe,0" />')
+    [void]$ax.AppendLine(('        <RegistryValue Root="HKMU" Key="Software\7zSTAR\Capabilities" Name="ApplicationDescription" Type="string" Value="{0}" />' -f $appDesc))
+    [void]$ax.AppendLine('        <RegistryValue Root="HKMU" Key="Software\7zSTAR\Capabilities" Name="ApplicationIcon" Type="string" Value="[INSTALLFOLDER]7zFM.exe,0" />')
     foreach ($ext in $assoc.Keys) {
         $x = ConvertTo-XmlAttr $ext
-        [void]$ax.AppendLine(('        <RegistryValue Root="HKMU" Key="Software\7-ZSTar\Capabilities\FileAssociations" Name=".{0}" Type="string" Value="7-ZSTar.{0}" />' -f $x))
+        [void]$ax.AppendLine(('        <RegistryValue Root="HKMU" Key="Software\7zSTAR\Capabilities\FileAssociations" Name=".{0}" Type="string" Value="7zSTAR.{0}" />' -f $x))
     }
     # The entry that makes Settings list us at all.
-    [void]$ax.AppendLine('        <RegistryValue Root="HKMU" Key="SOFTWARE\RegisteredApplications" Name="7-ZSTar" Type="string" Value="Software\7-ZSTar\Capabilities" />')
+    [void]$ax.AppendLine('        <RegistryValue Root="HKMU" Key="SOFTWARE\RegisteredApplications" Name="7zSTAR" Type="string" Value="Software\7zSTAR\Capabilities" />')
     [void]$ax.AppendLine('      </Component>')
 
     [void]$ax.AppendLine('    </ComponentGroup>')
@@ -747,7 +747,7 @@ if (-not $SkipMsi) {
     # components on IncludeSparse (set by Sparse=1 or SparseUser=1), and
     # their Source files resolve through the extra bind path.
     $wixArgs = @(
-        'build', (Join-Path $PSScriptRoot '7-ZSTar.wxs'), $langWxs, $assocWxs,
+        'build', (Join-Path $PSScriptRoot '7zSTAR.wxs'), $langWxs, $assocWxs,
         '-arch', $Platform,
         '-d', "Version=$MsiVersion",
         '-d', "ProjectUrl=$ProjectUrl",

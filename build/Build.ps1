@@ -1,4 +1,4 @@
-# 7-ZSTar build script (nmake driver)
+# 7zSTAR build script (nmake driver)
 # Usage:
 #   pwsh build\Build.ps1                       # build all targets, x64
 #   pwsh build\Build.ps1 -Platform arm64       # cross-build arm64

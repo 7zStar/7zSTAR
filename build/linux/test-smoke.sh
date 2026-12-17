@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 7-ZSTar functional smoke tests for the Linux gcc build of 7zz.
+# 7zSTAR functional smoke tests for the Linux gcc build of 7zz.
 #
 #   build/linux/test-smoke.sh                       # test CPP/7zip/Bundles/Alone2/b/g/7zz
 #   build/linux/test-smoke.sh /path/to/7zz          # test another binary
@@ -115,7 +115,7 @@ sha() { sha256sum -- "$1" | cut -d' ' -f1; }
 fsize() { stat -c %s -- "$1"; }
 hex4() { od -An -tx1 -N4 -- "$1" | tr -d ' \n'; }
 
-echo "7-ZSTar Linux smoke tests"
+echo "7zSTAR Linux smoke tests"
 echo "  binary: $SZ"
 echo "  work:   $WORK"
 echo
@@ -166,9 +166,9 @@ members_match() {
 
 t_banner() {
     sz i
-    printf '%s\n' "$OUT" | grep -q '7-ZSTar' || echo "banner was: $(printf '%s\n' "$OUT" | grep -v '^$' | head -1)"
+    printf '%s\n' "$OUT" | grep -q '7zSTAR' || echo "banner was: $(printf '%s\n' "$OUT" | grep -v '^$' | head -1)"
 }
-check "banner identifies 7-ZSTar (not another archiver)" t_banner
+check "banner identifies 7zSTAR (not another archiver)" t_banner
 
 # ---------------------------------------------------------------------------
 # licence documents (Test-Smoke.ps1 "licence documents" block, same rules)
@@ -267,7 +267,7 @@ t_codec_formats() {
     done
     [ -z "$missing" ] || echo "not registered:$missing"
 }
-check "codecs 7-ZSTar adds are all registered as formats" t_codec_formats
+check "codecs 7zSTAR adds are all registered as formats" t_codec_formats
 
 t_chain_formats() {
     local missing="" f
@@ -517,7 +517,7 @@ check "raw .br faking the container magic fails as Data Error, not Unspecified" 
 # reading mt containers.  Requiring the container to *stop* decoding under
 # -mmt=0 is what shows the flag really overrides detection.
 BR_SRC=$WORK/hatch-src.txt
-for _ in $(seq 1 400); do printf '7-ZSTar brotli escape hatch. '; done > "$BR_SRC"
+for _ in $(seq 1 400); do printf '7zSTAR brotli escape hatch. '; done > "$BR_SRC"
 BR_SRC_SHA=$(sha "$BR_SRC")
 BR_RAW=$WORK/hatch.br
 sz a -tbrotli "$BR_RAW" "$BR_SRC"

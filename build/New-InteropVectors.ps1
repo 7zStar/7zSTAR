@@ -5,7 +5,7 @@
 .DESCRIPTION
     Writes test\interop\corpus (a fixed, reproducible payload) and
     test\interop\windows (archives of that payload produced by this tree's
-    7z.exe in every format 7-ZSTar adds, plus a few upstream formats as a
+    7z.exe in every format 7zSTAR adds, plus a few upstream formats as a
     baseline), then test\interop\MANIFEST.md describing every file: the exact
     7z command, size, sha256 and the first 16 bytes. The first 16 bytes matter:
     they tell a reader whether a .lz4/.zst/.br is a plain frame or mcmilk's
@@ -63,9 +63,9 @@ if (-not (Test-Path $SevenZip)) { throw "7z.exe not found: $SevenZip" }
 if (-not (Test-Path (Join-Path $BinDir '7z.dll'))) { throw "7z.dll not found next to $SevenZip" }
 
 # Assert the banner before touching any output: this proves the binary runs
-# on this machine and is 7-ZSTar, not whatever 7z.exe a PATH alias found.
-$banner = (& $SevenZip 2>&1 | Select-Object -First 3 | Where-Object { $_ -match '7-ZSTar' } | Select-Object -First 1)
-if (-not $banner) { throw "$SevenZip did not identify itself as 7-ZSTar (or failed to run)" }
+# on this machine and is 7zSTAR, not whatever 7z.exe a PATH alias found.
+$banner = (& $SevenZip 2>&1 | Select-Object -First 3 | Where-Object { $_ -match '7zSTAR' } | Select-Object -First 1)
+if (-not $banner) { throw "$SevenZip did not identify itself as 7zSTAR (or failed to run)" }
 
 $OutDir = $(if ($OutDir) { Resolve-Full $OutDir } else { Join-Path $RepoRoot 'test\interop' })
 $Corpus = Join-Path $OutDir 'corpus'
@@ -76,7 +76,7 @@ if ($existing.Count -gt 0) {
     # and even then only on request (see the Force note above).
     $marker = Join-Path $OutDir 'MANIFEST.md'
     $ours = (Test-Path $marker) -and ((Get-Content -LiteralPath $marker -TotalCount 1) -eq '# Interop fixtures - Windows side')
-    if (-not $ours) { throw "$OutDir already has corpus/windows but no 7-ZSTar interop MANIFEST.md; refusing to delete" }
+    if (-not $ours) { throw "$OutDir already has corpus/windows but no 7zSTAR interop MANIFEST.md; refusing to delete" }
     if (-not $Force) { throw "$OutDir already holds a fixture set; regenerating changes the archive hashes the Linux-side evidence was checked against. Re-run with -Force to overwrite." }
     foreach ($d in $existing) { Remove-Item -LiteralPath $d -Recurse -Force }
 }

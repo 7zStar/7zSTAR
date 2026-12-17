@@ -1,4 +1,4 @@
-# 7-ZSTar build-artifact freshness stamps. Dot-source this file; it only
+# 7zSTAR build-artifact freshness stamps. Dot-source this file; it only
 # defines functions.
 #
 #   . (Join-Path $RepoRoot 'build\SourceStamp.ps1')

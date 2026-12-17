@@ -1,5 +1,5 @@
 <!-- synced-with: docs/INSTALL.md @ 039715e -->
-# 7-ZSTar 설치하기
+# 7zSTAR 설치하기
 
 [English](../INSTALL.md) · [繁體中文](INSTALL.zh-Hant.md) · [简体中文](INSTALL.zh-Hans.md) · [Deutsch](INSTALL.de.md) · [Français](INSTALL.fr.md) · [Español](INSTALL.es.md) · [Português (Brasil)](INSTALL.pt-BR.md) · [日本語](INSTALL.ja.md) · [Tiếng Việt](INSTALL.vi.md) · [Русский](INSTALL.ru.md) · **한국어** · [Italiano](INSTALL.it.md) · [Polski](INSTALL.pl.md) · [Türkçe](INSTALL.tr.md) · [Nederlands](INSTALL.nl.md) · [Українська](INSTALL.uk.md) · [Bahasa Indonesia](INSTALL.id.md) · [ไทย](INSTALL.th.md) · [Čeština](INSTALL.cs.md) · [Magyar](INSTALL.hu.md) · [Română](INSTALL.ro.md) · [Svenska](INSTALL.sv.md) · [Ελληνικά](INSTALL.el.md) · [हिन्दी](INSTALL.hi.md) · [العربية](INSTALL.ar.md) · [فارسی](INSTALL.fa.md) · [עברית](INSTALL.he.md) · [Esperanto](INSTALL.eo.md)
 
@@ -37,7 +37,7 @@ Windows 8과 8.1, Windows Server, 32비트 Windows, arm64 하드웨어, 그 업�
 
 Windows Vista와 Server 2008은 그 중간에 있습니다. 바이너리는 로드되겠지만
 툴체인이 지원하지 않고, 설치 관리자는 그곳에서 실행되지 않으며,
-7-ZSTar는 해당 버전에서 테스트하지 않았습니다.
+7zSTAR는 해당 버전에서 테스트하지 않았습니다.
 
 **Linux는 명령줄 빌드로만 지원하며, macOS는 지원하지 않습니다.**
 이 포크는 자체 makefile로 gcc를 사용해 네이티브 `7zz`(`Alone2` 콘솔 프로그램)를 빌드합니다.
@@ -61,7 +61,7 @@ Linux 도구와의 상호 운용성은 `test/interop/REPORT.md`에 있습니다.
 
 ## 서명되지 않은 패키지, SmartScreen 및 스마트 앱 컨트롤
 
-**7-ZSTar 릴리스의 설치 관리자와 프로그램은 인증 기관(CA)의 코드 서명을 받지 않았으며**, 이 프로젝트는 코드 서명 인증서를 보유하고 있지 않습니다.
+**7zSTAR 릴리스의 설치 관리자와 프로그램은 인증 기관(CA)의 코드 서명을 받지 않았으며**, 이 프로젝트는 코드 서명 인증서를 보유하고 있지 않습니다.
 그래서 Windows는 파일을 누가 게시했는지 알 수 없고,
 `.msi` 또는 `.zip`에 든 프로그램을 처음 실행할 때 Microsoft Defender SmartScreen이 경고와 함께 실행을 막을 수 있습니다. Microsoft 개발자 문서는
 "No signature"(서명 없음)를 "Windows의 PC 보호"라는 제목의 경고가 표시되는 경우 중 하나로 꼽으며,
@@ -69,7 +69,7 @@ Linux 도구와의 상호 운용성은 `test/interop/REPORT.md`에 있습니다.
 ([Microsoft][smartscreen-rep]). 기업 정책으로 이 선택지가 아예 없어질 수도 있습니다.
 그런 PC라면 관리하는 사람에게 문의하십시오.
 
-릴리스에서 서명된 것은 딱 하나, 모든 사용자용 `.msi` 안에 들어 있고 7-ZSTar를 Windows 11 오른쪽 클릭 메뉴의 첫 화면에 올려 주는 작은 패키지뿐입니다.
+릴리스에서 서명된 것은 딱 하나, 모든 사용자용 `.msi` 안에 들어 있고 7zSTAR를 Windows 11 오른쪽 클릭 메뉴의 첫 화면에 올려 주는 작은 패키지뿐입니다.
 이 패키지의 인증서는 자체 서명이며 해당 패키지를 빌드하는 동안 생성됩니다.
 따라서 인증 기관의 서명이 아니고 패키지를 누가 빌드했는지는 전혀 증명하지 않습니다. 이 패키지의 역할과 사용하지 않는 방법은
 [Windows 11 오른쪽 클릭 메뉴](#windows-11-오른쪽-클릭-메뉴)를 보십시오.
@@ -80,14 +80,14 @@ Linux 도구와의 상호 운용성은 `test/interop/REPORT.md`에 있습니다.
 2. 그 폴더에서 PowerShell을 열고 비교합니다. 이름은 내려받은 파일 이름으로 바꾸십시오.
 
    ```powershell
-   $name = '7-ZSTar-26.05.1-x64.msi'
+   $name = '7zSTAR-26.06.1-x64.msi'
    $expected = ((Get-Content .\SHA256SUMS | Where-Object { $_ -match ([regex]::Escape($name) + '$') }) -split '\s+')[0]
    $actual   = (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash
    $actual -eq $expected
    ```
 
    `True`가 나오면 해시가 동일합니다. 직접 눈으로 비교하려면
-   `Get-FileHash -Algorithm SHA256 .\7-ZSTar-26.05.1-x64.msi`를 실행해서
+   `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi`를 실행해서
    `SHA256SUMS`에서 같은 파일 이름을 찾으십시오. 비교할 때 대소문자는 구분하지 않습니다.
 3. `False`가 나오거나 `SHA256SUMS`에 파일 이름이 없으면 실행하지 마십시오.
    파일을 삭제하고 다시 내려받으십시오. 그래도 일치하지 않으면
@@ -118,7 +118,7 @@ SmartScreen은 서명 여부만이 아니라 파일이 얼마나 널리 알려�
 이 차단에는 그래도 파일을 실행하는 옵션이 없으며, Microsoft FAQ에 따르면
 개별 앱에 대해 스마트 앱 컨트롤을 우회할 방법은 없습니다.
 
-스마트 앱 컨트롤을 "켬"으로 둔 Windows 11 Pro 25H2(build 26200.8037)에서 7-ZSTar 26.05.1을 시험했을 때의 결과는 다음과 같습니다.
+스마트 앱 컨트롤을 "켬"으로 둔 Windows 11 Pro 25H2(build 26200.8037)에서 7zSTAR 26.05.1을 시험했을 때의 결과는 다음과 같습니다.
 
 - **`.msi` 설치 관리자가 차단되었습니다.** 모든 사용자용과 사용자별 설치 관리자 모두 같았습니다. Windows Installer는 1625번 메시지를 표시했으며, 한국어 Windows에서는
   "시스템 관리자가 설치하지 못하도록 설정해 놓았습니다."입니다. 일부 표시 언어에는 이 메시지의 번역이 없어서, 이 경우 Windows를 설치할 때의 언어로 표시됩니다. Windows 보안 알림은
@@ -169,23 +169,23 @@ Windows 자체와 맞는 패키지를 사용하십시오. 32비트 Windows에는
 전혀 없고, x86 `.msi`는 Windows 11에서만, 그리고 Windows 11 패키지를 등록한 계정(설치한 계정 또는
 아래의 `-Register`를 실행한 계정)에서만 메뉴가 나타납니다.
 
-MSI는 항상 `Program Files\7-ZSTar`에 설치됩니다. 사용자별
+MSI는 항상 `Program Files\7zSTAR`에 설치됩니다. 사용자별
 패키지와 달리 폴더를 고를 수 없고, 명령줄의 `INSTALLFOLDER`도 무시합니다.
 그 폴더에는 설치 관리자가 SYSTEM 권한으로 실행하는 스크립트와
 모든 사용자의 파일 탐색기가 로드하는 DLL이 들어 있는데, 다른 곳(예를 들어 `C:\` 아래)에 만든 폴더는 모든 사용자가 쓸 수 있기 때문입니다.
-MSI는 자체 셸 확장 CLSID와 자체 `Software\7-ZSTar` 레지스트리 하이브를 등록하고,
-모든 컨텍스트 메뉴 키 이름을 `7-ZSTar`로 지으므로
+MSI는 자체 셸 확장 CLSID와 자체 `Software\7zSTAR` 레지스트리 하이브를 등록하고,
+모든 컨텍스트 메뉴 키 이름을 `7zSTAR`로 지으므로
 공식 7-Zip과 충돌하지도, 공식 7-Zip을 제거하지도 않습니다. [installer/GUIDS.md](../../installer/GUIDS.md)를 보십시오.
 
 MSI는 일반적인 설치 마법사(welcome, licence, setup type, optional feature tree, finish - 시작, 사용권, 설치 유형, 선택 기능 트리, 마침)를 실행합니다. 조용한 설치도 그대로 동작합니다
-(`msiexec /i 7-ZSTar-<version>-<arch>.msi /qn`). 자동(quiet) 모드에서는 msiexec가
+(`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`). 자동(quiet) 모드에서는 msiexec가
 UI 시퀀스 전체를 건너뛰기 때문입니다. 마법사는 다른 언어로 설정된 Windows에서도
 영어로만 표시되며(중국어 번체 Windows 10에서 확인했고, `.msi`에는 다른 언어가 들어 있지 않습니다),
-마침 페이지에는 *Launch 7-ZSTar File Manager*가 기본으로 선택되어 있습니다.
+마침 페이지에는 *Launch 7zSTAR File Manager*가 기본으로 선택되어 있습니다.
 
 ### Windows 11 오른쪽 클릭 메뉴
 
-Windows 11에서 7-ZSTar 항목은 공식 7-Zip과 WinRAR가 여전히 머물러 있는 *추가 옵션 표시* 아래가 아니라 첫 화면 메뉴에 나타납니다. Windows 11은 패키지 ID(package identity)가 있는 셸 확장만 그곳에 나열하므로,
+Windows 11에서 7zSTAR 항목은 공식 7-Zip과 WinRAR가 여전히 머물러 있는 *추가 옵션 표시* 아래가 아니라 첫 화면 메뉴에 나타납니다. Windows 11은 패키지 ID(package identity)가 있는 셸 확장만 그곳에 나열하므로,
 MSI는 프로그램 옆에 ID만 담은 작은 MSIX 패키지를 넣어 두고 설치 중에 등록합니다.
 기존 등록도 함께 유지합니다. 메뉴가 한 단계뿐이고
 *추가 옵션 표시*가 없는 Windows 10과 Windows 7의 오른쪽 클릭 메뉴에 항목을 넣어 주는 것이 바로 이 등록이며,
@@ -201,15 +201,15 @@ MSI는 프로그램 옆에 ID만 담은 작은 MSIX 패키지를 넣어 두고 �
 나머지는 그대로 사용할 수 있습니다.
 
 ```
-msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0
+msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-그러면 기존 메뉴만 생기므로, Windows 11에서 7-ZSTar 항목은 오른쪽 클릭
+그러면 기존 메뉴만 생기므로, Windows 11에서 7zSTAR 항목은 오른쪽 클릭
 메뉴의 *추가 옵션 표시* 아래에 나타납니다. 첫 화면 항목을 나중에 켜거나, 일반 설치 후에 되돌리려면 다음을 사용합니다.
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
 ```
 
 이 인증서를 신뢰하면 같은 키로 서명된 **다른** 패키지도 Windows가 경고 없이
@@ -223,7 +223,7 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIn
   기존 메뉴만 보입니다.
 - 제거하면 제거하는 사용자의 등록만 해제됩니다. 다른 사람이 등록했다면 그 사람의 등록은
   제거 후에도 남아서 더 이상 없는 폴더를 가리킵니다. 그 계정은
-  `Get-AppxPackage 7-ZSTar | Remove-AppxPackage`로 정리합니다.
+  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`로 정리합니다.
 
 **알려진 제한: 첫 화면 메뉴는 설치가 대화형 로그인 세션에서 실행될 때만 등록됩니다.**
 원격이나 비대화형 세션에서 모든 사용자용 `.msi`를 설치하면(SSH를 통하거나 관리 도구의 조용한 배포 등)
@@ -238,12 +238,12 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIn
 
 ### 사용자별 패키지
 
-`7-ZSTar-<version>-<arch>-user.msi`는 현재 계정에만 설치되며, 설치 위치는
-`%LOCALAPPDATA%\Programs\7-ZSTar`이고 사용자 계정 컨트롤 창이 뜨지 않습니다. 등록하는 모든 것은
+`7zSTAR-<version>-<arch>-user.msi`는 현재 계정에만 설치되며, 설치 위치는
+`%LOCALAPPDATA%\Programs\7zSTAR`이고 사용자 계정 컨트롤 창이 뜨지 않습니다. 등록하는 모든 것은
 `HKCU` 아래로 들어가며, 이 패키지는 `HKLM`에 아무것도 쓰지 않습니다(Windows Installer 자체의 관리 정보는 제외).
 컴퓨터 단위 패키지처럼 하지 못하는 점은 다음과 같습니다.
 
-- **Windows 11 첫 화면 메뉴 없음.** Windows 11에서 7-ZSTar는 오른쪽 클릭 메뉴의
+- **Windows 11 첫 화면 메뉴 없음.** Windows 11에서 7zSTAR는 오른쪽 클릭 메뉴의
   *추가 옵션 표시* 아래에 있습니다. 첫 화면 항목에는 자체 서명 인증서를
   컴퓨터 전체에서 신뢰해야 하고 이는 관리자 권한이 필요합니다. Windows 11에서 측정한 결과,
   `CurrentUser\TrustedPeople`의 인증서로는 Windows가 패키지를
@@ -256,11 +256,11 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIn
   설정된 곳에서는 파일 탐색기가 컴퓨터 전체의 *Approved* 키에 나열된 셸 확장만 로드하는데,
   사용자별 설치는 이 키에 쓸 수 없으므로 오른쪽 클릭
   메뉴가 나타나지 않습니다. 그런 곳에서는 컴퓨터 단위 패키지를 사용하십시오.
-- **도구 > 옵션 > 시스템에서 형식을 지우면 7-ZSTar가 그 형식에 대해 제공하던 항목도 함께 사라집니다.**
+- **도구 > 옵션 > 시스템에서 형식을 지우면 7zSTAR가 그 형식에 대해 제공하던 항목도 함께 사라집니다.**
   그곳에서 형식을 지우면(셀이 빌 때까지 클릭한 다음 확인),
-  파일 관리자(`7zFM`)는 `HKCU\Software\Classes\.<ext>`와 `7-ZSTar.<ext>` 키 전체를 삭제합니다.
+  파일 관리자(`7zFM`)는 `HKCU\Software\Classes\.<ext>`와 `7zSTAR.<ext>` 키 전체를 삭제합니다.
   사용자별 설치에서는 이 키들에 설정 > 앱 > 기본 앱 및 *연결 프로그램* 목록용으로 패키지가 등록한 내용도 들어 있습니다.
-  그러면 7-ZSTar가 해당 형식의 *연결 프로그램*에서 빠지고, 기본 앱에는 그 형식에 대해 빈 항목이 나타납니다.
+  그러면 7zSTAR가 해당 형식의 *연결 프로그램*에서 빠지고, 기본 앱에는 그 형식에 대해 빈 항목이 나타납니다.
   설치를 복구하면 되돌아옵니다(`.msi`를 다시 실행하고 *Repair*(복구)를 선택).
   더 좋은 방법은 파일 관리자가 아니라 기본 앱에서 파일 형식을 지정하는 것입니다.
   컴퓨터 단위 패키지도 한 곳에서는 같은 약점이 있으며,
@@ -268,26 +268,26 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIn
 
 ### 파일 연결과 제거 시 연결에 일어나는 일
 
-**설정 > 앱 > 기본 앱에서 지정하십시오.** Windows 11에서는 그곳에 7-ZSTar를 입력하면
-7-ZSTar가 열 수 있는 모든 형식이 나열되어 지정할 수 있습니다. Windows 10에서는 그 페이지의
-*Set defaults by app*(앱별 기본값 설정) 아래에 7-ZSTar가 나열되며, *Manage*(관리)를 누르면 형식이 표시됩니다.
-Windows 7에는 설정 앱이 없습니다. 7-ZSTar는 제어판 > 기본 프로그램 > *기본 프로그램 설정*에
+**설정 > 앱 > 기본 앱에서 지정하십시오.** Windows 11에서는 그곳에 7zSTAR를 입력하면
+7zSTAR가 열 수 있는 모든 형식이 나열되어 지정할 수 있습니다. Windows 10에서는 그 페이지의
+*Set defaults by app*(앱별 기본값 설정) 아래에 7zSTAR가 나열되며, *Manage*(관리)를 누르면 형식이 표시됩니다.
+Windows 7에는 설정 앱이 없습니다. 7zSTAR는 제어판 > 기본 프로그램 > *기본 프로그램 설정*에
 나열되며, 이 문서에서 말하는 기본 앱이 그곳에서는 이것을 가리킵니다.
-그 두 페이지에서 형식을 지정하는 것은 테스트하지 않았습니다. 설치 관리자는 7-ZSTar를 기본 프로그램 응용 프로그램으로 등록합니다. 형식마다 아이콘과 열기 명령이 있는 ProgID,
+그 두 페이지에서 형식을 지정하는 것은 테스트하지 않았습니다. 설치 관리자는 7zSTAR를 기본 프로그램 응용 프로그램으로 등록합니다. 형식마다 아이콘과 열기 명령이 있는 ProgID,
 각 확장명의 *연결 프로그램* 목록 항목, Windows가 읽는 Capabilities 블록입니다.
 그러나 어떤 파일 형식도 의도적으로 차지하지 않습니다. 어떤 프로그램으로 압축 파일을 열지는
-사용자가 결정할 일이며, 그래서 7-ZSTar와 공식
-7-Zip이 서로 방해하지 않습니다. 그래도 다른 프로그램이 열겠다고 나서지 않는 형식은 Windows가 알아서 7-ZSTar로 보낼 수 있습니다.
+사용자가 결정할 일이며, 그래서 7zSTAR와 공식
+7-Zip이 서로 방해하지 않습니다. 그래도 다른 프로그램이 열겠다고 나서지 않는 형식은 Windows가 알아서 7zSTAR로 보낼 수 있습니다.
 테스트한 Windows 10과 Windows 7 PC에서는 다른 프로그램이 `.7z`를 등록하지 않은 상태였는데,
-`.7z` 파일에 7-ZSTar의 아이콘이 표시되었고 Windows가 사용할 프로그램을 묻지 않고 더블클릭하면 7-ZSTar에서 열렸습니다.
+`.7z` 파일에 7zSTAR의 아이콘이 표시되었고 Windows가 사용할 프로그램을 묻지 않고 더블클릭하면 7zSTAR에서 열렸습니다.
 
 **파일 관리자의 도구 > 옵션 > 시스템은 Windows 11에서 대부분 동작하지 않으며**,
 이는 여기의 버그가 아니라 Windows의 규칙입니다. 이 설정은
-`HKCU\Software\Classes`에 `7-ZSTar.<ext>` ProgID를 쓰는데, 컴퓨터가 이미 알고 있는 확장명(모든 압축 형식이 그렇습니다)에 대해서는 Windows 11이 이를 무시합니다.
+`HKCU\Software\Classes`에 `7zSTAR.<ext>` ProgID를 쓰는데, 컴퓨터가 이미 알고 있는 확장명(모든 압축 형식이 그렇습니다)에 대해서는 Windows 11이 이를 무시합니다.
 `AssocQueryString`은 `Unknown`을 반환하고 파일 탐색기는 빈 일반 아이콘을 그립니다.
 Windows 11이 대신 따르는 것은 Windows만 계산할 수 있는 해시가 찍힌 `UserChoice` 키이며,
 그래서 그곳에서는 설정 UI가 유일한 경로입니다. 어떤 응용 프로그램도 이 키를 쓸 수 없습니다.
-7-ZSTar도, 7-Zip도, 어떤 설치 관리자도 마찬가지입니다. Windows 10과 Windows 7은 시험에서 다르게 동작했습니다.
+7zSTAR도, 7-Zip도, 어떤 설치 관리자도 마찬가지입니다. Windows 10과 Windows 7은 시험에서 다르게 동작했습니다.
 파일 관리자에서 `.7z`와 `.zst`를 다른 프로그램을 고르지 않은 채 지정하자
 `AssocQueryString`이 둘 모두에 대해 `7zFM.exe`를 반환했습니다.
 
@@ -302,9 +302,9 @@ Windows 11이 대신 따르는 것은 Windows만 계산할 수 있는 해시가 
 `ie4uinit.exe -show`로는 안정적으로 비워지지 않습니다. 파일 탐색기를 닫고
 `%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db`를 삭제한 다음 다시 시작하십시오.
 
-**제거하면 닿을 수 있는 연결이 제거됩니다.** 제거하는 사용자 소유의 `7-ZSTar.*`
+**제거하면 닿을 수 있는 연결이 제거됩니다.** 제거하는 사용자 소유의 `7zSTAR.*`
 ProgID와, 여전히 그것을 가리키는 파일 형식만 대상이므로, 그 사이에 다른 프로그램에 넘긴 형식은
-그대로 둡니다. 컴퓨터 단위 패키지를 제거할 때는 다른 곳에 아직 있는 7-ZSTar 사본을 여는 ProgID도
+그대로 둡니다. 컴퓨터 단위 패키지를 제거할 때는 다른 곳에 아직 있는 7zSTAR 사본을 여는 ProgID도
 건드리지 않습니다. 예를 들어 `.zip`의 포터블 사본에서 그 사본 자체의
 **도구 > 옵션 > 시스템**으로 설정한 경우입니다. 사용자별
 패키지는 그렇게 하지 못합니다. 이 패키지의 ProgID가 바로 그 `HKCU` 키들이므로(위의 *사용자별 패키지*를 보십시오),
@@ -322,12 +322,12 @@ ProgID와, 여전히 그것을 가리키는 파일 형식만 대상이므로, �
 제거하기 **전에** 다음으로 자기 연결을 정리해야 합니다.
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -RemoveAssociations
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -RemoveAssociations
 ```
 
-이 명령은 7-ZSTar의 항목만 제거합니다. 아니면 제거 후에 설정 > 앱 > 기본 앱에서
+이 명령은 7zSTAR의 항목만 제거합니다. 아니면 제거 후에 설정 > 앱 > 기본 앱에서
 형식을 다시 지정하십시오. 파일 관리자에서 하려면
-7-ZSTar가 표시된 자기 열의 각 셀이 빌 때까지 클릭한 다음 확인을 누릅니다. 모두 선택하고 "+"를 누르지 마십시오.
+7zSTAR가 표시된 자기 열의 각 셀이 빌 때까지 클릭한 다음 확인을 누릅니다. 모두 선택하고 "+"를 누르지 마십시오.
 이 동작은 선택한 모든 행에 하나의 상태를 적용하므로 공식 7-Zip 같은 다른 프로그램에 속한 형식까지
 지우게 됩니다.
 
@@ -342,13 +342,13 @@ powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIn
 ## 언어
 
 모든 패키지에는 upstream의 번역 90여 개 언어가 들어 있습니다. **도구 > 옵션 > 언어**에서
-고르십시오. MSI에서는 *Custom* 설치(사용자 지정 설치)에서 언어를 제외할 수도 있습니다. 7-ZSTar는 처음 실행할 때 시스템 언어를 따르려고 하지만,
+고르십시오. MSI에서는 *Custom* 설치(사용자 지정 설치)에서 언어를 제외할 수도 있습니다. 7zSTAR는 처음 실행할 때 시스템 언어를 따르려고 하지만,
 Windows의 "유니코드를 지원하지 않는 프로그램용 언어"와 "사용지역 언어" 설정이 서로 다르면
 이 감지는 포기하고 영어로 남습니다. 언어를 직접 고르면 항상 동작합니다.
 
-7-ZSTar가 직접 추가한 문자열, 즉 zstd 수준과 사전 필드, 새 압축 형식 이름에는
+7zSTAR가 직접 추가한 문자열, 즉 zstd 수준과 사전 필드, 새 압축 형식 이름에는
 upstream 번역이 없어서 영어로 남습니다.
-예외는 7-ZSTar 정보 대화 상자의 **후원**과 **웹사이트** 단추입니다. 92개 언어 중 67개 언어에는 각각 해당하는 단어가 있고,
+예외는 7zSTAR 정보 대화 상자의 **후원**과 **웹사이트** 단추입니다. 92개 언어 중 67개 언어에는 각각 해당하는 단어가 있고,
 나머지 25개 언어는 영어를 표시합니다
 (`Lang/UPSTREAM.md`에 목록이 있습니다).
 번역은 이곳에서 작성하지 않고 가져온 것입니다. [Lang/UPSTREAM.md](../../Lang/UPSTREAM.md)를 보십시오.

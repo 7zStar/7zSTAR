@@ -9,7 +9,7 @@ checks. The reader distinguishes raw brotli from mcmilk's multi-threaded
 skippable-frame container by validating the container's whole 16-byte
 first frame header - magic, the `size == 8` field at +4, and the `BR`
 magicnumber at +12 - before committing to the container decode path
-(7-ZSTar hardening of the fix for upstream mcmilk/7-Zip-zstd issue #538;
+(7zSTAR hardening of the fix for upstream mcmilk/7-Zip-zstd issue #538;
 see `C/zstdmt/brotli-mt_decompress.c`).
 
 | file | what it is | expectation |

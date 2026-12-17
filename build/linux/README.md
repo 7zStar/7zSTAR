@@ -1,6 +1,6 @@
-# 7-ZSTar：Linux（gcc）建置與使用
+# 7zSTAR：Linux（gcc）建置與使用
 
-在 Linux 上用 gcc 編出原生命令列 `7zz`，內含 7-ZSTar 的全部新 codec 與一步串聯格式。本檔是 Linux 移植的入口；設計、證據與限制的細節在文末「相關文件」。
+在 Linux 上用 gcc 編出原生命令列 `7zz`，內含 7zSTAR 的全部新 codec 與一步串聯格式。本檔是 Linux 移植的入口；設計、證據與限制的細節在文末「相關文件」。
 
 本檔的每一條指令都在乾淨目錄實際跑過。
 
@@ -61,7 +61,7 @@ install -m 0755 CPP/7zip/Bundles/Alone2/b/g/7zz ~/.local/bin/7zz            # �
 用法與上游 7-Zip 的 `7zz` 相同。以下例子都實跑過（`proj/` 是含 1.3 MB 文字檔與 300 KB 亂數檔的測試目錄）：
 
 ```bash
-7zz i                                      # 看註冊的格式與 codec；banner 第一行含 7-ZSTar
+7zz i                                      # 看註冊的格式與 codec；banner 第一行含 7zSTAR
 7zz i | grep -E 'zstd|brotli|lz4|lz5|lizard' # 單檔格式
 7zz a -tzstd a.txt.zst proj/a.txt          # 單檔 .zst
 7zz a -ttar.zst proj.tar.zst proj          # 一步 tar+zstd
@@ -93,7 +93,7 @@ build/linux/interop-check.sh all --7zz CPP/7zip/Bundles/Alone2/b/g/7zz
 - `UPSTREAM-LIMIT=4`、`REJECTED-CLEAN=1` 是**預期**結果，不是失敗：見「已知限制」。
 - 帶 sanitizer 的 7zz 不要跑 `test-smoke.sh`：其中 9 個 `ulimit -v` 檢查會因為 sanitizer 要映射大塊位址空間而必然失敗（`REPORT.md`「額外驗證」）。要看得到符號化的堆疊，sanitizer 建置另加 `LFLAGS_STRIP=`（上游預設 `-s` 會剝掉符號；命令列覆寫，不改 makefile）。
 - 逐檔結果表與環境細節在 `REPORT.md`。
-- CI：`.github/workflows/build.yml` 的 `linux` job（`ubuntu-24.04`）跑同樣的建置（斷言 log 內 0 行 warning）、`test-smoke.sh` 與 `interop-check.sh all`，並把 `7zz` 上傳為 artifact `7-ZSTar-linux-x64`。
+- CI：`.github/workflows/build.yml` 的 `linux` job（`ubuntu-24.04`）跑同樣的建置（斷言 log 內 0 行 warning）、`test-smoke.sh` 與 `interop-check.sh all`，並把 `7zz` 上傳為 artifact `7zSTAR-linux-x64`。
 
 ## 支援範圍
 
@@ -115,7 +115,7 @@ build/linux/interop-check.sh all --7zz CPP/7zip/Bundles/Alone2/b/g/7zz
 1. **pax GNU sparse 1.0 不展開**（上游 7-Zip 相同的限制）。bsdtar 預設格式會把全零的檔寫成 GNU sparse 1.0，`7zz` 解成 `GNUSparseFile.0/zeros.bin` 這類壓實檔（大小 4608，應為 1 MiB）；`test/interop/linux/` 有 4 個這樣的向量，判定為 `UPSTREAM-LIMIT`，與 Windows 結果逐位元組相同。舊式 GNU sparse（type `S`）可正確展開。（`REPORT.md`「與 Windows 結果的差異」第 2 點；`test/interop/REPORT.md` 第 8 節）
 2. **lz4 legacy frame 乾淨拒絕。** `7zz` 讀 legacy magic（`02 21 4C 18`）的 `.lz4` 回 `Open ERROR: Cannot open the file as [lz4] archive`、exit 2，不會 crash 也不會是 `Unspecified`。（`REPORT.md`「與 Windows 結果的差異」第 1 點）
 3. **獨立 `.br`／`.lz4` 加 `-mmt` 不產生 skippable 容器。** 這是 fork 既定設計（Windows 同）：`a -tbrotli|-tlz4 -mmt=4` 的檔頭仍是裸格式（`AF FF …`／`04 22 4D 18`），讀取端才把 `-mmt` 當格式選擇器；容器出現在 `.7z` 路徑（`-t7z -m0=brotli|lz4 -mmt=4`，封包流為 `50 2A 4D 18`），`.lz5`／`.liz` 與其 `tar.*` 則無條件寫容器。因此「獨立檔 `-mmt=4` 產生容器」這個預期並不成立。（`DESIGN.md`「G3 勘誤與結果」；`REPORT.md`「未完成與原因」）
-4. **lz5／lizard 沒有外部獨立實作可互通。** Ubuntu 沒有這兩個格式的套件，也不從原始碼編其他工具；只驗證了「7-ZSTar（Windows 產）→ 7-ZSTar（Linux）」與 Linux 自己來回。（`REPORT.md`「未完成與原因」；`DESIGN.md` 附錄 B）
+4. **lz5／lizard 沒有外部獨立實作可互通。** Ubuntu 沒有這兩個格式的套件，也不從原始碼編其他工具；只驗證了「7zSTAR（Windows 產）→ 7zSTAR（Linux）」與 Linux 自己來回。（`REPORT.md`「未完成與原因」；`DESIGN.md` 附錄 B）
 5. **TSan 發現的 `tar.gz` 解構順序問題已在第二輪修正。** `CPP/7zip/Archive/TarChain/TarChainHandler.cpp` 的 `gzipCrcStream` 原本宣告在 `CStreamBinder binder` 之前，函式返回時 `binder` 先解構、`~CBinderInStream` 才回呼它，TSan 每次重現 `use of an invalid mutex`；現在宣告移到 `binder` 之後（反向解構，先釋放 `gzipCrcStream`），同一腳本改前 exit 66、改後 0 報告（`REPORT.md`「第二輪」段）。**仍未修**：lz4／lz5／lizard／brotli 解碼器進度計數器的良性資料競爭（`*Decoder.cpp:28/67`，承襲 mcmilk，只影響進度顯示）。ASan＋UBSan＋LSan 無報告。（`REPORT.md`「額外驗證」第 1、2 點與「第二輪」段）
 6. **未驗證的組合**：其他架構（arm64、32 位元 x86）、`USE_ASM=1`（本環境沒有 `asmc`／`jwasm`）、`ST_MODE=1`（單執行緒）、`-flto`、clang 下的官方警告集（clang 18.1.3 只用預設旗標驗過）、Ubuntu 24.04 以外的發行版與 gcc 版本。靜態 `7zzs`（`make -f makefile.7zstar.gcc COMPL_STATIC=1`）第二輪已建置通過（exit 0，`7zzs i` 與 `7zz` 相同；只有 ld 對上游 `getpwuid`／`getgrgid` 的靜態連結警告），但沒有拿 `7zzs` 跑 smoke。（`DESIGN.md`「預估風險」與附錄 B；`REPORT.md`「未完成與原因」、「第二輪」段）
 7. **Windows 側重建已在 Windows 端驗證（2026-11-04，第一輪）。** 第一輪改了兩個 fork 檔（`TempFileDecodedStream.cpp` 的 `#ifdef _WIN32`、`ZstdEncoder.cpp` 的 `#ifdef _MSC_VER`）；Windows 端 `Build.ps1 -Clean` x64 17/17 零警告、`Test-Smoke.ps1` 61/61、`Test-Interop.ps1` 對 37 個 Linux 向量 32 PASS／1 REJECTED-CLEAN／4 UPSTREAM-LIMIT，與移植前相同。**第二輪又改了三個 fork 自有 .cpp，Windows 重建尚待驗證**：`TempFileDecodedStream.cpp`（`#ifndef _WIN32` 內把解碼明文暫存檔的建立模式設為 `0600`，Windows 分支不動）、`TarChainHandler.cpp`（上述宣告順序，純 C++、跨平臺）、`ZstdEncoder.cpp`（只改一行註解）。

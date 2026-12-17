@@ -4,7 +4,7 @@
 
   Windows 11 puts a shell extension in the first-level context menu only when
   it arrives with package identity and an IExplorerCommand implementation.
-  A classic HKCR\*\shellex\ContextMenuHandlers registration - what 7-ZSTar.wxs
+  A classic HKCR\*\shellex\ContextMenuHandlers registration - what 7zSTAR.wxs
   writes, and what official 7-Zip, WinRAR and TortoiseGit still rely on - is
   always demoted to "Show more options". There is no registry-only path for a
   dynamic COM handler; every shipping example (Notepad++, PowerToys, VS Code)
@@ -47,14 +47,14 @@
        code, so one manifest serves x64, x86 and arm64. What differs per
        architecture is the external location, and that is supplied at
        registration time. -->
-  <Identity Name="7-ZSTar"
+  <Identity Name="7zSTAR"
             ProcessorArchitecture="neutral"
             Publisher="%PUBLISHER%"
             Version="%VERSION%" />
 
   <Properties>
-    <DisplayName>7-ZSTar</DisplayName>
-    <PublisherDisplayName>7-ZSTar project</PublisherDisplayName>
+    <DisplayName>7zSTAR</DisplayName>
+    <PublisherDisplayName>7zSTAR project</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
   </Properties>
@@ -72,7 +72,7 @@
   </Capabilities>
 
   <Applications>
-    <!-- Id must start with a letter, so it cannot be "7-ZSTar". AppListEntry
+    <!-- Id must start with a letter, so it cannot be "7zSTAR". AppListEntry
          none: the Start menu shortcut comes from the MSI, and a second entry
          from a package that contains no program would be confusing. -->
     <Application Id="SevenZStar"
@@ -80,8 +80,8 @@
                  uap10:TrustLevel="mediumIL"
                  uap10:RuntimeBehavior="win32App">
       <uap:VisualElements AppListEntry="none"
-                          DisplayName="7-ZSTar"
-                          Description="7-ZSTar shell integration"
+                          DisplayName="7zSTAR"
+                          Description="7zSTAR shell integration"
                           BackgroundColor="transparent"
                           Square150x150Logo="Assets\Square150x150Logo.png"
                           Square44x44Logo="Assets\Square44x44Logo.png" />
@@ -112,7 +112,7 @@
                the DLL needs no manifest of its own for this (checked against
                Notepad++'s NppShell.dll, which has none either). -->
           <com:ComServer>
-            <com:SurrogateServer DisplayName="7-ZSTar Shell Extension">
+            <com:SurrogateServer DisplayName="7zSTAR Shell Extension">
               <com:Class Id="E9471EF7-A2B2-46B9-95AB-E4421B50C777" Path="7-zip.dll" ThreadingModel="STA" />
             </com:SurrogateServer>
           </com:ComServer>

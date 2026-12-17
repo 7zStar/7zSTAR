@@ -1,7 +1,7 @@
 <!-- synced-with: README.md @ 039715e -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../logo/wordmark-dark@3x.png">
-  <img src="../logo/wordmark-light@3x.png" alt="7-ZSTar" width="230">
+  <img src="../logo/wordmark-light@3x.png" alt="7zSTAR" width="230">
 </picture>
 
 [English](../../README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Nederlands](README.nl.md) · [Українська](README.uk.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · **Čeština** · [Magyar](README.hu.md) · [Română](README.ro.md) · [Svenska](README.sv.md) · [Ελληνικά](README.el.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [עברית](README.he.md) · [Esperanto](README.eo.md)
@@ -10,11 +10,11 @@
 
 **Fork programu 7-Zip, který je přívětivější pro uživatele moderního Windows 11: příkazy na první úrovni kontextové nabídky, komprese zstd a tar.zst na jeden průchod.**
 
-[Stáhnout](https://github.com/7zStar/7-ZSTar/releases/latest) · [Web](https://www.7zstar.com) · [Seznam změn](../../CHANGELOG.md)
+[Stáhnout](https://github.com/7zStar/7zSTAR/releases/latest) · [Web](https://www.7zstar.com) · [Seznam změn](../../CHANGELOG.md)
 
-## Proč 7-ZSTar
+## Proč 7zSTAR
 
-- **Už žádné „Zobrazit další možnosti“.** Ve Windows 11 je 7-ZSTar přímo na první úrovni kontextové nabídky.
+- **Už žádné „Zobrazit další možnosti“.** Ve Windows 11 je 7zSTAR přímo na první úrovni kontextové nabídky.
 - **tar.zst na jeden krok.** Složku zkomprimujete do .tar.zst, nebo takový archiv rozbalíte, jedním krokem a na disku po tom nezůstane žádný .tar. Oficiální 7-Zip archiv .tar.zst vytvořit neumí a rozbaluje ho ve dvou krocích, přes .tar.
 - **Zhruba 10× rychleji než 7z.** Na skutečných složkách s projekty byl tar.zst při kompresi 10 až 18krát rychlejší.
 
@@ -28,7 +28,7 @@
 
 Archivy tar.zst vyšly o 15 až 23 % menší než zip a nebyly pomalejší. Nejmenší soubory dělá pořád 7z (tar.zst byl o 15 až 27 % větší), ale trvalo mu to mnohem déle. Rozbalení trvalo u všech tří formátů zhruba stejně dlouho.
 
-Všechny tři ve výchozím nastavení; 7-ZSTar 26.05.1 x64, Intel Core Ultra 7 155H, NVMe SSD, medián ze 3 běhů, 2026-11.
+Všechny tři ve výchozím nastavení; 7zSTAR 26.05.1 x64, Intel Core Ultra 7 155H, NVMe SSD, medián ze 3 běhů, 2026-11.
 
 ## Formáty
 
@@ -39,7 +39,7 @@ Všechny tři ve výchozím nastavení; 7-ZSTar 26.05.1 x64, Intel Core Ultra 7 
 
 ## Stažení
 
-Většina lidí chce `.msi` pro všechny uživatele, x64, ze stránky [Vydání](https://github.com/7zStar/7-ZSTar/releases/latest).
+Většina lidí chce `.msi` pro všechny uživatele, x64, ze stránky [Vydání](https://github.com/7zStar/7zSTAR/releases/latest).
 
 | | `.msi` pro všechny uživatele | `-user.msi` jen pro vás | Přenosný `.zip` |
 |---|---|---|---|
@@ -47,11 +47,11 @@ Většina lidí chce `.msi` pro všechny uživatele, x64, ze stránky [Vydání]
 | Kontextová nabídka | První úroveň ve Windows 11 | Klasická nabídka (ve Windows 11 pod „Zobrazit další možnosti“) | Žádná |
 | Nabídka Start | Položka je | Položka je | Položka není |
 
-Každý je i pro x86 a arm64; vyberte ten, který odpovídá vašemu Windows. V 64bitovém Windows nemusí mít balíčky x86 kontextovou nabídku a sestavení pro arm64 zatím nebyla vyzkoušena na skutečném hardwaru. 7-ZSTar se instaluje vedle oficiálního 7-Zip a nijak ho neovlivňuje.
+Každý je i pro x86 a arm64; vyberte ten, který odpovídá vašemu Windows. V 64bitovém Windows nemusí mít balíčky x86 kontextovou nabídku a sestavení pro arm64 zatím nebyla vyzkoušena na skutečném hardwaru. 7zSTAR se instaluje vedle oficiálního 7-Zip a nijak ho neovlivňuje.
 
 **Windows vás při prvním spuštění může varovat.** Soubory nejsou podepsané kódem, takže je Filtr SmartScreen v programu Microsoft Defender může zastavit („Systém Windows ochránil váš počítač“; možná bude nutné kliknout na *Další informace*, aby se zobrazilo *Přesto spustit*) a ve Windows 11 se zapnutou funkcí Inteligentní řízení aplikací se `.msi` zablokuje úplně. Každé vydání obsahuje soubor `SHA256SUMS`, proti kterému si můžete stažený soubor ověřit. [Instalace](../install/INSTALL.cs.md#nepodepsané-balíčky-smartscreen-a-inteligentní-řízení-aplikací) vysvětluje jak a také co dělat, když je zapnutá funkce Inteligentní řízení aplikací.
 
-**K nabídce na první úrovni:** ve Windows 11 přidává `.msi` pro všechny uživatele malý balíček podepsaný sám sebou vystaveným certifikátem a tomuto certifikátu důvěřuje; právě to Windows pro první úroveň vyžadují. Odinstalace odstraní obojí. Pokud to nechcete, nainstalujte pomocí `msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0`. Balíček se registruje pro účet, který spouští instalační program; ostatní účty si ho registrují zvlášť.
+**K nabídce na první úrovni:** ve Windows 11 přidává `.msi` pro všechny uživatele malý balíček podepsaný sám sebou vystaveným certifikátem a tomuto certifikátu důvěřuje; právě to Windows pro první úroveň vyžadují. Odinstalace odstraní obojí. Pokud to nechcete, nainstalujte pomocí `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0`. Balíček se registruje pro účet, který spouští instalační program; ostatní účty si ho registrují zvlášť.
 
 Přidružení souborů, odinstalace a balíček jen pro vás jsou popsány v [Instalaci](../install/INSTALL.cs.md).
 
@@ -66,8 +66,8 @@ V PowerShellu dejte přepínač do uvozovek: `7z a "-ttar.zst" backup.tar.zst do
 
 ## Dobré vědět
 
-- **Vypnutí volby „Integrovat 7-ZSTar do kontextového menu“** (správce souborů, **Nástroje > Možnosti > 7-ZSTar**) odebere položku z nabídky po kliknutí pravým tlačítkem, stejně jako v oficiálním 7-Zip. U balíčku pro všechny uživatele ji znovu zapnete spuštěním správce souborů příkazem „Spustit jako správce“. U balíčku jen pro vás to nejde („Přístup byl odepřen.“); spusťte `.msi` znovu a zvolte *Repair*.
-- **Tichá nebo vzdálená instalace ve Windows 11** (přes SSH nebo z nástroje pro nasazení) proběhne úspěšně, ale položka na první úrovni se nezaregistruje, takže se 7-ZSTar zobrazí jen pod „Zobrazit další možnosti“. [Více v Instalaci](../install/INSTALL.cs.md#kontextová-nabídka-windows-11).
+- **Vypnutí volby „Integrovat 7zSTAR do kontextového menu“** (správce souborů, **Nástroje > Možnosti > 7zSTAR**) odebere položku z nabídky po kliknutí pravým tlačítkem, stejně jako v oficiálním 7-Zip. U balíčku pro všechny uživatele ji znovu zapnete spuštěním správce souborů příkazem „Spustit jako správce“. U balíčku jen pro vás to nejde („Přístup byl odepřen.“); spusťte `.msi` znovu a zvolte *Repair*.
+- **Tichá nebo vzdálená instalace ve Windows 11** (přes SSH nebo z nástroje pro nasazení) proběhne úspěšně, ale položka na první úrovni se nezaregistruje, takže se 7zSTAR zobrazí jen pod „Zobrazit další možnosti“. [Více v Instalaci](../install/INSTALL.cs.md#kontextová-nabídka-windows-11).
 - **Rozbalení tar.br, tar.lz4, tar.lz5, tar.liz nebo tar.Z** je pro vás pořád jeden krok, jen prochází dočasným souborem, který se potom smaže.
 
 ## Systémové požadavky
@@ -76,15 +76,15 @@ Windows 7 / Server 2008 R2 nebo novější (x64, x86), nebo Windows 10 či nově
 
 ## Dokumentace
 
-**Nápověda > Obsah** a F1 otevřou `7-zip.chm`, soubor nápovědy oficiálního 7-Zip. Všude v něm stojí „7-Zip“ a nepokrývá, co přidává 7-ZSTar; to najdete na této stránce a v [seznamu změn](../../CHANGELOG.md). Pokud soubor nápovědy chybí, stejné položky otevřou tuto část online.
+**Nápověda > Obsah** a F1 otevřou `7-zip.chm`, soubor nápovědy oficiálního 7-Zip. Všude v něm stojí „7-Zip“ a nepokrývá, co přidává 7zSTAR; to najdete na této stránce a v [seznamu změn](../../CHANGELOG.md). Pokud soubor nápovědy chybí, stejné položky otevřou tuto část online.
 
-Chcete-li si 7-ZSTar sestavit sami, viz [build/README.md](../../build/README.md); před sloučením nového vydání původního projektu si přečtěte [MAINTAINING.md](../../MAINTAINING.md).
+Chcete-li si 7zSTAR sestavit sami, viz [build/README.md](../../build/README.md); před sloučením nového vydání původního projektu si přečtěte [MAINTAINING.md](../../MAINTAINING.md).
 
 <a id="donate"></a>
 
 ## Podpořit
 
-7-ZSTar můžete používat zdarma, ať ho podpoříte, nebo ne. Pokud vám ušetřil čas a chcete poděkovat, můžete poslat kryptoměnu na níže uvedenou adresu. Dostanu ji já, DraftingDreamer, na pokrytí nákladů na vývoj; za peníze nezískáte žádné funkce, pomoc ani příslib, jak se bude projekt vyvíjet dál.
+7zSTAR můžete používat zdarma, ať ho podpoříte, nebo ne. Pokud vám ušetřil čas a chcete poděkovat, můžete poslat kryptoměnu na níže uvedenou adresu. Dostanu ji já, DraftingDreamer, na pokrytí nákladů na vývoj; za peníze nezískáte žádné funkce, pomoc ani příslib, jak se bude projekt vyvíjet dál.
 
 Vítán je jakýkoli token na sítích Ethereum nebo Polygon: ETH, POL, USDT, USDC i cokoli jiného. Na obou sítích je stejná adresa.
 
@@ -98,10 +98,10 @@ Vítán je jakýkoli token na sítích Ethereum nebo Polygon: ETH, POL, USDT, US
 - Toto je jediná oficiální adresa a nikdy vás nepožádám, abyste peníze poslali na jinou.
 - Převody nelze zrušit, takže se peníze nedají vrátit.
 
-Pomůže i dát 7-ZSTar hvězdičku na GitHubu nebo ho doporučit známému.
+Pomůže i dát 7zSTAR hvězdičku na GitHubu nebo ho doporučit známému.
 
 ## Licence
 
 LGPL v3, viz [LICENSE](../../LICENSE). Některé části mají jiné podmínky: dekomprese RAR podléhá omezení unRAR, takže sestavení s podporou RAR není čistě LGPL v3. Úplný seznam je v [LICENSE-EXCEPTIONS.md](../../LICENSE-EXCEPTIONS.md) a oznámení o autorských právech v [NOTICE](../../NOTICE).
 
-Děkujeme všem, kdo věnovali svůj čas programu 7-Zip, kompresním algoritmům i open source jako celku. Bez vás by 7-ZSTar neexistoval.
+Děkujeme všem, kdo věnovali svůj čas programu 7-Zip, kompresním algoritmům i open source jako celku. Bez vás by 7zSTAR neexistoval.

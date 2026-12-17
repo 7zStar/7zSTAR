@@ -10,7 +10,7 @@
     costs the Windows 11 first-level context menu while everything else looks
     perfectly healthy.
 
-        A  clean slate     uninstall any 7-ZSTar, drop the package and the
+        A  clean slate     uninstall any 7zSTAR, drop the package and the
                            certificate, so what is measured afterwards can
                            only have come from this MSI
         B  BEFORE          baseline snapshot
@@ -21,10 +21,10 @@
         E  SPARSE=0        install with the opt-out, check that the files are
                            laid down but nothing is trusted or registered
         F  uninstall       residue check again
-        G  reinstall       leaves the machine with 7-ZSTar installed normally
+        G  reinstall       leaves the machine with 7zSTAR installed normally
 
     Phase D also covers the uninstall-time cleanup of this user's file
-    associations, which means it really does delete the 7-ZSTar.* ProgIDs set
+    associations, which means it really does delete the 7zSTAR.* ProgIDs set
     from Tools > Options > System. Phase A exports them and phase D puts
     them back as soon as it has checked they went, so the window in which they
     are absent is a few lines rather than the rest of the run. If something
@@ -42,7 +42,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File installer\Test-SparseIntegration.ps1
-    powershell -ExecutionPolicy Bypass -File installer\Test-SparseIntegration.ps1 -Msi dist\7-ZSTar-26.05.1-x64.msi
+    powershell -ExecutionPolicy Bypass -File installer\Test-SparseIntegration.ps1 -Msi dist\7zSTAR-26.05.1-x64.msi
 #>
 [CmdletBinding()]
 param(
@@ -68,11 +68,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$PackageName  = '7-ZSTar'
-$CertSubject  = 'CN=7-ZSTar project'
+$PackageName  = '7zSTAR'
+$CertSubject  = 'CN=7zSTAR project'
 $ShellExtId   = '{E9471EF7-A2B2-46B9-95AB-E4421B50C777}'
-$InstallDir   = 'C:\Program Files\7-ZSTar'
-$ProgIdPrefix = '7-ZSTar.'
+$InstallDir   = 'C:\Program Files\7zSTAR'
+$ProgIdPrefix = '7zSTAR.'
 $UserClasses  = 'Registry::HKEY_CURRENT_USER\Software\Classes'
 
 # $PSScriptRoot is empty while parameter defaults are bound on PowerShell 5.1,
@@ -178,11 +178,11 @@ function Get-Snapshot {
     $pkg = Get-AppxPackage -Name $PackageName -ErrorAction SilentlyContinue
     $arp = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' `
                 -ErrorAction SilentlyContinue |
-           Where-Object { $_.DisplayName -eq '7-ZSTar' } | Select-Object -First 1
+           Where-Object { $_.DisplayName -eq '7zSTAR' } | Select-Object -First 1
     [ordered]@{
         files        = if (Test-Path $InstallDir) { @(Get-ChildItem $InstallDir -File).Count } else { 0 }
-        msix         = Test-Path (Join-Path $InstallDir '7-ZSTar.msix')
-        cer          = Test-Path (Join-Path $InstallDir '7-ZSTar.cer')
+        msix         = Test-Path (Join-Path $InstallDir '7zSTAR.msix')
+        cer          = Test-Path (Join-Path $InstallDir '7zSTAR.cer')
         setupScript  = Test-Path (Join-Path $InstallDir 'Setup-ShellIntegration.ps1')
         package      = if ($pkg) { $pkg.PackageFullName } else { '' }
         trustedCerts = @(Get-ChildItem Cert:\LocalMachine\TrustedPeople -ErrorAction SilentlyContinue |
@@ -192,19 +192,19 @@ function Get-Snapshot {
         # HKCR\*\... : the * is a real key name, not a wildcard, so this needs
         # -LiteralPath. Without it the provider enumerates the whole hive and
         # never returns.
-        shellexFiles = (Get-ItemProperty -LiteralPath "Registry::HKEY_CLASSES_ROOT\*\shellex\ContextMenuHandlers\7-ZSTar" `
+        shellexFiles = (Get-ItemProperty -LiteralPath "Registry::HKEY_CLASSES_ROOT\*\shellex\ContextMenuHandlers\7zSTAR" `
                             -ErrorAction SilentlyContinue).'(default)'
         arpVersion   = if ($arp) { $arp.DisplayVersion } else { '' }
-        startMenu    = Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\7-ZSTar"
+        startMenu    = Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\7zSTAR"
         # The Default Programs registration - 270-odd rows the installer writes
         # machine-wide. Counted rather than listed, but counted here on purpose:
         # without these three the "back to BEFORE state" comparison would report
         # a clean uninstall while leaving every ProgID behind.
         progIds      = @(Get-ChildItem 'Registry::HKEY_LOCAL_MACHINE\Software\Classes' -ErrorAction SilentlyContinue |
-                         Where-Object { $_.PSChildName -like '7-ZSTar.*' }).Count
-        capabilities = Test-Path 'Registry::HKEY_LOCAL_MACHINE\Software\7-ZSTar\Capabilities'
+                         Where-Object { $_.PSChildName -like '7zSTAR.*' }).Count
+        capabilities = Test-Path 'Registry::HKEY_LOCAL_MACHINE\Software\7zSTAR\Capabilities'
         registeredApp = (Get-ItemProperty -LiteralPath 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\RegisteredApplications' `
-                            -ErrorAction SilentlyContinue).'7-ZSTar'
+                            -ErrorAction SilentlyContinue).'7zSTAR'
     }
 }
 
@@ -229,7 +229,7 @@ function Get-ProgIdCount {
       Where-Object { $_.PSChildName -like "$ProgIdPrefix*" }).Count
 }
 
-# File types still naming a 7-ZSTar ProgID that no longer exists. Counting the
+# File types still naming a 7zSTAR ProgID that no longer exists. Counting the
 # ProgIDs alone is not enough: deleting them while the extensions still point
 # at them is precisely the blank-icon state the cleanup exists to avoid, and an
 # earlier version of it did exactly that while this test reported green.
@@ -300,7 +300,7 @@ Get-ChildItem Cert:\LocalMachine\TrustedPeople -ErrorAction SilentlyContinue |
     Where-Object { $_.Subject -eq $CertSubject } |
     ForEach-Object { Remove-Item -LiteralPath $_.PSPath -Force; Say "    untrusted $($_.Thumbprint)" }
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
-    Where-Object { $_.DisplayName -eq '7-ZSTar' } |
+    Where-Object { $_.DisplayName -eq '7zSTAR' } |
     ForEach-Object {
         $p = Start-Process msiexec.exe -ArgumentList @('/x', $_.PSChildName, '/qn') -Wait -PassThru
         Say "    uninstalled existing $($_.PSChildName) -> exit $($p.ExitCode)"
@@ -341,7 +341,7 @@ Check 'back to BEFORE state'            (($onD | ConvertTo-Json -Compress) -eq (
 # Only meaningful when there were associations to clear in the first place.
 $progIdsAfterD = Get-ProgIdCount
 $danglingAfterD = Get-DanglingExtCount
-Say "    7-ZSTar ProgIDs: $progIdsBefore before -> $progIdsAfterD after uninstall"
+Say "    7zSTAR ProgIDs: $progIdsBefore before -> $progIdsAfterD after uninstall"
 Say "    file types left pointing at a missing ProgID: $danglingAfterD"
 if ($progIdsBefore -gt 0) {
     Check 'user associations removed on uninstall' ($progIdsAfterD -eq 0)
@@ -357,7 +357,7 @@ if ($progIdsBefore -gt 0) {
 if ($progIdsBefore -gt 0) {
     Say "    re-imported $(Restore-Associations $assocBackup) association key(s)"
     $progIdsRestored = Get-ProgIdCount
-    Say "    7-ZSTar ProgIDs restored: $progIdsRestored (was $progIdsBefore)"
+    Say "    7zSTAR ProgIDs restored: $progIdsRestored (was $progIdsBefore)"
     Check 'associations restored after the check' ($progIdsRestored -eq $progIdsBefore)
 }
 
@@ -392,9 +392,9 @@ Say ("  {0}/{1} checks passed" -f ($checks.Count - $fail), $checks.Count)
 Say '  (the first-level menu itself is not machine-checkable: right-click a file)'
 
 Say ''
-Say '=== G. reinstall, leaving the machine with 7-ZSTar installed ==='
+Say '=== G. reinstall, leaving the machine with 7zSTAR installed ==='
 $null = Invoke-Msi '/i' 'reinstall.log' @()
-Say "    7-ZSTar ProgIDs: $(Get-ProgIdCount) (was $progIdsBefore before the run)"
+Say "    7zSTAR ProgIDs: $(Get-ProgIdCount) (was $progIdsBefore before the run)"
 Show-Snapshot 'FINAL' (Get-Snapshot)
 
 $lines | Set-Content (Join-Path $OutDir 'report.txt') -Encoding utf8

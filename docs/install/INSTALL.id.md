@@ -1,5 +1,5 @@
 <!-- synced-with: docs/INSTALL.md @ 039715e -->
-# Menginstal 7-ZSTar
+# Menginstal 7zSTAR
 
 [English](../INSTALL.md) · [繁體中文](INSTALL.zh-Hant.md) · [简体中文](INSTALL.zh-Hans.md) · [Deutsch](INSTALL.de.md) · [Français](INSTALL.fr.md) · [Español](INSTALL.es.md) · [Português (Brasil)](INSTALL.pt-BR.md) · [日本語](INSTALL.ja.md) · [Tiếng Việt](INSTALL.vi.md) · [Русский](INSTALL.ru.md) · [한국어](INSTALL.ko.md) · [Italiano](INSTALL.it.md) · [Polski](INSTALL.pl.md) · [Türkçe](INSTALL.tr.md) · [Nederlands](INSTALL.nl.md) · [Українська](INSTALL.uk.md) · **Bahasa Indonesia** · [ไทย](INSTALL.th.md) · [Čeština](INSTALL.cs.md) · [Magyar](INSTALL.hu.md) · [Română](INSTALL.ro.md) · [Svenska](INSTALL.sv.md) · [Ελληνικά](INSTALL.el.md) · [हिन्दी](INSTALL.hi.md) · [العربية](INSTALL.ar.md) · [فارسی](INSTALL.fa.md) · [עברית](INSTALL.he.md) · [Esperanto](INSTALL.eo.md)
 
@@ -44,7 +44,7 @@ adalah yang tidak bisa dibatalkan oleh pengaturan build mana pun:
 
 Windows Vista dan Server 2008 berada di antaranya: biner akan termuat, tetapi
 toolchain tidak mendukungnya, penginstal tidak akan berjalan di sana, dan
-7-ZSTar tidak diuji di sana.
+7zSTAR tidak diuji di sana.
 
 **Linux hanya didukung sebagai build baris perintah; macOS tidak didukung.**
 Fork ini membangun `7zz` native (program konsol `Alone2`) dengan gcc melalui
@@ -67,7 +67,7 @@ dan compiler lain belum diverifikasi, dan macOS belum pernah dibangun, sehingga 
 
 ## Paket tanpa tanda tangan, SmartScreen, dan Kontrol Aplikasi Pintar
 
-**Penginstal dan program dalam rilis 7-ZSTar tidak ditandatangani kodenya oleh
+**Penginstal dan program dalam rilis 7zSTAR tidak ditandatangani kodenya oleh
 otoritas sertifikat**, dan proyek ini tidak memiliki sertifikat penandatanganan kode.
 Karena itu Windows tidak dapat mengetahui siapa penerbit file tersebut, dan saat Anda menjalankan
 `.msi`, atau program dari `.zip`, untuk pertama kali, SmartScreen pertahanan Microsoft
@@ -78,7 +78,7 @@ mencantumkan "No signature" sebagai salah satu kasus yang menampilkan peringatan
 menghapus pilihan itu sepenuhnya; di PC seperti itu, tanyakan kepada pihak yang mengelolanya.
 
 Satu-satunya hal dalam rilis yang *ditandatangani* adalah paket kecil yang menempatkan
-7-ZSTar di tingkat pertama menu klik kanan Windows 11, di dalam
+7zSTAR di tingkat pertama menu klik kanan Windows 11, di dalam
 `.msi` untuk semua pengguna. Sertifikatnya ditandatangani sendiri (self-signed) dan dibuat saat paket
 itu dibangun, jadi itu bukan tanda tangan otoritas sertifikat dan tidak menyatakan apa pun tentang
 siapa yang membangun paket tersebut; lihat [menu klik kanan Windows 11](#menu-klik-kanan-windows-11)
@@ -95,14 +95,14 @@ sama dengan yang dipublikasikan di halaman rilis. Setiap rilis menyertakan file 
    yang Anda unduh:
 
    ```powershell
-   $name = '7-ZSTar-26.05.1-x64.msi'
+   $name = '7zSTAR-26.06.1-x64.msi'
    $expected = ((Get-Content .\SHA256SUMS | Where-Object { $_ -match ([regex]::Escape($name) + '$') }) -split '\s+')[0]
    $actual   = (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash
    $actual -eq $expected
    ```
 
    `True` berarti kedua hash identik. Jika Anda ingin melihatnya sendiri, jalankan
-   `Get-FileHash -Algorithm SHA256 .\7-ZSTar-26.05.1-x64.msi` dan cari nama file yang sama
+   `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi` dan cari nama file yang sama
    di `SHA256SUMS`; perbandingannya tidak membedakan huruf besar dan kecil.
 3. Jika hasilnya `False`, atau nama file tidak ada di `SHA256SUMS`, jangan jalankan:
    hapus file itu dan unduh lagi. Jika masih tidak cocok, mohon
@@ -138,7 +138,7 @@ dapat menjaminnya, dan rilis baru biasanya belum memiliki catatan seperti itu
 pemblokiran ini tidak memiliki opsi untuk tetap menjalankan file, dan FAQ Microsoft menyatakan
 tidak ada cara untuk melewati Kontrol Aplikasi Pintar bagi satu aplikasi tertentu.
 
-Yang terjadi saat 7-ZSTar 26.05.1 dicoba di Windows 11 Pro 25H2 (build
+Yang terjadi saat 7zSTAR 26.05.1 dicoba di Windows 11 Pro 25H2 (build
 26200.8037) dengan Kontrol Aplikasi Pintar diaktifkan:
 
 - **Penginstal `.msi` diblokir**, baik yang untuk semua pengguna maupun yang per pengguna.
@@ -199,26 +199,26 @@ sama sekali, dan `.msi` x86 hanya memilikinya di Windows 11 dan hanya untuk akun
 mendaftarkan paket Windows 11-nya (akun yang menginstal, atau akun yang menjalankan
 `-Register`, di bawah).
 
-MSI menginstal ke `Program Files\7-ZSTar` - selalu: berbeda dengan paket per pengguna,
+MSI menginstal ke `Program Files\7zSTAR` - selalu: berbeda dengan paket per pengguna,
 MSI tidak menawarkan pilihan folder, dan mengabaikan `INSTALLFOLDER` di
 baris perintah, karena folder itu berisi skrip yang dijalankan penginstal sebagai SYSTEM
 dan DLL yang dimuat File Explorer setiap pengguna, dan folder yang dibuat di tempat lain (misalnya di bawah
 `C:\`) dapat ditulisi oleh setiap pengguna. MSI mendaftarkan CLSID ekstensi shell miliknya sendiri
-dan hive registri `Software\7-ZSTar` miliknya sendiri, dan menamai setiap kunci
-menu konteks `7-ZSTar` - jadi tidak bertabrakan dengan dan tidak menghapus milik 7-Zip resmi.
+dan hive registri `Software\7zSTAR` miliknya sendiri, dan menamai setiap kunci
+menu konteks `7zSTAR` - jadi tidak bertabrakan dengan dan tidak menghapus milik 7-Zip resmi.
 Lihat [installer/GUIDS.md](../../installer/GUIDS.md).
 
 MSI menjalankan wizard instalasi yang normal - welcome, licence, setup type, optional feature tree, finish
 (sambutan, lisensi, jenis penyiapan, pohon fitur opsional, selesai) - dan penginstalan senyap tetap bekerja tanpa perubahan
-(`msiexec /i 7-ZSTar-<version>-<arch>.msi /qn`), karena msiexec melewati
+(`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), karena msiexec melewati
 seluruh urutan UI dalam mode senyap. Wizard hanya berbahasa Inggris, juga pada
 Windows yang diatur ke bahasa lain (terlihat pada Windows 10 berbahasa Mandarin Tradisional; `.msi`
 dibangun tanpa bahasa lain), dan halaman selesainya memiliki *Launch
-7-ZSTar File Manager* yang tercentang secara default.
+7zSTAR File Manager* yang tercentang secara default.
 
 ### Menu klik kanan Windows 11
 
-Di Windows 11, entri 7-ZSTar berada di menu tingkat pertama, tidak terkubur di bawah *Tampilkan opsi lainnya*
+Di Windows 11, entri 7zSTAR berada di menu tingkat pertama, tidak terkubur di bawah *Tampilkan opsi lainnya*
 tempat 7-Zip resmi dan WinRAR masih berada. Windows 11 hanya menampilkan
 ekstensi shell di sana jika disertai identitas paket, sehingga MSI menyertakan
 paket MSIX kecil yang hanya berisi identitas di samping program dan mendaftarkannya saat
@@ -238,16 +238,16 @@ Jika Anda tidak ingin memercayai sertifikat self-signed, tolak bagian itu saja
 dan pertahankan yang lainnya:
 
 ```
-msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0
+msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Anda kemudian hanya mendapatkan menu klasik, sehingga di Windows 11 entri 7-ZSTar berada di
+Anda kemudian hanya mendapatkan menu klasik, sehingga di Windows 11 entri 7zSTAR berada di
 menu klik kanan di bawah *Tampilkan opsi lainnya*. Untuk mengaktifkan entri tingkat pertama
 kemudian, atau membatalkannya setelah instalasi normal:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
 ```
 
 Memercayai sertifikat itu berarti Windows juga akan menerima **paket lain apa pun**
@@ -263,7 +263,7 @@ menginstal. Dua konsekuensinya:
 - Uninstal hanya membatalkan registrasi untuk yang menjalankan uninstal. Jika orang lain
   yang mendaftarkannya, registrasi mereka tetap ada setelah uninstal dan menunjuk ke
   folder yang sudah tidak ada; akun itu membersihkannya dengan
-  `Get-AppxPackage 7-ZSTar | Remove-AppxPackage`.
+  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
 
 **Keterbatasan yang diketahui: menu tingkat pertama hanya terdaftar jika instalasi
 berjalan dalam sesi interaktif yang sudah masuk (sign-in).** Menginstal `.msi` untuk semua pengguna
@@ -279,12 +279,12 @@ terdaftar secara normal.
 
 ### Paket per pengguna
 
-`7-ZSTar-<version>-<arch>-user.msi` menginstal hanya untuk akun saat ini, ke
-`%LOCALAPPDATA%\Programs\7-ZSTar`, tanpa prompt Kontrol Akun Pengguna (UAC). Semua yang didaftarkannya
+`7zSTAR-<version>-<arch>-user.msi` menginstal hanya untuk akun saat ini, ke
+`%LOCALAPPDATA%\Programs\7zSTAR`, tanpa prompt Kontrol Akun Pengguna (UAC). Semua yang didaftarkannya
 berada di bawah `HKCU`; paket ini tidak menulis apa pun ke `HKLM` (selain pembukuan milik Windows Installer
 sendiri). Hal yang tidak dilakukannya seperti paket per mesin:
 
-- **Tidak ada menu tingkat pertama Windows 11.** Di Windows 11, 7-ZSTar berada di
+- **Tidak ada menu tingkat pertama Windows 11.** Di Windows 11, 7zSTAR berada di
   menu klik kanan di bawah *Tampilkan opsi lainnya*. Entri tingkat pertama memerlukan
   sertifikat self-signed yang dipercaya di seluruh mesin, yang membutuhkan Administrator:
   diukur di Windows 11, sertifikat di `CurrentUser\TrustedPeople` tidak
@@ -298,12 +298,12 @@ sendiri). Hal yang tidak dilakukannya seperti paket per mesin:
   diatur, File Explorer hanya memuat ekstensi shell yang tercantum di bawah kunci
   *Approved* tingkat mesin, yang tidak dapat ditulis oleh instalasi per pengguna, sehingga menu
   klik kanan tidak muncul. Gunakan paket per mesin di sana.
-- **Mengosongkan sebuah format di Peralatan > Pilihan > Sistem juga menghapus tawaran 7-ZSTar
+- **Mengosongkan sebuah format di Peralatan > Pilihan > Sistem juga menghapus tawaran 7zSTAR
   untuk format itu.** Saat Anda mengosongkan sebuah format di sana (klik selnya sampai kosong,
   lalu Oke), pengelola file menghapus seluruh kunci
-  `HKCU\Software\Classes\.<ext>` dan `7-ZSTar.<ext>` - dan pada instalasi per pengguna kunci-kunci itu
+  `HKCU\Software\Classes\.<ext>` dan `7zSTAR.<ext>` - dan pada instalasi per pengguna kunci-kunci itu
   juga menyimpan apa yang didaftarkan paket untuk Pengaturan > Aplikasi > Aplikasi default
-  dan daftar *Buka dengan*. 7-ZSTar kemudian hilang dari
+  dan daftar *Buka dengan*. 7zSTAR kemudian hilang dari
   *Buka dengan* untuk format itu, dan Aplikasi default menampilkan entri kosong untuknya.
   Memperbaiki instalasi mengembalikannya (jalankan `.msi` lagi dan pilih
   *Repair*). Lebih baik, tetapkan jenis file di Aplikasi default, bukan di pengelola
@@ -312,31 +312,31 @@ sendiri). Hal yang tidak dilakukannya seperti paket per mesin:
 
 ### Asosiasi file, dan dampak uninstal terhadapnya
 
-**Atur di Pengaturan > Aplikasi > Aplikasi default.** Di Windows 11, ketik 7-ZSTar
+**Atur di Pengaturan > Aplikasi > Aplikasi default.** Di Windows 11, ketik 7zSTAR
 di sana dan setiap format yang dapat dibukanya akan terdaftar untuk ditetapkan. Di Windows 10,
-7-ZSTar terdaftar di bawah *Set defaults by app* (atur default menurut aplikasi) pada halaman itu, tempat *Manage* (kelola)
-menampilkan formatnya. Windows 7 tidak memiliki aplikasi Pengaturan: 7-ZSTar terdaftar di bawah
+7zSTAR terdaftar di bawah *Set defaults by app* (atur default menurut aplikasi) pada halaman itu, tempat *Manage* (kelola)
+menampilkan formatnya. Windows 7 tidak memiliki aplikasi Pengaturan: 7zSTAR terdaftar di bawah
 Panel Kontrol > Program Default > *Atur program default*, yang menjadi pengganti
 *Aplikasi default* dalam panduan ini di sana. Penetapan format dari kedua
-halaman itu belum diuji. Penginstal mendaftarkan 7-ZSTar sebagai aplikasi Program Default
+halaman itu belum diuji. Penginstal mendaftarkan 7zSTAR sebagai aplikasi Program Default
 - ProgID per format dengan ikon dan perintah bukanya, entri di daftar
 *Buka dengan* setiap ekstensi, dan blok Capabilities yang dibaca Windows - tetapi
 dengan sengaja tidak mengklaim jenis file apa pun: program mana yang membuka arsip Anda adalah
-keputusan Anda, dan itulah yang menjaga 7-ZSTar dan 7-Zip resmi tidak saling mengganggu.
-Windows tetap dapat mengarahkan sebuah format ke 7-ZSTar dengan sendirinya
+keputusan Anda, dan itulah yang menjaga 7zSTAR dan 7-Zip resmi tidak saling mengganggu.
+Windows tetap dapat mengarahkan sebuah format ke 7zSTAR dengan sendirinya
 jika tidak ada program lain yang menawarkan diri membukanya: pada mesin Windows 10 dan Windows 7
 yang diuji, ketika tidak ada program lain yang mendaftarkan `.7z`, file `.7z` menampilkan
-ikon 7-ZSTar dan terbuka di dalamnya saat diklik dua kali, tanpa Windows menanyakan program
+ikon 7zSTAR dan terbuka di dalamnya saat diklik dua kali, tanpa Windows menanyakan program
 mana yang dipakai.
 
 **Peralatan > Pilihan > Sistem di pengelola file sebagian besar tidak berfungsi di
 Windows 11**, dan itu aturan Windows, bukan bug di sini. Pengaturan itu menulis
-ProgID `7-ZSTar.<ext>` ke `HKCU\Software\Classes`, dan untuk ekstensi apa pun yang
+ProgID `7zSTAR.<ext>` ke `HKCU\Software\Classes`, dan untuk ekstensi apa pun yang
 sudah dikenal mesin - setiap format arsip termasuk - Windows 11 mengabaikannya:
 `AssocQueryString` menjawab `Unknown` dan File Explorer menggambar ikon generik kosong.
 Yang dihormatinya adalah kunci `UserChoice` yang dicap dengan hash yang hanya dapat dihitung
 Windows, itulah sebabnya UI Pengaturan adalah satu-satunya jalan di sana. Tidak ada
-aplikasi yang bisa menulisnya: bukan 7-ZSTar, bukan 7-Zip, bukan penginstal mana pun. Windows
+aplikasi yang bisa menulisnya: bukan 7zSTAR, bukan 7-Zip, bukan penginstal mana pun. Windows
 10 dan Windows 7 berperilaku berbeda dalam pengujian: setelah `.7z` dan `.zst` diatur
 di pengelola file, tanpa program lain yang dipilih untuk keduanya, `AssocQueryString`
 mengembalikan `7zFM.exe` untuk keduanya.
@@ -355,11 +355,11 @@ diganti; `ie4uinit.exe -show` tidak andal membersihkannya. Tutup File Explorer,
 hapus `%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db`, lalu jalankan
 lagi.
 
-**Uninstal menghapus asosiasi yang dapat dijangkaunya** - ProgID `7-ZSTar.*`
+**Uninstal menghapus asosiasi yang dapat dijangkaunya** - ProgID `7zSTAR.*`
 milik siapa pun yang melakukan uninstal, dan hanya jenis file yang masih
 menunjuk ke ProgID itu, sehingga format yang sementara itu diserahkan ke program lain dibiarkan
 apa adanya. Uninstal paket per mesin juga membiarkan ProgID yang
-membuka salinan 7-ZSTar di tempat lain yang masih ada - salinan portabel dari
+membuka salinan 7zSTAR di tempat lain yang masih ada - salinan portabel dari
 `.zip`, yang diatur lewat **Peralatan > Pilihan > Sistem** milik salinan itu sendiri. Paket
 per pengguna tidak bisa: ProgID-nya adalah kunci `HKCU` yang sama (lihat *Paket
 per pengguna* di atas), dan uninstalnya menghapusnya siapa pun yang menulisnya
@@ -379,12 +379,12 @@ mengklik dua kali file `.7z` membuat Windows menanyakan program mana yang dipaka
 sebaiknya membersihkan miliknya **sebelum** uninstal, dengan
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -RemoveAssociations
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -RemoveAssociations
 ```
 
-yang hanya menghapus entri milik 7-ZSTar, atau sesudahnya menetapkan kembali jenis-jenis file
+yang hanya menghapus entri milik 7zSTAR, atau sesudahnya menetapkan kembali jenis-jenis file
 di Pengaturan > Aplikasi > Aplikasi default. Melakukannya di pengelola file berarti
-mengklik setiap sel di kolomnya sendiri yang menampilkan 7-ZSTar sampai
+mengklik setiap sel di kolomnya sendiri yang menampilkan 7zSTAR sampai
 kosong, lalu Oke; jangan memilih semua baris dan menekan "+", yang menerapkan satu status ke setiap
 baris yang dipilih sehingga juga mengosongkan format milik program lain, seperti
 7-Zip resmi.
@@ -401,14 +401,14 @@ akun lain, dan 7-Zip resmi berperilaku sama.
 ## Bahasa
 
 Setiap paket membawa terjemahan dari upstream, lebih dari 90 bahasa. Pilih satu di **Peralatan > Pilihan > Bahasa**;
-MSI juga memungkinkan Anda tidak menyertakannya pada jenis penyiapan *Custom*. 7-ZSTar mencoba mengikuti bahasa sistem
+MSI juga memungkinkan Anda tidak menyertakannya pada jenis penyiapan *Custom*. 7zSTAR mencoba mengikuti bahasa sistem
 saat pertama kali dijalankan, tetapi deteksi itu menyerah dan tetap berbahasa Inggris ketika "Bahasa untuk
 program non-Unicode" di Windows dan pengaturan Format regional
 tidak sama - memilih bahasa secara manual selalu berhasil.
 
-String yang ditambahkan 7-ZSTar sendiri - kolom level dan kamus zstd, nama format arsip
+String yang ditambahkan 7zSTAR sendiri - kolom level dan kamus zstd, nama format arsip
 yang baru - tidak memiliki terjemahan upstream dan tetap berbahasa Inggris. Pengecualiannya adalah
-tombol **Donasi** dan **Situs web** di dialog Mengenai 7-ZSTar: 67 dari 92
+tombol **Donasi** dan **Situs web** di dialog Mengenai 7zSTAR: 67 dari 92
 bahasa memiliki terjemahan untuk masing-masing, dan 25 bahasa lainnya menampilkan bahasa Inggris
 (`Lang/UPSTREAM.md` mencantumkannya).
 Terjemahan diambil dari upstream dan disertakan apa adanya, bukan ditulis di sini: lihat [Lang/UPSTREAM.md](../../Lang/UPSTREAM.md).

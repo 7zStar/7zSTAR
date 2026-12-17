@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 7-ZSTar interop matrix for the Linux gcc build of 7zz.
+# 7zSTAR interop matrix for the Linux gcc build of 7zz.
 #
 #   build/linux/interop-check.sh [windows|linux|apt|all] [--7zz PATH]
 #

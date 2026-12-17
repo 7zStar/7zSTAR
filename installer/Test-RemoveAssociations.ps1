@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Runs the real script - through its -ClassesRoot hook - against a scratch
-    key under HKCU, because the live version deletes every 7-ZSTar.* ProgID it
+    key under HKCU, because the live version deletes every 7zSTAR.* ProgID it
     finds and cannot be exercised against the real hive without destroying the
     user's own associations.
 
@@ -32,7 +32,7 @@ $selfDir = if ($PSCommandPath) { Split-Path -Parent $PSCommandPath }
 $script = Join-Path $selfDir 'Setup-ShellIntegration.ps1'
 if (-not (Test-Path -LiteralPath $script)) { throw "not found: $script" }
 
-$root   = 'Software\7-ZSTar-assoc-test'
+$root   = 'Software\7zSTAR-assoc-test'
 $rootPs = "Registry::HKEY_CURRENT_USER\$root"
 
 function New-Key($rel, $default) {
@@ -47,7 +47,7 @@ New-Item -Path $rootPs -Force | Out-Null
 
 # Stand-ins for this install and for a portable copy elsewhere, each with a
 # 7zFM.exe: which of the two a ProgID's open command names decides its fate.
-$tmpBase = Join-Path $env:TEMP '7-ZSTar-assoc-test'
+$tmpBase = Join-Path $env:TEMP '7zSTAR-assoc-test'
 $inst = Join-Path $tmpBase 'install'
 $port = Join-Path $tmpBase 'portable'
 # Shares $inst's name as a prefix: outside the install all the same.
@@ -59,7 +59,7 @@ foreach ($f in (Join-Path $inst '7zFM.exe'), (Join-Path $port '7zFM.exe'),
     Set-Content -LiteralPath $f -Value ''
 }
 function New-ProgId($name, $exe) {
-    New-Key $name '7-ZSTar archive' | Out-Null
+    New-Key $name '7zSTAR archive' | Out-Null
     New-Key "$name\shell\open\command" "`"$exe`" `"%1`"" | Out-Null
 }
 
@@ -67,16 +67,16 @@ function New-ProgId($name, $exe) {
 # .other   someone else's, but we are in
 #          its OpenWithProgids            -> only our value may go
 # .mixed   nothing to do with us          -> must not be touched
-New-Key '.keep7z' '7-ZSTar.keep7z' | Out-Null
+New-Key '.keep7z' '7zSTAR.keep7z' | Out-Null
 $other = New-Key '.other' 'OtherApp.other'
 New-Item -Path "$other\OpenWithProgids" -Force | Out-Null
 # Empty REG_SZ, which is the shape Explorer writes: OpenWithProgids carries
 # meaning in its value *names*, and the values themselves are empty.
-Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name '7-ZSTar.other' -Value '' -Type String
+Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name '7zSTAR.other' -Value '' -Type String
 Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name 'OtherApp.other' -Value '' -Type String
 New-Key '.mixed' 'OtherApp.mixed' | Out-Null
-New-Key '7-ZSTar.keep7z' '7-ZSTar archive' | Out-Null
-New-Key '7-ZSTar.other'  '7-ZSTar archive' | Out-Null
+New-Key '7zSTAR.keep7z' '7zSTAR archive' | Out-Null
+New-Key '7zSTAR.other'  '7zSTAR archive' | Out-Null
 New-Key 'OtherApp.other' 'Other app file' | Out-Null
 New-Key 'OtherApp.mixed' 'Other app file' | Out-Null
 # .here    ours, command into this install -> must go
@@ -86,17 +86,17 @@ New-Key 'OtherApp.mixed' 'Other app file' | Out-Null
 # .gone    command names a missing program -> must go (dangling)
 # .notfm   names an existing program that
 #          is not 7zFM.exe                 -> must go
-New-Key '.here' '7-ZSTar.here' | Out-Null
-New-Key '.port' '7-ZSTar.port' | Out-Null
-New-Key '.adj' '7-ZSTar.adj' | Out-Null
-New-Key '.gone' '7-ZSTar.gone' | Out-Null
-New-Key '.notfm' '7-ZSTar.notfm' | Out-Null
-New-ProgId '7-ZSTar.here' (Join-Path $inst '7zFM.exe')
-New-ProgId '7-ZSTar.port' (Join-Path $port '7zFM.exe')
-New-ProgId '7-ZSTar.adj' (Join-Path $adj '7zFM.exe')
-New-ProgId '7-ZSTar.gone' (Join-Path $tmpBase 'missing\7zFM.exe')
-New-ProgId '7-ZSTar.notfm' (Join-Path $port 'other.exe')
-Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name '7-ZSTar.port' -Value '' -Type String
+New-Key '.here' '7zSTAR.here' | Out-Null
+New-Key '.port' '7zSTAR.port' | Out-Null
+New-Key '.adj' '7zSTAR.adj' | Out-Null
+New-Key '.gone' '7zSTAR.gone' | Out-Null
+New-Key '.notfm' '7zSTAR.notfm' | Out-Null
+New-ProgId '7zSTAR.here' (Join-Path $inst '7zFM.exe')
+New-ProgId '7zSTAR.port' (Join-Path $port '7zFM.exe')
+New-ProgId '7zSTAR.adj' (Join-Path $adj '7zFM.exe')
+New-ProgId '7zSTAR.gone' (Join-Path $tmpBase 'missing\7zFM.exe')
+New-ProgId '7zSTAR.notfm' (Join-Path $port 'other.exe')
+Set-ItemProperty -LiteralPath "$other\OpenWithProgids" -Name '7zSTAR.port' -Value '' -Type String
 
 Write-Host '--- before'
 Get-ChildItem $rootPs | ForEach-Object {
@@ -125,27 +125,27 @@ Write-Host "    .other\OpenWithProgids = $($owpNames -join ', ')"
 $checks = [ordered]@{
     '.keep7z key gone entirely'            = (-not $after.ContainsKey('.keep7z'))
     '.other kept, default untouched'       = ($after['.other'] -eq 'OtherApp.other')
-    ".other's OpenWithProgids lost ours"   = ($owpNames -notcontains '7-ZSTar.other')
+    ".other's OpenWithProgids lost ours"   = ($owpNames -notcontains '7zSTAR.other')
     ".other's OpenWithProgids kept theirs" = ($owpNames -contains 'OtherApp.other')
     '.mixed untouched'                     = ($after['.mixed'] -eq 'OtherApp.mixed')
-    '7-ZSTar.keep7z ProgID gone'           = (-not $after.ContainsKey('7-ZSTar.keep7z'))
-    '7-ZSTar.other ProgID gone'            = (-not $after.ContainsKey('7-ZSTar.other'))
+    '7zSTAR.keep7z ProgID gone'           = (-not $after.ContainsKey('7zSTAR.keep7z'))
+    '7zSTAR.other ProgID gone'            = (-not $after.ContainsKey('7zSTAR.other'))
     'OtherApp.other ProgID kept'           = $after.ContainsKey('OtherApp.other')
     'OtherApp.mixed ProgID kept'           = $after.ContainsKey('OtherApp.mixed')
-    '7-ZSTar.here ProgID gone (this install)'      = (-not $after.ContainsKey('7-ZSTar.here'))
+    '7zSTAR.here ProgID gone (this install)'      = (-not $after.ContainsKey('7zSTAR.here'))
     '.here key gone entirely'                      = (-not $after.ContainsKey('.here'))
-    '7-ZSTar.port ProgID kept (other copy exists)' = $after.ContainsKey('7-ZSTar.port')
-    '.port default kept'                           = ($after['.port'] -eq '7-ZSTar.port')
-    ".other's OpenWithProgids kept the other copy's" = ($owpNames -contains '7-ZSTar.port')
-    '7-ZSTar.adj ProgID kept (install2 is not install)' = $after.ContainsKey('7-ZSTar.adj')
-    '.adj default kept'                            = ($after['.adj'] -eq '7-ZSTar.adj')
-    '7-ZSTar.gone ProgID gone (program missing)'   = (-not $after.ContainsKey('7-ZSTar.gone'))
+    '7zSTAR.port ProgID kept (other copy exists)' = $after.ContainsKey('7zSTAR.port')
+    '.port default kept'                           = ($after['.port'] -eq '7zSTAR.port')
+    ".other's OpenWithProgids kept the other copy's" = ($owpNames -contains '7zSTAR.port')
+    '7zSTAR.adj ProgID kept (install2 is not install)' = $after.ContainsKey('7zSTAR.adj')
+    '.adj default kept'                            = ($after['.adj'] -eq '7zSTAR.adj')
+    '7zSTAR.gone ProgID gone (program missing)'   = (-not $after.ContainsKey('7zSTAR.gone'))
     '.gone key gone entirely'                      = (-not $after.ContainsKey('.gone'))
-    '7-ZSTar.notfm ProgID gone (not 7zFM.exe)'     = (-not $after.ContainsKey('7-ZSTar.notfm'))
+    '7zSTAR.notfm ProgID gone (not 7zFM.exe)'     = (-not $after.ContainsKey('7zSTAR.notfm'))
     '.notfm key gone entirely'                     = (-not $after.ContainsKey('.notfm'))
     # The one an earlier implementation failed: ProgIDs deleted, file types
     # left naming them.
-    'no dangling 7-ZSTar.* default left'   = (@($after.Values | Where-Object { $_ -like '7-ZSTar.*' -and -not $after.ContainsKey($_) }).Count -eq 0)
+    'no dangling 7zSTAR.* default left'   = (@($after.Values | Where-Object { $_ -like '7zSTAR.*' -and -not $after.ContainsKey($_) }).Count -eq 0)
 }
 
 Write-Host '--- verdict'

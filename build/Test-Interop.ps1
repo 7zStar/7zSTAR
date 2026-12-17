@@ -16,7 +16,7 @@
 
     Verdicts:
       PASS             decoded, every byte matched
-      REJECTED-CLEAN   a vector 7-ZSTar is expected to refuse (LZ4 legacy
+      REJECTED-CLEAN   a vector 7zSTAR is expected to refuse (LZ4 legacy
                        frames) was refused with a documented 7z exit code and
                        an ordinary error line ("Cannot open the file as [lz4]
                        archive"), no "Unspecified error", no crash
@@ -28,7 +28,7 @@
       FAIL             anything else
 
     brotli large-window (WBITS 30) streams were first expected to be refused;
-    the 2026-11-04 run showed 7-ZSTar decodes them, so they are now required
+    the 2026-11-04 run showed 7zSTAR decodes them, so they are now required
     to decode and a refusal would be a regression (FAIL).
 
     Exit code 0 when nothing FAILed and no rejection was unclean; 1 otherwise.
@@ -91,8 +91,8 @@ if ($PSBoundParameters.ContainsKey('BinDir')) {
     throw "Format7zF output missing: $dllSrc. Build it first (build\Build.ps1)."
 }
 Assert-ArtifactFresh -Path $freshTargets -Skip:$SkipFreshnessCheck -Caller 'Test-Interop.ps1'
-$banner = (& $SevenZip 2>&1 | Select-Object -First 3 | Where-Object { $_ -match '7-ZSTar' } | Select-Object -First 1)
-if (-not $banner) { throw "$SevenZip did not identify itself as 7-ZSTar (or failed to run)" }
+$banner = (& $SevenZip 2>&1 | Select-Object -First 3 | Where-Object { $_ -match '7zSTAR' } | Select-Object -First 1)
+if (-not $banner) { throw "$SevenZip did not identify itself as 7zSTAR (or failed to run)" }
 
 $InteropDir = $(if ($InteropDir) { ConvertTo-FullPath $InteropDir } else { Join-Path $RepoRoot 'test\interop' })
 $LinuxDir = Join-Path $InteropDir 'linux'
@@ -167,10 +167,10 @@ if ($vectors.Count -eq 0 -or $onlyInSums.Count -or $onlyInManifest.Count) {
     throw ("manifest and linux/SHA256SUMS disagree - only in SHA256SUMS: [{0}]; only in MANIFEST: [{1}]" -f ($onlyInSums -join ', '), ($onlyInManifest -join ', '))
 }
 
-# Vectors 7-ZSTar is expected to refuse (see the verdict list above).
+# Vectors 7zSTAR is expected to refuse (see the verdict list above).
 $expectReject = @('lz4-legacy')
 
-Write-Host "7-ZSTar interop read-back  ($Platform)  $($vectors.Count) Linux vectors"
+Write-Host "7zSTAR interop read-back  ($Platform)  $($vectors.Count) Linux vectors"
 Write-Host "  binary: $SevenZip"
 Write-Host "  banner: $banner"
 Write-Host ""

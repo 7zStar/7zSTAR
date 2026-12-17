@@ -1,4 +1,4 @@
-# 7-ZSTar interop fixtures. Every byte here is compared across platforms by
+# 7zSTAR interop fixtures. Every byte here is compared across platforms by
 # sha256 (corpus/SHA256SUMS is checked with sha256sum -c on Linux), so no
 # line-ending translation anywhere, text files included.
 corpus/** -text

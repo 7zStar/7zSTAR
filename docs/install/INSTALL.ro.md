@@ -1,5 +1,5 @@
 <!-- synced-with: docs/INSTALL.md @ 039715e -->
-# Instalarea 7-ZSTar
+# Instalarea 7zSTAR
 
 [English](../INSTALL.md) · [繁體中文](INSTALL.zh-Hant.md) · [简体中文](INSTALL.zh-Hans.md) · [Deutsch](INSTALL.de.md) · [Français](INSTALL.fr.md) · [Español](INSTALL.es.md) · [Português (Brasil)](INSTALL.pt-BR.md) · [日本語](INSTALL.ja.md) · [Tiếng Việt](INSTALL.vi.md) · [Русский](INSTALL.ru.md) · [한국어](INSTALL.ko.md) · [Italiano](INSTALL.it.md) · [Polski](INSTALL.pl.md) · [Türkçe](INSTALL.tr.md) · [Nederlands](INSTALL.nl.md) · [Українська](INSTALL.uk.md) · [Bahasa Indonesia](INSTALL.id.md) · [ไทย](INSTALL.th.md) · [Čeština](INSTALL.cs.md) · [Magyar](INSTALL.hu.md) · **Română** · [Svenska](INSTALL.sv.md) · [Ελληνικά](INSTALL.el.md) · [हिन्दी](INSTALL.hi.md) · [العربية](INSTALL.ar.md) · [فارسی](INSTALL.fa.md) · [עברית](INSTALL.he.md) · [Esperanto](INSTALL.eo.md)
 
@@ -18,7 +18,7 @@ Această cerință minimă este *dedusă* din ce necesită pachetele și a fost 
 - **zstd și fast-lzma2 folosesc sincronizare disponibilă doar începând cu Vista.** Ambele forțează `_WIN32_WINNT 0x0600` în propriile antete și apelează direct `InitializeConditionVariable` / `SleepConditionVariableCS`, astfel încât `7z.dll` și `7za.exe` - cele două fișiere binare în care sunt compilate codecurile - importă patru funcții pe care Windows XP și Server 2003 nu le au. `7z.dll` din 7-Zip original nu importă niciuna dintre ele.
 - Lanțul de compilare: acestea sunt compilate cu Visual Studio 2022, a cărui listă de ținte acceptate este Windows 7 și versiunile ulterioare - Vista și Server 2008 sunt „No” ([Microsoft][vs-targeting]). Versiunea subsistemului din fișierele legate este 6.0 pe x64 și x86 și 6.2 pe arm64, iar Windows pe arm64 începe oricum cu Windows 10.
 
-Windows Vista și Server 2008 se află undeva la mijloc: fișierele binare s-ar încărca, dar lanțul de compilare nu le acceptă, programul de instalare nu va rula acolo, iar 7-ZSTar nu este testat pe ele.
+Windows Vista și Server 2008 se află undeva la mijloc: fișierele binare s-ar încărca, dar lanțul de compilare nu le acceptă, programul de instalare nu va rula acolo, iar 7zSTAR nu este testat pe ele.
 
 **Linux este acceptat doar ca versiune compilată pentru linia de comandă; macOS nu este acceptat.**
 Fork-ul compilează un `7zz` nativ (programul de consolă `Alone2`) cu gcc, printr-un makefile propriu, care îl include pe cel din 7-Zip original și nu modifică niciunul dintre ele:
@@ -30,9 +30,9 @@ A fost compilat și testat doar pe Ubuntu 24.04 cu gcc 13.3 (x86-64): compilarea
 
 ## Pachete nesemnate, SmartScreen și Controlul inteligent al aplicațiilor
 
-**Programele de instalare și programele dintr-o versiune 7-ZSTar nu sunt semnate digital de o autoritate de certificare**, iar acest proiect nu deține niciun certificat de semnare a codului. Prin urmare, Windows nu poate ști cine a publicat fișierul, iar când rulați pentru prima dată fișierul `.msi` sau un program din `.zip`, Microsoft Defender SmartScreen îl poate opri cu un avertisment. Documentația Microsoft pentru dezvoltatori enumeră „No signature” printre cazurile care afișează un avertisment cu titlul „Windows v-a protejat computerul”, în care utilizatorul trebuie să aleagă „Executați oricum” înainte ca aplicația să ruleze ([Microsoft][smartscreen-rep]). Politicile unei întreprinderi pot elimina complet această opțiune; pe un astfel de PC, întrebați persoana care îl administrează.
+**Programele de instalare și programele dintr-o versiune 7zSTAR nu sunt semnate digital de o autoritate de certificare**, iar acest proiect nu deține niciun certificat de semnare a codului. Prin urmare, Windows nu poate ști cine a publicat fișierul, iar când rulați pentru prima dată fișierul `.msi` sau un program din `.zip`, Microsoft Defender SmartScreen îl poate opri cu un avertisment. Documentația Microsoft pentru dezvoltatori enumeră „No signature” printre cazurile care afișează un avertisment cu titlul „Windows v-a protejat computerul”, în care utilizatorul trebuie să aleagă „Executați oricum” înainte ca aplicația să ruleze ([Microsoft][smartscreen-rep]). Politicile unei întreprinderi pot elimina complet această opțiune; pe un astfel de PC, întrebați persoana care îl administrează.
 
-Singurul lucru dintr-o versiune care *este* semnat este pachetul mic ce pune 7-ZSTar pe primul nivel al meniului contextual din Windows 11, aflat în `.msi`-ul pentru toți utilizatorii. Certificatul său este autosemnat și generat în timpul compilării acelui pachet, deci nu este semnătura unei autorități de certificare și nu spune nimic despre cine a compilat pachetul; vedeți [meniul contextual din Windows 11](#meniul-contextual-din-windows-11) pentru ce face și cum îl puteți refuza.
+Singurul lucru dintr-o versiune care *este* semnat este pachetul mic ce pune 7zSTAR pe primul nivel al meniului contextual din Windows 11, aflat în `.msi`-ul pentru toți utilizatorii. Certificatul său este autosemnat și generat în timpul compilării acelui pachet, deci nu este semnătura unei autorități de certificare și nu spune nimic despre cine a compilat pachetul; vedeți [meniul contextual din Windows 11](#meniul-contextual-din-windows-11) pentru ce face și cum îl puteți refuza.
 
 Avertismentul nu este o dovadă că un fișier este dăunător, iar absența lui nu ar fi o dovadă că un fișier este bun. Ce puteți verifica singur este că exemplarul dumneavoastră este exact cel publicat pe pagina versiunii. Fiecare versiune conține un fișier numit `SHA256SUMS`: câte o linie pentru fiecare pachet, un hash SHA-256 urmat de numele fișierului.
 
@@ -40,14 +40,14 @@ Avertismentul nu este o dovadă că un fișier este dăunător, iar absența lui
 2. Deschideți PowerShell în acel folder și comparați. Înlocuiți numele cu cel al fișierului descărcat:
 
    ```powershell
-   $name = '7-ZSTar-26.05.1-x64.msi'
+   $name = '7zSTAR-26.06.1-x64.msi'
    $expected = ((Get-Content .\SHA256SUMS | Where-Object { $_ -match ([regex]::Escape($name) + '$') }) -split '\s+')[0]
    $actual   = (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash
    $actual -eq $expected
    ```
 
    `True` înseamnă că hash-urile sunt identice. Dacă vreți să le priviți chiar dumneavoastră, rulați
-   `Get-FileHash -Algorithm SHA256 .\7-ZSTar-26.05.1-x64.msi` și găsiți același
+   `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi` și găsiți același
    nume de fișier în `SHA256SUMS`; comparația ignoră diferența dintre majuscule și minuscule.
 3. Dacă obțineți `False` sau numele fișierului nu se află în `SHA256SUMS`, nu îl rulați:
    ștergeți fișierul și descărcați-l din nou. Dacă tot nu se potrivește, vă rugăm să
@@ -81,7 +81,7 @@ poate garanta pentru ele, iar o versiune nouă de obicei nu are o astfel de înr
 ([Microsoft][sac-faq], [Microsoft][smartscreen-rep]). Spre deosebire de avertismentul SmartScreen, blocarea nu are opțiunea de a rula oricum fișierul, iar întrebările frecvente Microsoft spun că nu există
 nicio modalitate de a ocoli Controlul inteligent al aplicațiilor pentru o aplicație individuală.
 
-Ce s-a întâmplat când 7-ZSTar 26.05.1 a fost încercat pe Windows 11 Pro 25H2 (build
+Ce s-a întâmplat când 7zSTAR 26.05.1 a fost încercat pe Windows 11 Pro 25H2 (build
 26200.8037) cu Controlul inteligent al aplicațiilor activat:
 
 - **Programele de instalare `.msi` au fost blocate**, atât cel pentru toți utilizatorii, cât și cel pe utilizator.
@@ -138,21 +138,21 @@ iar `.msi`-ul x86 are unul doar pe Windows 11 și doar pentru conturile care au
 înregistrat pachetul lui pentru Windows 11 (cel care a instalat sau unul care a rulat
 `-Register`, mai jos).
 
-Pachetul MSI se instalează în `Program Files\7-ZSTar` - întotdeauna: spre deosebire de pachetul
+Pachetul MSI se instalează în `Program Files\7zSTAR` - întotdeauna: spre deosebire de pachetul
 pe utilizator, nu oferă alegerea folderului și ignoră `INSTALLFOLDER` din linia de comandă,
 deoarece acel folder conține un script pe care programul de instalare îl rulează ca SYSTEM și
 un DLL pe care Explorer al fiecărui utilizator îl încarcă, iar un folder creat în altă parte (de exemplu sub
 `C:\`) poate fi scris de orice utilizator. Își înregistrează propriul CLSID de extensie
-shell și propria ramură de registry `Software\7-ZSTar` și denumește fiecare cheie
-de meniu contextual `7-ZSTar` - astfel încât nici nu intră în conflict cu 7-Zip oficial, nici nu îl elimină pe al acestuia.
+shell și propria ramură de registry `Software\7zSTAR` și denumește fiecare cheie
+de meniu contextual `7zSTAR` - astfel încât nici nu intră în conflict cu 7-Zip oficial, nici nu îl elimină pe al acestuia.
 Vedeți [installer/GUIDS.md](../../installer/GUIDS.md).
 
 Rulează un expert de instalare obișnuit - welcome, licence, setup type, optional feature tree, finish (bun venit, licență, tipul de instalare, arborele de funcții opționale, final) - iar instalarea silențioasă funcționează în continuare neschimbat
-(`msiexec /i 7-ZSTar-<version>-<arch>.msi /qn`), deoarece msiexec omite întreaga
+(`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), deoarece msiexec omite întreaga
 secvență de interfață în modul silențios. Expertul este doar în limba engleză, chiar și pe un
 Windows setat pe altă limbă (observat pe Windows 10 în chineză tradițională; `.msi`-ul
 este compilat fără nicio altă limbă), iar pagina lui finală are bifat implicit *Launch
-7-ZSTar File Manager*.
+7zSTAR File Manager*.
 
 ### Meniul contextual din Windows 11
 
@@ -175,15 +175,15 @@ Dacă preferați să nu acordați încredere unui certificat autosemnat, refuza�
 acea parte și păstrați tot restul:
 
 ```
-msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0
+msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Veți avea atunci doar meniul clasic, deci în Windows 11 intrarea 7-ZSTar se află în
+Veți avea atunci doar meniul clasic, deci în Windows 11 intrarea 7zSTAR se află în
 meniul contextual sub *Afișați mai multe opțiuni*. Pentru a activa mai târziu intrarea de prim nivel sau pentru a o anula după o instalare obișnuită:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
 ```
 
 Acordarea de încredere acelui certificat înseamnă că Windows va accepta fără avertisment și **orice alt** pachet
@@ -199,7 +199,7 @@ a instalat. Două consecințe:
 - Dezinstalarea anulează înregistrarea doar pentru cine dezinstalează. Dacă altcineva
   a înregistrat-o, înregistrarea lui supraviețuiește dezinstalării și indică un
   folder care nu mai există; acel cont o șterge cu
-  `Get-AppxPackage 7-ZSTar | Remove-AppxPackage`.
+  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
 
 **Limitare cunoscută: meniul de prim nivel este înregistrat doar dacă instalarea
 rulează într-o sesiune interactivă, cu utilizator conectat.** Instalarea `.msi`-ului pentru toți utilizatorii
@@ -215,12 +215,12 @@ s-a înregistrat normal.
 
 ### Pachetul pe utilizator
 
-`7-ZSTar-<version>-<arch>-user.msi` se instalează doar pentru contul curent, în
-`%LOCALAPPDATA%\Programs\7-ZSTar`, fără solicitarea Control cont utilizator. Tot ce înregistrează
+`7zSTAR-<version>-<arch>-user.msi` se instalează doar pentru contul curent, în
+`%LOCALAPPDATA%\Programs\7zSTAR`, fără solicitarea Control cont utilizator. Tot ce înregistrează
 se află sub `HKCU`; pachetul nu scrie nimic în `HKLM` (în afară de evidența proprie a Windows Installer). Ce nu face
 așa cum face pachetul pe mașină:
 
-- **Fără meniul de prim nivel din Windows 11.** În Windows 11, 7-ZSTar se află în
+- **Fără meniul de prim nivel din Windows 11.** În Windows 11, 7zSTAR se află în
   meniul contextual sub *Afișați mai multe opțiuni*. Intrarea de prim nivel are nevoie ca
   certificatul autosemnat să fie de încredere la nivel de mașină, ceea ce cere un Administrator:
   măsurat pe Windows 11, un certificat din `CurrentUser\TrustedPeople` nu
@@ -234,11 +234,11 @@ așa cum face pachetul pe mașină:
   setat, Explorer încarcă doar extensiile shell listate sub cheia
   *Approved* de la nivel de mașină, în care o instalare pe utilizator nu poate scrie, așa că meniul contextual
   nu apare. Folosiți acolo pachetul pe mașină.
-- **Ștergerea unui format din Unelte > Opţiuni... > Sistem elimină și oferta 7-ZSTar
+- **Ștergerea unui format din Unelte > Opţiuni... > Sistem elimină și oferta 7zSTAR
   pentru el.** Când ștergeți acolo un format (faceți clic pe celula lui până devine goală,
   apoi Bine), managerul de fișiere șterge integral cheile
-  `HKCU\Software\Classes\.<ext>` și `7-ZSTar.<ext>` - iar pentru o instalare pe utilizator acele chei conțin și ce a înregistrat pachetul pentru Setări >
-  Aplicații > Aplicații implicite și pentru lista *Deschidere cu*. 7-ZSTar dispare atunci din
+  `HKCU\Software\Classes\.<ext>` și `7zSTAR.<ext>` - iar pentru o instalare pe utilizator acele chei conțin și ce a înregistrat pachetul pentru Setări >
+  Aplicații > Aplicații implicite și pentru lista *Deschidere cu*. 7zSTAR dispare atunci din
   *Deschidere cu* pentru acel format, iar Aplicații implicite arată pentru el o intrare goală.
   Repararea instalării o aduce înapoi (rulați din nou `.msi`-ul și alegeți
   *Repair*). Mai bine, atribuiți tipurile de fișiere în Aplicații implicite, nu în managerul
@@ -247,31 +247,31 @@ așa cum face pachetul pe mașină:
 
 ### Asocieri de fișiere și efectul dezinstalării asupra lor
 
-**Setați-le în Setări > Aplicații > Aplicații implicite.** În Windows 11, tastați 7-ZSTar
+**Setați-le în Setări > Aplicații > Aplicații implicite.** În Windows 11, tastați 7zSTAR
 acolo și sunt listate toate formatele pe care le poate deschide, pentru a le atribui. În Windows 10,
-7-ZSTar este listat pe acea pagină la *Set defaults by app* (setare valori implicite după aplicație), unde *Manage* (gestionare) arată formatele lui.
-Windows 7 nu are aplicația Setări: 7-ZSTar este listat în
+7zSTAR este listat pe acea pagină la *Set defaults by app* (setare valori implicite după aplicație), unde *Manage* (gestionare) arată formatele lui.
+Windows 7 nu are aplicația Setări: 7zSTAR este listat în
 Panou de control > Programe implicite > *Setare programe implicite*, ceea ce înseamnă
 *Aplicații implicite* din acest ghid acolo. Atribuirea formatelor din acele
-două pagini nu a fost testată. Programul de instalare înregistrează 7-ZSTar ca aplicație
+două pagini nu a fost testată. Programul de instalare înregistrează 7zSTAR ca aplicație
 Programe implicite - un ProgID pentru fiecare format, cu pictograma și comanda de deschidere, o
 intrare în lista *Deschidere cu* a fiecărei extensii și blocul Capabilities pe care Windows îl
 citește - dar nu revendică în mod deliberat niciun tip de fișier: care program vă deschide
-arhivele este decizia dumneavoastră și tocmai asta face ca 7-ZSTar și 7-Zip oficial să nu se încurce
-unul pe altul. Windows poate totuși trimite singur un format către 7-ZSTar
+arhivele este decizia dumneavoastră și tocmai asta face ca 7zSTAR și 7-Zip oficial să nu se încurce
+unul pe altul. Windows poate totuși trimite singur un format către 7zSTAR
 când niciun alt program nu se oferă să îl deschidă: pe mașinile cu Windows 10 și Windows 7
-testate, unde nimic altceva nu înregistrase `.7z`, un fișier `.7z` afișa pictograma 7-ZSTar
+testate, unde nimic altceva nu înregistrase `.7z`, un fișier `.7z` afișa pictograma 7zSTAR
 și se deschidea în el la dublu clic, fără ca Windows să întrebe ce
 program să folosească.
 
 **Unelte > Opţiuni... > Sistem din managerul de fișiere nu funcționează în mare parte pe
 Windows 11**, iar aceasta este o regulă Windows, nu o eroare de aici. Scrie
-un ProgID `7-ZSTar.<ext>` în `HKCU\Software\Classes`, iar pentru orice extensie pe care
+un ProgID `7zSTAR.<ext>` în `HKCU\Software\Classes`, iar pentru orice extensie pe care
 mașina o cunoaște deja - fiecare format de arhivă o are - Windows 11 îl ignoră:
 `AssocQueryString` răspunde `Unknown`, iar Explorer desenează pictograma generică goală.
 Ce respectă în schimb este o cheie `UserChoice` ștampilată cu un hash pe care doar Windows
 îl poate calcula, motiv pentru care interfața Setări este singura cale acolo. Nicio
-aplicație nu o poate scrie: nici 7-ZSTar, nici 7-Zip, nici vreun program de instalare. Windows
+aplicație nu o poate scrie: nici 7zSTAR, nici 7-Zip, nici vreun program de instalare. Windows
 10 și Windows 7 s-au comportat diferit la testare: după ce `.7z` și `.zst` au fost setate
 în managerul de fișiere, fără alt program ales pentru ele, `AssocQueryString`
 a returnat `7zFM.exe` pentru ambele.
@@ -290,11 +290,11 @@ Explorer, care nu observă că un DLL pe care l-a pus deja în cache a fost
 ștergeți `%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db` și porniți-l
 din nou.
 
-**Dezinstalarea elimină asocierile pe care le poate atinge** - ProgID-urile `7-ZSTar.*`
+**Dezinstalarea elimină asocierile pe care le poate atinge** - ProgID-urile `7zSTAR.*`
 ale celui care dezinstalează și doar tipurile de fișiere care încă
 indică spre ele, astfel încât un format predat între timp altui program rămâne neatins.
 Dezinstalarea pachetului pe mașină lasă neatins și un ProgID care
-deschide o copie a 7-ZSTar aflată în altă parte și care încă există - una portabilă din
+deschide o copie a 7zSTAR aflată în altă parte și care încă există - una portabilă din
 `.zip`, configurată din **Unelte > Opţiuni... > Sistem** al acelei copii. Pachetul
 pe utilizator nu poate face asta: ProgID-urile lui sunt aceleași chei `HKCU` (vedeți *Pachetul pe
 utilizator* mai sus), iar dezinstalarea le elimină indiferent cine le-a scris
@@ -313,12 +313,12 @@ dublu clic pe un fișier `.7z` întreabă Windows ce program să folosească. Fi
 ar trebui să își șteargă asocierile **înainte** de dezinstalare, cu
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -RemoveAssociations
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -RemoveAssociations
 ```
 
-care elimină doar intrările 7-ZSTar, sau după aceea să atribuie din nou tipurile
+care elimină doar intrările 7zSTAR, sau după aceea să atribuie din nou tipurile
 în Setări > Aplicații > Aplicații implicite. Dacă o faceți în managerul de fișiere, înseamnă
-să faceți clic pe fiecare celulă din propria coloană care arată 7-ZSTar până devine
+să faceți clic pe fiecare celulă din propria coloană care arată 7zSTAR până devine
 goală, apoi Bine; nu selectați toate rândurile și nu apăsați „+”, care aplică o singură stare
 tuturor rândurilor selectate și șterge astfel și formatele care aparțin altui program, cum ar fi
 7-Zip oficial.
@@ -336,12 +336,12 @@ celorlalte conturi, iar 7-Zip oficial se comportă la fel.
 
 Fiecare pachet include traducerile din 7-Zip original, peste 90 de limbi. Alegeți una la
 **Unelte > Opţiuni... > Limbaj**; MSI-ul vă permite, de asemenea, să le omiteți la instalarea *Custom*.
-7-ZSTar încearcă să urmeze limba sistemului la prima pornire, dar această detectare renunță și rămâne
+7zSTAR încearcă să urmeze limba sistemului la prima pornire, dar această detectare renunță și rămâne
 pe engleză atunci când setarea „Limbă pentru programele non-Unicode” din Windows și setarea
 „Format regional” nu coincid - alegerea manuală a unei limbi funcționează întotdeauna.
 
-Șirurile adăugate de 7-ZSTar însuși - câmpurile pentru nivelul zstd și dicționar, numele noilor
+Șirurile adăugate de 7zSTAR însuși - câmpurile pentru nivelul zstd și dicționar, numele noilor
 formate de arhivă - nu au traducere din 7-Zip original și rămân în engleză. Excepția
-sunt butoanele **Donează** și **Site web** din caseta „Despre 7-ZSTar...”: 67 din cele 92 de limbi au câte un cuvânt pentru fiecare, iar celelalte 25 afișează engleza
+sunt butoanele **Donează** și **Site web** din caseta „Despre 7zSTAR...”: 67 din cele 92 de limbi au câte un cuvânt pentru fiecare, iar celelalte 25 afișează engleza
 (`Lang/UPSTREAM.md` le listează).
 Traducerile sunt preluate ca atare (vendored), nu scrise aici: vedeți [Lang/UPSTREAM.md](../../Lang/UPSTREAM.md).

@@ -1,4 +1,4 @@
-# Installing 7-ZSTar
+# Installing 7zSTAR
 
 **English** · [繁體中文](install/INSTALL.zh-Hant.md) · [简体中文](install/INSTALL.zh-Hans.md) · [Deutsch](install/INSTALL.de.md) · [Français](install/INSTALL.fr.md) · [Español](install/INSTALL.es.md) · [Português (Brasil)](install/INSTALL.pt-BR.md) · [日本語](install/INSTALL.ja.md) · [Tiếng Việt](install/INSTALL.vi.md) · [Русский](install/INSTALL.ru.md) · [한국어](install/INSTALL.ko.md) · [Italiano](install/INSTALL.it.md) · [Polski](install/INSTALL.pl.md) · [Türkçe](install/INSTALL.tr.md) · [Nederlands](install/INSTALL.nl.md) · [Українська](install/INSTALL.uk.md) · [Bahasa Indonesia](install/INSTALL.id.md) · [ไทย](install/INSTALL.th.md) · [Čeština](install/INSTALL.cs.md) · [Magyar](install/INSTALL.hu.md) · [Română](install/INSTALL.ro.md) · [Svenska](install/INSTALL.sv.md) · [Ελληνικά](install/INSTALL.el.md) · [हिन्दी](install/INSTALL.hi.md) · [العربية](install/INSTALL.ar.md) · [فارسی](install/INSTALL.fa.md) · [עברית](install/INSTALL.he.md) · [Esperanto](install/INSTALL.eo.md)
 
@@ -41,7 +41,7 @@ the one no build setting can undo:
 
 Windows Vista and Server 2008 land in between: the binaries would load, but
 the toolchain does not support them, the installer will not run there, and
-7-ZSTar is not tested on them.
+7zSTAR is not tested on them.
 
 **Linux is supported as a command-line build only; macOS is not supported.**
 The fork builds a native `7zz` (the `Alone2` console program) with gcc through
@@ -65,7 +65,7 @@ interoperability with Linux tools is in `test/interop/REPORT.md`.
 
 ## Unsigned packages, SmartScreen and Smart App Control
 
-**The installers and programs in a 7-ZSTar release are not code-signed by a
+**The installers and programs in a 7zSTAR release are not code-signed by a
 certificate authority**, and this project holds no code-signing certificate.
 Windows therefore cannot tell who published the file, and when you run the
 `.msi`, or a program from the `.zip`, for the first time, Microsoft Defender
@@ -76,7 +76,7 @@ runs ([Microsoft][smartscreen-rep]). Enterprise policy can remove that choice
 altogether; on such a PC, ask whoever manages it.
 
 The one thing in a release that *is* signed is the small package that puts
-7-ZSTar on the first level of the Windows 11 right-click menu, inside the
+7zSTAR on the first level of the Windows 11 right-click menu, inside the
 all-users `.msi`. Its certificate is self-signed and generated while that one
 package is built, so it is not a certificate authority's signature and says
 nothing about who built the package; see [the Windows 11 right-click
@@ -93,14 +93,14 @@ the one published on the release page. Every release carries a file called
    you downloaded:
 
    ```powershell
-   $name = '7-ZSTar-26.05.1-x64.msi'
+   $name = '7zSTAR-26.06.1-x64.msi'
    $expected = ((Get-Content .\SHA256SUMS | Where-Object { $_ -match ([regex]::Escape($name) + '$') }) -split '\s+')[0]
    $actual   = (Get-FileHash -Algorithm SHA256 -LiteralPath $name).Hash
    $actual -eq $expected
    ```
 
    `True` means the hashes are identical. To look at them yourself instead, run
-   `Get-FileHash -Algorithm SHA256 .\7-ZSTar-26.05.1-x64.msi` and find the same
+   `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi` and find the same
    file name in `SHA256SUMS`; the comparison ignores upper and lower case.
 3. If you get `False`, or the file name is not in `SHA256SUMS`, do not run it:
    delete the file and download it again. If it still does not match, please
@@ -136,7 +136,7 @@ cloud service can vouch for them, and a new release usually has no such record
 warning, the block has no option to run the file anyway, and Microsoft's FAQ says
 there is no way to bypass Smart App Control for an individual app.
 
-What happened when 7-ZSTar 26.05.1 was tried on Windows 11 Pro 25H2 (build
+What happened when 7zSTAR 26.05.1 was tried on Windows 11 Pro 25H2 (build
 26200.8037) with Smart App Control turned on:
 
 - **The `.msi` installers were blocked**, the all-users one and the per-user one
@@ -199,22 +199,22 @@ all, and the x86 `.msi` has one only on Windows 11 and only for accounts that
 registered its Windows 11 package (the installing one, or one that ran
 `-Register`, below).
 
-The MSI installs to `Program Files\7-ZSTar` - always: unlike the per-user
+The MSI installs to `Program Files\7zSTAR` - always: unlike the per-user
 package it offers no choice of folder, and ignores `INSTALLFOLDER` on the
 command line, because that folder holds a script the installer runs as SYSTEM
 and a DLL every user's Explorer loads, and a folder made elsewhere (under
 `C:\`, say) is writable by every user. It registers its own shell
-extension CLSID and its own `Software\7-ZSTar` registry hive, and names every
-context-menu key `7-ZSTar` - so it neither collides with nor removes official
+extension CLSID and its own `Software\7zSTAR` registry hive, and names every
+context-menu key `7zSTAR` - so it neither collides with nor removes official
 7-Zip's. See [installer/GUIDS.md](../installer/GUIDS.md).
 
 It runs a normal install wizard - welcome, licence, setup type, optional
 feature tree, finish - and installing quietly still works unchanged
-(`msiexec /i 7-ZSTar-<version>-<arch>.msi /qn`), because msiexec skips the
+(`msiexec /i 7zSTAR-<version>-<arch>.msi /qn`), because msiexec skips the
 whole UI sequence in quiet mode. The wizard is in English only, also on a
 Windows set to another language (seen on Traditional Chinese Windows 10; the
 `.msi` is built with no other language), and its finish page has *Launch
-7-ZSTar File Manager* ticked by default.
+7zSTAR File Manager* ticked by default.
 
 ### The Windows 11 right-click menu
 
@@ -238,16 +238,16 @@ If you would rather not trust a self-signed certificate, decline just that
 part and keep everything else:
 
 ```
-msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0
+msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-You then get only the classic menu, so on Windows 11 the 7-ZSTar entry is in
+You then get only the classic menu, so on Windows 11 the 7zSTAR entry is in
 the right-click menu under *Show more options*. To turn the first-level entry
 on later, or to undo it after a normal install:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
 ```
 
 Trusting that certificate means Windows will also accept **any other** package
@@ -263,7 +263,7 @@ installed. Two consequences:
 - Uninstalling only unregisters it for whoever uninstalls. If someone else
   registered it, their registration outlives the uninstall and points at a
   folder that is no longer there; that account clears it with
-  `Get-AppxPackage 7-ZSTar | Remove-AppxPackage`.
+  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
 
 **Known limitation: the first-level menu is only registered when the install
 runs in an interactive, signed-in session.** Installing the all-users `.msi`
@@ -279,12 +279,12 @@ session registered normally.
 
 ### The per-user package
 
-`7-ZSTar-<version>-<arch>-user.msi` installs for the current account only, into
-`%LOCALAPPDATA%\Programs\7-ZSTar`, with no UAC prompt. Everything it registers
+`7zSTAR-<version>-<arch>-user.msi` installs for the current account only, into
+`%LOCALAPPDATA%\Programs\7zSTAR`, with no UAC prompt. Everything it registers
 goes under `HKCU`; the package writes nothing to `HKLM` (Windows Installer's own
 bookkeeping aside). What it does not do the way the per-machine package does:
 
-- **No Windows 11 first-level menu.** On Windows 11, 7-ZSTar is in the
+- **No Windows 11 first-level menu.** On Windows 11, 7zSTAR is in the
   right-click menu under *Show more options*. The first-level entry needs the
   self-signed certificate trusted machine-wide, which takes an administrator:
   measured on Windows 11, a certificate in `CurrentUser\TrustedPeople` is not
@@ -298,12 +298,12 @@ bookkeeping aside). What it does not do the way the per-machine package does:
   set, Explorer loads only shell extensions listed under the machine-wide
   *Approved* key, which a per-user install cannot write, so the right-click
   menu does not appear. Use the per-machine package there.
-- **Clearing a format in Tools > Options > System also removes 7-ZSTar's offer
+- **Clearing a format in Tools > Options > System also removes 7zSTAR's offer
   for it.** When you clear a format there (click its cell until it is empty,
   then OK), the file manager deletes the whole
-  `HKCU\Software\Classes\.<ext>` and `7-ZSTar.<ext>` keys - and for a per-user
+  `HKCU\Software\Classes\.<ext>` and `7zSTAR.<ext>` keys - and for a per-user
   install those keys also hold what the package registered for Settings >
-  Apps > Default apps and the *Open with* list. 7-ZSTar then drops out of
+  Apps > Default apps and the *Open with* list. 7zSTAR then drops out of
   *Open with* for that format, and Default apps shows a blank entry for it.
   Repairing the install puts it back (run the `.msi` again and choose
   *Repair*). Better, assign file types in Default apps rather than in the file
@@ -312,31 +312,31 @@ bookkeeping aside). What it does not do the way the per-machine package does:
 
 ### File associations, and what uninstalling does to them
 
-**Set them in Settings > Apps > Default apps.** On Windows 11, type 7-ZSTar
+**Set them in Settings > Apps > Default apps.** On Windows 11, type 7zSTAR
 there and every format it can open is listed to assign. On Windows 10,
-7-ZSTar is listed under *Set defaults by app* on that page, where *Manage*
-shows its formats. Windows 7 has no Settings app: 7-ZSTar is listed under
+7zSTAR is listed under *Set defaults by app* on that page, where *Manage*
+shows its formats. Windows 7 has no Settings app: 7zSTAR is listed under
 Control Panel > Default Programs > *Set your default programs*, which is what
 *Default apps* in this guide stands for there. Assigning formats from those
-two pages has not been tested. The installer registers 7-ZSTar as a Default
+two pages has not been tested. The installer registers 7zSTAR as a Default
 Programs application - a ProgID per format with its icon and open command, an
 entry in each extension's *Open with* list, and the Capabilities block Windows
 reads - but it deliberately claims no file type: which program opens your
-archives is your decision, and it is what keeps 7-ZSTar and official 7-Zip out
-of each other's way. Windows can still send a format to 7-ZSTar on its own
+archives is your decision, and it is what keeps 7zSTAR and official 7-Zip out
+of each other's way. Windows can still send a format to 7zSTAR on its own
 when no other program offers to open it: on the Windows 10 and Windows 7
 machines tested, where nothing else had registered `.7z`, a `.7z` file showed
-7-ZSTar's icon and opened in it on double-click, without Windows asking which
+7zSTAR's icon and opened in it on double-click, without Windows asking which
 program to use.
 
 **Tools > Options > System in the file manager mostly does not work on
 Windows 11**, and that is a Windows rule rather than a bug here. It writes a
-`7-ZSTar.<ext>` ProgID into `HKCU\Software\Classes`, and for any extension the
+`7zSTAR.<ext>` ProgID into `HKCU\Software\Classes`, and for any extension the
 machine already knows - every archive format does - Windows 11 ignores it:
 `AssocQueryString` answers `Unknown` and Explorer draws the blank generic icon.
 What it honours instead is a `UserChoice` key stamped with a hash only Windows
 can compute, which is why the Settings UI is the only route there. No
-application can write one: not 7-ZSTar, not 7-Zip, not any installer. Windows
+application can write one: not 7zSTAR, not 7-Zip, not any installer. Windows
 10 and Windows 7 behaved differently in testing: once `.7z` and `.zst` were set
 in the file manager, with no other program chosen for them, `AssocQueryString`
 returned `7zFM.exe` for both.
@@ -355,11 +355,11 @@ replaced; `ie4uinit.exe -show` does not reliably clear it. Close Explorer,
 delete `%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db`, start it
 again.
 
-**Uninstalling removes the associations it can reach** - the `7-ZSTar.*`
+**Uninstalling removes the associations it can reach** - the `7zSTAR.*`
 ProgIDs belonging to whoever is uninstalling, and only the file types still
 pointing at them, so a format handed to another program in the meantime is left
 alone. Uninstalling the per-machine package also leaves alone a ProgID that
-opens a copy of 7-ZSTar somewhere else that still exists - a portable one from
+opens a copy of 7zSTAR somewhere else that still exists - a portable one from
 the `.zip`, set up with that copy's own **Tools > Options > System**. The
 per-user package cannot: its ProgIDs are those same `HKCU` keys (see *The
 per-user package* above), and uninstalling it removes them whoever wrote them
@@ -379,12 +379,12 @@ double-clicking a `.7z` file asks Windows which program to use. Each account
 should clear its own **before** the uninstall, with
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7-ZSTar\Setup-ShellIntegration.ps1" -RemoveAssociations
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -RemoveAssociations
 ```
 
-which removes only 7-ZSTar's entries, or afterwards assign the types again
+which removes only 7zSTAR's entries, or afterwards assign the types again
 under Settings > Apps > Default apps. Doing it in the file manager instead
-means clicking each cell in its own column that shows 7-ZSTar until it is
+means clicking each cell in its own column that shows 7zSTAR until it is
 empty, then OK; do not select all rows and press "+", which applies one state to every
 selected row and so also clears formats that belong to another program, such
 as official 7-Zip.
@@ -402,12 +402,12 @@ other-accounts problem, and official 7-Zip behaves the same way.
 
 Every package carries upstream's translations, 90-odd languages. Pick one under
 **Tools > Options > Language**; the MSI also lets you leave them out under
-*Custom* setup. 7-ZSTar tries to follow the system language on first run, but
+*Custom* setup. 7zSTAR tries to follow the system language on first run, but
 that detection gives up and stays English when Windows' "language for
 non-Unicode programs" and the regional format setting disagree - choosing a
 language by hand always works.
 
-Strings 7-ZSTar added itself - the zstd level and dictionary fields, the new
+Strings 7zSTAR added itself - the zstd level and dictionary fields, the new
 archive format names - have no upstream translation and stay English. The
 exception is the About dialog's **Donate** and **Website** buttons: 67 of the
 92 languages have a word for each, and the other 25 show English

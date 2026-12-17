@@ -22,7 +22,7 @@
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File installer\Test-MsiRegistry.ps1
-    powershell -ExecutionPolicy Bypass -File installer\Test-MsiRegistry.ps1 -Msi dist\7-ZSTar-26.05.1-arm64.msi
+    powershell -ExecutionPolicy Bypass -File installer\Test-MsiRegistry.ps1 -Msi dist\7zSTAR-26.05.1-arm64.msi
 #>
 [CmdletBinding()]
 param(
@@ -31,7 +31,7 @@ param(
     [string[]]$Msi,
 
     # Also require every per-machine package to carry the signed sparse MSIX
-    # (7-ZSTar.msix) and its certificate (7-ZSTar.cer). Build-Package.ps1 only
+    # (7zSTAR.msix) and its certificate (7zSTAR.cer). Build-Package.ps1 only
     # warns when it has no certificate to sign with and then builds a package
     # without them - minus the Windows 11 first-level menu - so a CI run that
     # lost its certificate step would stay green. Per-user packages are left
@@ -116,7 +116,7 @@ foreach ($path in $Msi) {
         # second runs: $Matches is a single automatic variable, so chaining the
         # two with -and leaves $Matches[1] holding the icon index instead of the
         # extension, and every comparison below silently misses.
-        if ($r[1] -match '^7-ZSTar\.(.+)\\DefaultIcon$') {
+        if ($r[1] -match '^7zSTAR\.(.+)\\DefaultIcon$') {
             $ext = $Matches[1]
             if ($r[3] -match ',(\d+)$') { $progIcons[$ext] = [int]$Matches[1] }
         }
@@ -136,7 +136,7 @@ foreach ($path in $Msi) {
     $checks['a Capabilities entry per file type'] = ($fa.Count -eq $expected.Count)
 
     $checks['registered in RegisteredApplications'] =
-        @($rows | Where-Object { $_[1] -match 'RegisteredApplications$' -and $_[2] -eq '7-ZSTar' }).Count -eq 1
+        @($rows | Where-Object { $_[1] -match 'RegisteredApplications$' -and $_[2] -eq '7zSTAR' }).Count -eq 1
     $checks['Capabilities has ApplicationName'] =
         @($rows | Where-Object { $_[1] -match 'Capabilities$' -and $_[2] -eq 'ApplicationName' }).Count -eq 1
 
@@ -147,18 +147,18 @@ foreach ($path in $Msi) {
 
     # Per-machine and per-user must not be installed side by side, and each
     # package can only tell by the Path value the other one writes (see the
-    # comment above OTHERSCOPEDETECTED in 7-ZSTar.wxs). So the value has to be
+    # comment above OTHERSCOPEDETECTED in 7zSTAR.wxs). So the value has to be
     # written, and searched for in the other scope's hive: HKCU (1) from the
     # per-machine package, HKLM (2) in both views from the per-user one.
     # Scope="perMachine" is what puts ALLUSERS=1 in the Property table.
     $perMachine = @(Get-MsiRows $path 'SELECT `Value` FROM `Property` WHERE `Property` = ''ALLUSERS''' 1).Count -eq 1
-    $checks['writes HKMU Software\7-ZSTar\Path'] =
-        @($rows | Where-Object { $_[0] -eq '-1' -and $_[1] -eq 'Software\7-ZSTar' -and $_[2] -eq 'Path' }).Count -eq 1
+    $checks['writes HKMU Software\7zSTAR\Path'] =
+        @($rows | Where-Object { $_[0] -eq '-1' -and $_[1] -eq 'Software\7zSTAR' -and $_[2] -eq 'Path' }).Count -eq 1
     $searched = @(Get-MsiRows $path 'SELECT `Signature_` FROM `AppSearch` WHERE `Property` = ''OTHERSCOPEDETECTED''' 1 |
                   ForEach-Object { $_[0] })
     # Type: 2 is a raw value, plus 16 for the 64-bit view.
     $views = @(Get-MsiRows $path 'SELECT `Signature_`, `Root`, `Key`, `Name`, `Type` FROM `RegLocator`' 5 |
-               Where-Object { $searched -contains $_[0] -and $_[2] -eq 'Software\7-ZSTar' -and $_[3] -eq 'Path' } |
+               Where-Object { $searched -contains $_[0] -and $_[2] -eq 'Software\7zSTAR' -and $_[3] -eq 'Path' } |
                ForEach-Object { '{0}:{1}' -f $_[1], ([int]$_[4] -band 16) } | Sort-Object)
     # HKCU\Software is one key in both views, so the per-machine search does
     # not care which view it is in.
@@ -171,7 +171,7 @@ foreach ($path in $Msi) {
           Where-Object { $_[0] -eq 'Installed OR NOT OTHERSCOPEDETECTED' }).Count -eq 1
 
     # Where it installs - a security property, not a preference (see the
-    # comment above the Main feature in 7-ZSTar.wxs): the folder holds a
+    # comment above the Main feature in 7zSTAR.wxs): the folder holds a
     # script the per-machine package runs as SYSTEM, and a folder made outside
     # Program Files can be writable by every user. Per-machine: no folder
     # choice in Custom setup, and SetINSTALLFOLDER - after CostFinalize, so it
@@ -183,8 +183,8 @@ foreach ($path in $Msi) {
         # name, so compare the part after the bar.
         $names = @(Get-MsiRows $path 'SELECT `FileName` FROM `File`' 1 |
                    ForEach-Object { ($_[0] -split '\|')[-1] })
-        $checks['carries the sparse package (7-ZSTar.msix)'] = ($names -contains '7-ZSTar.msix')
-        $checks['carries its certificate (7-ZSTar.cer)'] = ($names -contains '7-ZSTar.cer')
+        $checks['carries the sparse package (7zSTAR.msix)'] = ($names -contains '7zSTAR.msix')
+        $checks['carries its certificate (7zSTAR.cer)'] = ($names -contains '7zSTAR.cer')
     }
     if ($perMachine) {
         $checks['Main feature offers no folder choice'] =
@@ -192,7 +192,7 @@ foreach ($path in $Msi) {
         $setDir = @(Get-MsiRows $path 'SELECT `Type`, `Source`, `Target` FROM `CustomAction` WHERE `Action` = ''SetINSTALLFOLDER''' 3)
         $checks['SetINSTALLFOLDER pins Program Files'] =
             ($setDir.Count -eq 1 -and $setDir[0][0] -eq '35' -and $setDir[0][1] -eq 'INSTALLFOLDER' -and
-             $setDir[0][2] -eq '[ProgramFiles6432Folder]7-ZSTar\')
+             $setDir[0][2] -eq '[ProgramFiles6432Folder]7zSTAR\')
         foreach ($table in 'InstallExecuteSequence', 'InstallUISequence') {
             $seq = @{}
             foreach ($r in (Get-MsiRows $path ('SELECT `Action`, `Sequence` FROM `' + $table + '`') 2)) {

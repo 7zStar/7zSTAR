@@ -4,7 +4,7 @@
 # dependencies = ["pillow>=10.0"]
 # ///
 """
-7-ZSTar icon generator.
+7zSTAR icon generator.
 
 Renders the whole icon system from a single source of truth:
   * the application icon (proposal B: white "7" + amber star on deep navy)
@@ -51,7 +51,7 @@ RESOURCE_RC = SRC_ROOT / "CPP/7zip/Bundles/Format7zF/resource.rc"
 
 # ---------------------------------------------------------------- palette --
 
-NAVY = "#152238"      # brand base: every 7-ZSTar surface sits on this
+NAVY = "#152238"      # brand base: every 7zSTAR surface sits on this
 AMBER = "#F6A609"     # the star
 WHITE = "#FFFFFF"
 
@@ -223,7 +223,7 @@ class Fmt:
 def draw_format_icon(px: int, f: Fmt) -> Image.Image:
     """
     Every archive icon is the app icon's mark over a format caption, so a folder
-    of archives reads as "these are 7-ZSTar's" first and "this one is a zip"
+    of archives reads as "these are 7zSTAR's" first and "this one is a zip"
     second. The plate stays navy - the format colour is carried by the caption
     bar alone, which is what keeps 41 icons from turning an Explorer window into
     a colour chart.
@@ -352,15 +352,15 @@ def write_ico(path: Path, images: list[Image.Image], png_from: int = 48) -> int:
 # ---------------------------------------------------------------- wordmark --
 
 
-WORDMARK = "7-ZSTar"
-WM_HEAD = "7-"          # amber, ties the wordmark back to the star
-WM_TAIL = "ZSTar"
+WORDMARK = "7zSTAR"
+WM_HEAD = "7z"          # ink (NAVY on light, WHITE on dark)
+WM_TAIL = "STAR"        # amber, ties the wordmark back to the star
 
 
 def draw_wordmark(height: int, width: int | None = None,
                   ink: str = NAVY) -> Image.Image:
     """
-    Horizontal lockup: the proposal-B mark, then '7-ZSTar'.
+    Horizontal lockup: the proposal-B mark, then '7zSTAR'.
 
     `width=None` sizes the canvas to the content and the mark takes the full
     height - that is the README lockup, where nothing is competing for width.
@@ -368,7 +368,7 @@ def draw_wordmark(height: int, width: int | None = None,
     Passing a width fits the lockup into a fixed plate (the About dialog needs
     exactly 110x63), and there the mark tracks the type size instead. A square
     mark at full plate height eats 63 of the 110 px on its own, leaving so
-    little for '7-ZSTar' that the type shrinks to around 10 px - a mark with an
+    little for '7zSTAR' that the type shrinks to around 10 px - a mark with an
     illegible caption next to it. Shrinking both keeps the two legible and
     balanced, at the cost of leaving the plate vertically airy.
     """
@@ -401,11 +401,11 @@ def draw_wordmark(height: int, width: int | None = None,
 
     tx = x + mark_h + gap - box[0]
     ty = (height - (box[3] - box[1])) / 2 - box[1]
-    d.text((tx, ty), WM_HEAD, font=font, fill=AMBER, anchor="lt")
+    d.text((tx, ty), WM_HEAD, font=font, fill=ink, anchor="lt")
     # Measure the head *in context* so the kerning pair across the colour
-    # change ("-Z") matches what a single-run render would produce.
+    # change ("zS") matches what a single-run render would produce.
     adv = d.textlength(WM_HEAD + WM_TAIL[0], font=font) - d.textlength(WM_TAIL[0], font=font)
-    d.text((tx + adv, ty), WM_TAIL, font=font, fill=ink, anchor="lt")
+    d.text((tx + adv, ty), WM_TAIL, font=font, fill=AMBER, anchor="lt")
 
     if width is not None:
         return im.crop((slack, 0, slack + width, height))
@@ -430,19 +430,19 @@ DIALOG_BAND_W = 170
 
 
 def _wordmark_type_width(d: ImageDraw.ImageDraw, type_px: int) -> float:
-    """Width of the '7-ZSTar' lettering at this size, without drawing it."""
+    """Width of the '7zSTAR' lettering at this size, without drawing it."""
     return d.textlength(WORDMARK, font=load_font(type_px))
 
 
 def _draw_wordmark_type(d: ImageDraw.ImageDraw, x: float, y: float,
                         type_px: int, ink: str) -> None:
-    """Just the '7-ZSTar' lettering (no mark), top-left anchored."""
+    """Just the '7zSTAR' lettering (no mark), top-left anchored."""
     font = load_font(type_px)
-    d.text((x, y), WM_HEAD, font=font, fill=AMBER, anchor="lt")
+    d.text((x, y), WM_HEAD, font=font, fill=ink, anchor="lt")
     # Same trick as draw_wordmark: measure the head in context so the kerning
     # across the colour change matches a single-run render.
     adv = d.textlength(WM_HEAD + WM_TAIL[0], font=font) - d.textlength(WM_TAIL[0], font=font)
-    d.text((x + adv, y), WM_TAIL, font=font, fill=ink, anchor="lt")
+    d.text((x + adv, y), WM_TAIL, font=font, fill=AMBER, anchor="lt")
 
 
 def draw_installer_banner() -> Image.Image:
@@ -607,7 +607,7 @@ FORMATS: list[Fmt] = [
     Fmt(24, "squashfs", "SQFS", "SQF", "#64748B", exts=["squashfs"]),
     Fmt(25, "apfs",     "APFS", "APF", "#64748B", exts=["apfs"]),
     Fmt(26, "zst",      "ZST",  "ZST", "#38BDF8", exts=["zst"]),
-    # --- codecs 7-ZSTar adds (M6a) ---
+    # --- codecs 7zSTAR adds (M6a) ---
     Fmt(27, "br",       "BR",   "BR",  "#C084FC", exts=["br", "brotli"]),
     Fmt(28, "lz4",      "LZ4",  "LZ4", "#34D399", exts=["lz4"]),
     Fmt(29, "lz5",      "LZ5",  "LZ5", "#2DD4BF", exts=["lz5"]),

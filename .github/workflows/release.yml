@@ -4,7 +4,7 @@ name: release
 # per-user -user.msi and a .zip, plus SHA256SUMS and a source tarball, and
 # leaves them on a DRAFT release for a human to check before publishing.
 #
-# The source tarball is not optional: 7-ZSTar is LGPL v3, and section 4(d)
+# The source tarball is not optional: 7zSTAR is LGPL v3, and section 4(d)
 # requires the corresponding source to accompany the binaries.
 
 on:
@@ -69,7 +69,7 @@ jobs:
       # and no signing key is stored in GitHub. The one thing that is signed is
       # the sparse MSIX inside the per-machine MSI (the Windows 11 first-level
       # context menu): -CreateSigningCert makes a throwaway self-signed
-      # certificate for CN=7-ZSTar project in this job's Cert:\CurrentUser\My,
+      # certificate for CN=7zSTAR project in this job's Cert:\CurrentUser\My,
       # signs the MSIX with it and ships only its public half inside the MSI.
       # The private key dies with the runner. A different certificate for every
       # package (each architecture is its own job) is harmless: uninstalling removes every TrustedPeople
@@ -160,8 +160,8 @@ jobs:
       # binaries. Archived from the tag itself so it matches what shipped.
       - name: Source tarball
         run: |
-          git archive --format=tar.gz --prefix="7-ZSTar-${RELEASE_TAG}/" \
-            -o "artifacts/7-ZSTar-${RELEASE_TAG}-source.tar.gz" "$RELEASE_TAG"
+          git archive --format=tar.gz --prefix="7zSTAR-${RELEASE_TAG}/" \
+            -o "artifacts/7zSTAR-${RELEASE_TAG}-source.tar.gz" "$RELEASE_TAG"
 
       - name: SHA256SUMS
         working-directory: artifacts

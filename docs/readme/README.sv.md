@@ -1,20 +1,20 @@
 <!-- synced-with: README.md @ 039715e -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../logo/wordmark-dark@3x.png">
-  <img src="../logo/wordmark-light@3x.png" alt="7-ZSTar" width="230">
+  <img src="../logo/wordmark-light@3x.png" alt="7zSTAR" width="230">
 </picture>
 
 [English](../../README.md) · [繁體中文](README.zh-Hant.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Русский](README.ru.md) · [한국어](README.ko.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Türkçe](README.tr.md) · [Nederlands](README.nl.md) · [Українська](README.uk.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [Čeština](README.cs.md) · [Magyar](README.hu.md) · [Română](README.ro.md) · **Svenska** · [Ελληνικά](README.el.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [فارسی](README.fa.md) · [עברית](README.he.md) · [Esperanto](README.eo.md)
 
 *Om innehållet här skiljer sig från den engelska versionen gäller den engelska versionen.*
 
-**En fork av 7-Zip som är vänligare mot dig som använder Windows 11 i dag: en högerklicksmeny med 7-ZSTar på första nivån, zstd-komprimering och tar.zst i ett svep.**
+**En fork av 7-Zip som är vänligare mot dig som använder Windows 11 i dag: en högerklicksmeny med 7zSTAR på första nivån, zstd-komprimering och tar.zst i ett svep.**
 
-[Ladda ner](https://github.com/7zStar/7-ZSTar/releases/latest) · [Webbplats](https://www.7zstar.com) · [Ändringslogg](../../CHANGELOG.md)
+[Ladda ner](https://github.com/7zStar/7zSTAR/releases/latest) · [Webbplats](https://www.7zstar.com) · [Ändringslogg](../../CHANGELOG.md)
 
-## Därför 7-ZSTar
+## Därför 7zSTAR
 
-- **Slut på ”Visa fler alternativ”.** I Windows 11 ligger 7-ZSTar direkt på första nivån i högerklicksmenyn.
+- **Slut på ”Visa fler alternativ”.** I Windows 11 ligger 7zSTAR direkt på första nivån i högerklicksmenyn.
 - **tar.zst i ett steg.** Komprimera en mapp till .tar.zst, eller packa upp en, i ett enda steg, utan att någon .tar blir kvar på disken. Den officiella versionen av 7-Zip kan inte skapa .tar.zst och packar upp en i två steg, via en .tar.
 - **Ungefär 10× snabbare än 7z.** På riktiga projektmappar komprimerade tar.zst 10 till 18 gånger snabbare.
 
@@ -28,7 +28,7 @@
 
 tar.zst blev 15 till 23 procent mindre än zip, utan att vara långsammare. 7z ger fortfarande de minsta filerna (tar.zst blev 15 till 27 procent större), men tog mycket längre tid. Uppackning tog ungefär lika lång tid med alla tre.
 
-Standardinställningar för alla tre; 7-ZSTar 26.05.1 x64, Intel Core Ultra 7 155H, NVMe SSD, median av 3 körningar, 2026-11.
+Standardinställningar för alla tre; 7zSTAR 26.05.1 x64, Intel Core Ultra 7 155H, NVMe SSD, median av 3 körningar, 2026-11.
 
 ## Format
 
@@ -39,7 +39,7 @@ Standardinställningar för alla tre; 7-ZSTar 26.05.1 x64, Intel Core Ultra 7 15
 
 ## Ladda ner
 
-De flesta vill ha `.msi` för alla användare, x64, från [Releaser](https://github.com/7zStar/7-ZSTar/releases/latest).
+De flesta vill ha `.msi` för alla användare, x64, från [Releaser](https://github.com/7zStar/7zSTAR/releases/latest).
 
 | | Alla användare `.msi` | Bara du `-user.msi` | Portabel `.zip` |
 |---|---|---|---|
@@ -47,11 +47,11 @@ De flesta vill ha `.msi` för alla användare, x64, från [Releaser](https://git
 | Högerklicksmeny | Första nivån i Windows 11 | Klassiska menyn (under ”Visa fler alternativ” i Windows 11) | Ingen |
 | Start-menyn | Ja | Ja | Nej |
 
-Alla finns även för x86 och arm64; välj den som passar din Windows. I 64-bitars Windows kanske x86-paketen saknar högerklicksmeny, och arm64-byggena har ännu inte prövats på riktig hårdvara. 7-ZSTar installeras vid sidan av den officiella versionen av 7-Zip utan att påverka den.
+Alla finns även för x86 och arm64; välj den som passar din Windows. I 64-bitars Windows kanske x86-paketen saknar högerklicksmeny, och arm64-byggena har ännu inte prövats på riktig hårdvara. 7zSTAR installeras vid sidan av den officiella versionen av 7-Zip utan att påverka den.
 
 **Windows kan varna dig första gången.** Filerna är inte kodsignerade, så SmartScreen kan stoppa dem (”Windows har skyddat datorn”; du kan behöva klicka på *Mer information* för att se *Kör ändå*), och i Windows 11 med Smart appkontroll påslagen blockeras `.msi` helt. Varje release har en `SHA256SUMS`-fil att kontrollera din nedladdning mot. [INSTALL.sv.md](../install/INSTALL.sv.md#osignerade-paket-smartscreen-och-smart-appkontroll) förklarar hur, och vad du kan göra åt Smart appkontroll.
 
-**Om menyn på första nivån:** i Windows 11 lägger `.msi` för alla användare till ett litet paket signerat med ett självsignerat certifikat och litar på det certifikatet; det är vad Windows kräver för första nivån. Avinstallationen tar bort båda. Vill du inte det installerar du med `msiexec /i 7-ZSTar-<version>-<arch>.msi SPARSE=0`. Paketet registreras för det konto som kör installationsprogrammet; andra konton registrerar det separat.
+**Om menyn på första nivån:** i Windows 11 lägger `.msi` för alla användare till ett litet paket signerat med ett självsignerat certifikat och litar på det certifikatet; det är vad Windows kräver för första nivån. Avinstallationen tar bort båda. Vill du inte det installerar du med `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0`. Paketet registreras för det konto som kör installationsprogrammet; andra konton registrerar det separat.
 
 Filassociationer, avinstallation och paketet per användare beskrivs i [INSTALL.sv.md](../install/INSTALL.sv.md).
 
@@ -66,8 +66,8 @@ I PowerShell ska du sätta växeln inom citattecken: `7z a "-ttar.zst" backup.ta
 
 ## Bra att veta
 
-- **Om du stänger av ”Lägg till i 7-ZSTar som alternativ i Utforskarens snabbmeny”** (i filhanteraren, **Verktyg > Alternativ... > 7-ZSTar**) försvinner posten i högerklicksmenyn, precis som i den officiella versionen av 7-Zip. Med paketet för alla användare slår du på den igen genom att köra filhanteraren med Kör som administratör. Med paketet per användare går det inte (”Åtkomst nekad.”); kör `.msi` igen och välj *Repair* (reparera).
-- **Tysta eller fjärrinstallationer i Windows 11** (över SSH, eller från ett distributionsverktyg) lyckas, men posten på första nivån registreras inte, så 7-ZSTar syns bara under ”Visa fler alternativ”. [Mer i INSTALL.sv.md](../install/INSTALL.sv.md#högerklicksmenyn-i-windows-11).
+- **Om du stänger av ”Lägg till i 7zSTAR som alternativ i Utforskarens snabbmeny”** (i filhanteraren, **Verktyg > Alternativ... > 7zSTAR**) försvinner posten i högerklicksmenyn, precis som i den officiella versionen av 7-Zip. Med paketet för alla användare slår du på den igen genom att köra filhanteraren med Kör som administratör. Med paketet per användare går det inte (”Åtkomst nekad.”); kör `.msi` igen och välj *Repair* (reparera).
+- **Tysta eller fjärrinstallationer i Windows 11** (över SSH, eller från ett distributionsverktyg) lyckas, men posten på första nivån registreras inte, så 7zSTAR syns bara under ”Visa fler alternativ”. [Mer i INSTALL.sv.md](../install/INSTALL.sv.md#högerklicksmenyn-i-windows-11).
 - **Uppackning av tar.br, tar.lz4, tar.lz5, tar.liz eller tar.Z** är fortfarande ett enda steg för dig, men går via en temporär fil som tas bort efteråt.
 
 ## Systemkrav
@@ -76,15 +76,15 @@ Windows 7 / Server 2008 R2 eller senare (x64, x86), eller Windows 10 eller senar
 
 ## Dokumentation
 
-**Hjälp > Hjälp...** och F1 öppnar `7-zip.chm`, hjälpfilen i den officiella versionen av 7-Zip. Där står ”7-Zip” genomgående, och den beskriver inte det som 7-ZSTar lagt till; det gör den här sidan och [ändringsloggen](../../CHANGELOG.md). Saknas hjälpfilen öppnar samma poster det här avsnittet online.
+**Hjälp > Hjälp...** och F1 öppnar `7-zip.chm`, hjälpfilen i den officiella versionen av 7-Zip. Där står ”7-Zip” genomgående, och den beskriver inte det som 7zSTAR lagt till; det gör den här sidan och [ändringsloggen](../../CHANGELOG.md). Saknas hjälpfilen öppnar samma poster det här avsnittet online.
 
-Vill du bygga 7-ZSTar själv, se [build/README.md](../../build/README.md); läs [MAINTAINING.md](../../MAINTAINING.md) innan du slår ihop en ny uppströmsrelease.
+Vill du bygga 7zSTAR själv, se [build/README.md](../../build/README.md); läs [MAINTAINING.md](../../MAINTAINING.md) innan du slår ihop en ny uppströmsrelease.
 
 <a id="donate"></a>
 
 ## Donera
 
-7-ZSTar är gratis att använda, oavsett om du bidrar eller inte. Om det har sparat dig tid och du vill säga tack kan du skicka krypto till adressen nedan. Pengarna går till mig, DraftingDreamer, för mina egna utvecklingskostnader. Det ger ingen rätt till funktioner, hjälp eller några löften om vad som kommer härnäst.
+7zSTAR är gratis att använda, oavsett om du bidrar eller inte. Om det har sparat dig tid och du vill säga tack kan du skicka krypto till adressen nedan. Pengarna går till mig, DraftingDreamer, för mina egna utvecklingskostnader. Det ger ingen rätt till funktioner, hjälp eller några löften om vad som kommer härnäst.
 
 Alla token på Ethereum eller Polygon är välkomna: ETH, POL, USDT, USDC eller något annat. Det är samma adress på båda nätverken.
 
@@ -98,10 +98,10 @@ Alla token på Ethereum eller Polygon är välkomna: ETH, POL, USDT, USDC eller 
 - Det här är den enda officiella adressen, och jag ber dig aldrig skicka till en annan.
 - Överföringar kan inte ångras, så de kan inte återbetalas.
 
-Att ge 7-ZSTar en stjärna på GitHub eller tipsa en vän hjälper också.
+Att ge 7zSTAR en stjärna på GitHub eller tipsa en vän hjälper också.
 
 ## Licens
 
 LGPL v3, se [LICENSE](../../LICENSE). Vissa delar har andra villkor: RAR-uppackning omfattas av unRAR-begränsningen, så ett bygge med RAR-stöd är inte rent LGPL v3. Hela listan finns i [LICENSE-EXCEPTIONS.md](../../LICENSE-EXCEPTIONS.md), och upphovsrättsmeddelandena finns i [NOTICE](../../NOTICE).
 
-Tack till alla som har lagt sin tid på 7-Zip, på komprimeringsalgoritmer och på öppen källkod i stort. 7-ZSTar hade inte funnits utan er.
+Tack till alla som har lagt sin tid på 7-Zip, på komprimeringsalgoritmer och på öppen källkod i stort. 7zSTAR hade inte funnits utan er.

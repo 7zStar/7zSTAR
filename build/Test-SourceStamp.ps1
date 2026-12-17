@@ -96,7 +96,7 @@ try {
     Put 'C/a.c' "int a;`n"
     Put 'CPP/b.cpp' "int b;`n"
     Put 'Asm/c.asm' "nop`n"
-    Put 'installer/7-ZSTar.wxs' "<Wix/>`n"
+    Put 'installer/7zSTAR.wxs' "<Wix/>`n"
     Put 'installer/Test-x.ps1' "# test`n"
     Put 'installer/GUIDS.md' "notes`n"
     Put 'Lang/en.txt' "lang`n"
@@ -351,10 +351,10 @@ try { Assert-ArtifactFresh -Path $Artifact | Out-Null; exit 2 } catch { exit 0 }
         Put 'installer/Test-x.ps1' "# test changed`n"
         Put 'installer/GUIDS.md' "notes changed`n"
         Expect "$hn test script / notes in installer\ are not packed, stay fresh" 0 (RunAssert $hx $m)
-        Put 'installer/7-ZSTar.wxs' "<Wix changed/>`n"
+        Put 'installer/7zSTAR.wxs' "<Wix changed/>`n"
         Expect "$hn changed .wxs stales the package" 1 (RunAssert $hx $m)
         Expect "$hn ... but not the binaries" 0 (RunAssert $hx $a)
-        Put 'installer/7-ZSTar.wxs' "<Wix/>`n"
+        Put 'installer/7zSTAR.wxs' "<Wix/>`n"
         Put 'CHANGELOG.md' "changed`n"
         Expect "$hn changed packed document stales the package" 1 (RunAssert $hx $m)
         Put 'CHANGELOG.md' "CHANGELOG.md`n"

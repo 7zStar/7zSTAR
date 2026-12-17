@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Component GUIDs of the registry-keyed components, which differ by install
-  scope. Included by 7-ZSTar.wxs and by the obj\Associations-<arch>.wxs that
+  scope. Included by 7zSTAR.wxs and by the obj\Associations-<arch>.wxs that
   Build-Package.ps1 generates. See installer/GUIDS.md.
 
   WiX derives a registry-keyed component's automatic GUID from its root, key
