@@ -6,8 +6,9 @@
   keys have moved to `7zSTAR` as well. Install 26.06.1 over 26.05.1 with the
   package of the same kind and it replaces it. Settings are copied from
   `HKCU\Software\7-ZSTar` the first time each account uses 7zSTAR (the old key
-  is left in place). File associations must be re-selected under
-  **Tools > Options > System** in the file manager: the installer removes the
+  is left in place). File associations must be set again (Settings > Apps >
+  Default apps on Windows 11, **Tools > Options > System** in the file manager
+  on Windows 10 and 7): the installer removes the
   installing account's old `7-ZSTar.*` file types that point at the removed
   program - and, for the all-users package, those set for all users - so they
   no longer show a blank icon. 26.05.1's Windows 11 package and certificate are
