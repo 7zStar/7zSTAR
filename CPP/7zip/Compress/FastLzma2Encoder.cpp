@@ -1,4 +1,4 @@
-// FastLzma2Encoder.cpp -- 7-ZSTar: new file (M6a)
+// FastLzma2Encoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd's Lzma2Encoder.cpp (the CFastEncoder
 // portion only -- see FastLzma2Encoder.h's header comment for why it lives
@@ -22,7 +22,7 @@
 
 #include "FastLzma2Encoder.h"
 
-// 7-ZSTar: mcmilk's own C/7zTypes.h fork adds Z7_min/Z7_max as generic
+// 7zSTAR: mcmilk's own C/7zTypes.h fork adds Z7_min/Z7_max as generic
 // utility macros; official 7-Zip's 7zTypes.h (26.05) has neither, and nothing else
 // in this project's own code (based on the mechanical ports of
 // lz4/lz5/lizard/brotli alongside this file) needs them, so they're

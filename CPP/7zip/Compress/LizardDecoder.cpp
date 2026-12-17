@@ -1,4 +1,4 @@
-// LizardDecoder.cpp -- 7-ZSTar: new file (M6a)
+// LizardDecoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2017 Tino Reichardt.
 
@@ -127,7 +127,7 @@ Z7_COM7F_IMF(CDecoder::SetOutStreamSize(const UInt64 * outSize))
 HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   ISequentialOutStream * outStream, ICompressProgressInfo * progress)
 {
-  _needMoreInput = false; // 7-ZSTar: see NeedsMoreInput()
+  _needMoreInput = false; // 7zSTAR: see NeedsMoreInput()
   LIZARDMT_RdWr_t rdwr;
   size_t result;
   HRESULT res = S_OK;
@@ -157,13 +157,13 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   result = LIZARDMT_decompressDCtx(ctx, &rdwr);
 
   /* 4) free resources */
-  // 7-ZSTar: free before the error check (see Lz4Decoder.cpp -- the tar
+  // 7zSTAR: free before the error check (see Lz4Decoder.cpp -- the tar
   // sniff makes E_ABORT a hot path; mcmilk's order leaked the DCtx).
   LIZARDMT_freeDCtx(ctx);
   if (LIZARDMT_isError(result)) {
     if (result == (size_t)-LIZARDMT_error_canceled)
       return E_ABORT;
-    // 7-ZSTar: a stream that ends early (mcmilk #564, 3e1ea83) is S_FALSE,
+    // 7zSTAR: a stream that ends early (mcmilk #564, 3e1ea83) is S_FALSE,
     // the data-error result every caller already handles (see
     // BrotliDecoder.cpp), with NeedsMoreInput() set so the standalone
     // handler can say Unexpected end of data. mcmilk instead returns the
@@ -174,7 +174,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
       _needMoreInput = true;
       return S_FALSE;
     }
-    // 7-ZSTar: the rest follows BrotliDecoder.cpp: bad input is S_FALSE,
+    // 7zSTAR: the rest follows BrotliDecoder.cpp: bad input is S_FALSE,
     // reported as Data Error instead of E_FAIL's "Unspecified error";
     // compression_library is the codec rejecting the input (mcmilk
     // 48a3721); frame_decompress is a frame that did not end where the

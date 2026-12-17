@@ -1,4 +1,4 @@
-// LizardEncoder.h -- 7-ZSTar: new file (M6a)
+// LizardEncoder.h -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2017 Tino Reichardt; see Lz4Encoder.h's
 // header comment (same wrapper shape/era). Include guard added.

@@ -429,7 +429,7 @@ static const CNameToPropID g_NameToPropID[] =
   { VT_UI8, "aff" },
   { VT_UI4, "offset" },
   { VT_UI4, "zhb" }
-  // 7-ZSTar: uncommented upstream's stubbed tail so the zstd advanced
+  // 7zSTAR: uncommented upstream's stubbed tail so the zstd advanced
   // parameter names resolve (table position == NCoderPropID value, so the
   // thread-group trio must come along; see static_assert below).
   , { VT_UI4, "tgn" } // kNumThreadGroups
@@ -459,13 +459,13 @@ static const CNameToPropID g_NameToPropID[] =
   , { VT_UI4, "zpsm" }
   // { VT_UI4, "mcb" }, // mc log version
   // { VT_UI4, "ztlen" },  // fb ?
-  // 7-ZSTar: M6a -- kLong/kWindowLog (ICoder.h), for brotli's -m0=brotli:long=N
+  // 7zSTAR: M6a -- kLong/kWindowLog (ICoder.h), for brotli's -m0=brotli:long=N
   // / :wlog=N. Names match mcmilk/7-Zip-zstd's own MethodProps.cpp exactly.
   , { VT_UI4, "long" }
   , { VT_UI4, "wlog" }
 };
 
-// 7-ZSTar: enabled upstream's stubbed guard -- the table above is
+// 7zSTAR: enabled upstream's stubbed guard -- the table above is
 // position-mapped to NCoderPropID, so any drift is a silent misroute.
 #if defined(static_assert) || (defined(__cplusplus) && __cplusplus >= 200410L) || (defined(_MSC_VER) && _MSC_VER >= 1600)
 
@@ -564,7 +564,7 @@ static bool IsLogSizeProp(PROPID propid)
     case NCoderPropID::kUsedMemorySize:
     case NCoderPropID::kBlockSize:
     case NCoderPropID::kBlockSize2:
-    // 7-ZSTar: uncommented upstream stubs -- "dc"/"zld" take size syntax
+    // 7zSTAR: uncommented upstream stubs -- "dc"/"zld" take size syntax
     case NCoderPropID::kChainSize:
     case NCoderPropID::kLdmWindowSize:
     // case NCoderPropID::kReduceSize:

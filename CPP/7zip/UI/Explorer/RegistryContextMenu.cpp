@@ -17,19 +17,19 @@ using namespace NRegistry;
 // CLISID (and Approved ?) items are separated for 32-bit and 64-bit code.
 // shellex items shared by 32-bit and 64-bit code?
 
-// 7-ZSTar: own CLSID (coexists with official 7-Zip; see DllExportsExplorer.cpp)
+// 7zSTAR: own CLSID (coexists with official 7-Zip; see DllExportsExplorer.cpp)
 #define k_Clsid_A "{E9471EF7-A2B2-46B9-95AB-E4421B50C777}"
 
 static LPCTSTR const k_Clsid = TEXT(k_Clsid_A);
-static LPCTSTR const k_ShellExtName = TEXT("7-ZSTar Shell Extension");
+static LPCTSTR const k_ShellExtName = TEXT("7zSTAR Shell Extension");
 
 static LPCTSTR const k_Approved = TEXT("Software\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved");
 static LPCTSTR const k_Inproc = TEXT("InprocServer32");
 
-// 7-ZSTar: own handler key name, as installer/7-ZSTar.wxs writes it ("7-Zip"
+// 7zSTAR: own handler key name, as installer/7zSTAR.wxs writes it ("7-Zip"
 // would overwrite or delete official 7-Zip's handler keys)
-static LPCSTR const k_KeyPostfix_ContextMenu = "\\shellex\\ContextMenuHandlers\\7-ZSTar";
-static LPCSTR const k_KeyPostfix_DragDrop    = "\\shellex\\DragDropHandlers\\7-ZSTar";
+static LPCSTR const k_KeyPostfix_ContextMenu = "\\shellex\\ContextMenuHandlers\\7zSTAR";
+static LPCSTR const k_KeyPostfix_DragDrop    = "\\shellex\\DragDropHandlers\\7zSTAR";
 
 static LPCSTR const k_KeyName_File      = "*";
 static LPCSTR const k_KeyName_Folder    = "Folder";

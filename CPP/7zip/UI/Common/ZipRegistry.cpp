@@ -11,7 +11,7 @@
 #include "../../../Windows/Registry.h"
 #include "../../../Windows/Synchronization.h"
 
-#include "../Explorer/ContextMenuFlags.h" // 7-ZSTar: upstream's own stub, enabled
+#include "../Explorer/ContextMenuFlags.h" // 7zSTAR: upstream's own stub, enabled
 #include "ZipRegistry.h"
 
 using namespace NWindows;
@@ -20,7 +20,7 @@ using namespace NRegistry;
 static NSynchronization::CCriticalSection g_CS;
 #define CS_LOCK NSynchronization::CCriticalSectionLock lock(g_CS);
 
-static LPCTSTR const kCuPrefix = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("7-ZSTar") TEXT(STRING_PATH_SEPARATOR);
+static LPCTSTR const kCuPrefix = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("7zSTAR") TEXT(STRING_PATH_SEPARATOR);
 
 static CSysString GetKeyPath(LPCTSTR path) { return kCuPrefix + (CSysString)path; }
 
@@ -211,7 +211,7 @@ static LPCTSTR const kOptionsKeyName = TEXT("Options");
 
 static LPCTSTR const kLevel = TEXT("Level");
 static LPCTSTR const kDictionary = TEXT("Dictionary");
-static LPCTSTR const kDictionaryChain = TEXT("DictionaryChain");  // 7-ZSTar: M3
+static LPCTSTR const kDictionaryChain = TEXT("DictionaryChain");  // 7zSTAR: M3
 static LPCTSTR const kOrder = TEXT("Order");
 static LPCTSTR const kBlockSize = TEXT("BlockSize");
 static LPCTSTR const kNumThreads = TEXT("NumThreads");
@@ -564,7 +564,7 @@ void CContextMenuInfo::Load()
   Cascaded.Val = true;
   Cascaded.Def = false;
 
-  // 7-ZSTar: upstream defaults this to false, so a fresh install shows a
+  // 7zSTAR: upstream defaults this to false, so a fresh install shows a
   // context menu with no icon at all and most users never find the checkbox
   // in Options. We ship it on. Paired with the Key_Get_BoolPair_true() call
   // in Load() below - both have to change together, exactly like Cascaded
@@ -579,7 +579,7 @@ void CContextMenuInfo::Load()
 
   /* we can disable email items by default,
      because email code doesn't work in some systems */
-  // 7-ZSTar: upstream's own stub, enabled: the three email items default to off
+  // 7zSTAR: upstream's own stub, enabled: the three email items default to off
   Flags = (UInt32)(Int32)-1
       & ~NContextMenuFlags::kCompressEmail
       & ~NContextMenuFlags::kCompressTo7zEmail
@@ -595,7 +595,7 @@ void CContextMenuInfo::Load()
   
   Key_Get_BoolPair_true(key, kCascadedMenu, Cascaded);
   Key_Get_BoolPair_true(key, kElimDup, ElimDup);
-  Key_Get_BoolPair_true(key, kMenuIcons, MenuIcons);  // 7-ZSTar: default on
+  Key_Get_BoolPair_true(key, kMenuIcons, MenuIcons);  // 7zSTAR: default on
 
   Key_Get_UInt32(key, kWriteZoneId, WriteZone);
 

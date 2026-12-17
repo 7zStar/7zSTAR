@@ -135,21 +135,21 @@ typedef struct BROTLIMT_DCtx_s BROTLIMT_DCtx;
  * - return cctx or zero on error
  *
  * @threads - 1 .. BROTLIMT_THREAD_MAX, or 0 for "no thread count forced"
- *            7-ZSTar: on this decompression side 0 by itself no longer
+ *            7zSTAR: on this decompression side 0 by itself no longer
  *            selects the raw stream -- BROTLIMT_decompressDCtx() decides
  *            raw vs. mt-container from the stream's own first 16 bytes (the
  *            whole first frame header) and promotes 0 to 1 when it finds the
  *            container. Only BROTLIMT_createCCtx()'s 0 still *selects*
  *            raw output.
  * @threadsset - non-zero when the caller is pinning the decode mode rather
- *            than merely hinting a worker count. 7-ZSTar: the pair
+ *            than merely hinting a worker count. 7zSTAR: the pair
  *            (threadsset != 0, threads == 0) is the escape hatch -- it
  *            forces the raw brotli decoder and skips content detection
  *            entirely, so a raw stream that happens to collide with the
  *            container header can still be read. Ported from sebres'
  *            b4e36ba7 in mcmilk/7-Zip-zstd, which needs no such flag
  *            because that fork's -mmt=off already reaches this layer as
- *            threads == 0; 7-ZSTar builds on official 7-Zip, where a plain
+ *            threads == 0; 7zSTAR builds on official 7-Zip, where a plain
  *            "nothing forced" also reaches us as 0, so the two have to be
  *            told apart here.
  *            (threadsset != 0, threads >= 1) is accepted and behaves like

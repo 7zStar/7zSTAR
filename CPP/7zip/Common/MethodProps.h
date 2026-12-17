@@ -11,7 +11,7 @@
 
 #include "../ICoder.h"
 
-// 7-ZSTar: forward declaration only (full type in ../Compress/ZstdEncoder.h) so
+// 7zSTAR: forward declaration only (full type in ../Compress/ZstdEncoder.h) so
 // that this widely-included header doesn't pull in zstd for every translation unit.
 namespace NCompress { namespace NZstd { struct CEncoderProps; } }
 
@@ -348,7 +348,7 @@ public:
   HRESULT ParseMethodFromPROPVARIANT(const UString &realName, const PROPVARIANT &value);
   HRESULT ParseMethodFromString(const UString &s);
 
-  // 7-ZSTar: implemented in Compress/ZstdEncoder.cpp (not MethodProps.cpp) so that
+  // 7zSTAR: implemented in Compress/ZstdEncoder.cpp (not MethodProps.cpp) so that
   // bundles which don't link the zstd encoder never reference it at all. See the
   // comment above COneMethodInfo::Set_PropsTo_zstd in that file for details.
   HRESULT Set_PropsTo_zstd(NCompress::NZstd::CEncoderProps &props) const;

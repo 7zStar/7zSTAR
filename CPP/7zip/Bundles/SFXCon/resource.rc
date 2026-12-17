@@ -2,7 +2,7 @@
 
 MY_VERSION_INFO_APP("7z Console SFX", "7z.sfx")
 
-// 7-ZSTar: application icon (see SFXWin/resource.rc). Upstream's
+// 7zSTAR: application icon (see SFXWin/resource.rc). Upstream's
 // SFXCon/7z.ico is left untouched.
 101 ICON "../../UI/FileManager/7zstar.ico"
 

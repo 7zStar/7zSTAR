@@ -134,7 +134,7 @@ public:
 
   void AlignToByte() { m_InBitStream.AlignToByte(); }
 
-  // 7-ZSTar: M6b fix (independent review Finding 1) -- exposes the private
+  // 7zSTAR: M6b fix (independent review Finding 1) -- exposes the private
   // SetOutStreamSizeResume() for CRewindableDecodedStream's multi-member
   // continuation (concatenated gzip streams; see
   // Archive/Common/RewindableDecodedStream.cpp's per-format continuation

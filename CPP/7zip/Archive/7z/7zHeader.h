@@ -124,9 +124,9 @@ const UInt32 k_SPARC = 0x3030805;
 
 const UInt32 k_AES   = 0x6F10701;
 
-const UInt32 k_ZSTD = 0x4015D; // winzip zstd  // 7-ZSTar: uncommented (decode-only for this id, see ZstdRegister.cpp)
-const UInt32 k_ZSTD_mcmilk = 0x4F71101; // 7-ZSTar: added; 7z-zstd / mcmilk-compatible id (decode + encode)
-// 7-ZSTar: M6a -- mcmilk-compatible ids (BrotliRegister.cpp / Lz4Register.cpp /
+const UInt32 k_ZSTD = 0x4015D; // winzip zstd  // 7zSTAR: uncommented (decode-only for this id, see ZstdRegister.cpp)
+const UInt32 k_ZSTD_mcmilk = 0x4F71101; // 7zSTAR: added; 7z-zstd / mcmilk-compatible id (decode + encode)
+// 7zSTAR: M6a -- mcmilk-compatible ids (BrotliRegister.cpp / Lz4Register.cpp /
 // Lz5Register.cpp / LizardRegister.cpp); Fast LZMA2 has no id of its own, see
 // FastLzma2Register.cpp (registers an alternative encoder under k_LZMA2 above).
 const UInt32 k_BROTLI = 0x4F71102;

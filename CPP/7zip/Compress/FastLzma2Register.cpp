@@ -1,4 +1,4 @@
-// FastLzma2Register.cpp -- 7-ZSTar: new file (M6a)
+// FastLzma2Register.cpp -- 7zSTAR: new file (M6a)
 //
 // Registers Fast LZMA2 (C/fast-lzma2/, UPSTREAM.txt) as an *alternative
 // encoder* under the official LZMA2 coder id (0x21, see 7zHeader.h

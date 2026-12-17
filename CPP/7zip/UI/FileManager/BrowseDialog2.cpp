@@ -346,7 +346,7 @@ bool CBrowseDialog2::OnInit()
       // f.Description += ")";
     }
     */
-    _filterCombo.AddString(L"7-ZSTar temp files (7z*)");
+    _filterCombo.AddString(L"7zSTAR temp files (7z*)");
     _filterCombo.SetCurSel(0);
     EnableItem(IDC_BROWSE2_FILTER, false);
 #if 0

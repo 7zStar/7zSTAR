@@ -1,4 +1,4 @@
-// BrotliDecoder.cpp -- 7-ZSTar: new file (M6a)
+// BrotliDecoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2017 Tino Reichardt.
 
@@ -77,7 +77,7 @@ CDecoder::CDecoder():
   _processedOut(0),
   _inputSize(0),
   _numThreads(NWindows::NSystem::GetNumberOfProcessors()),
-  // 7-ZSTar: false unless a caller says otherwise, so every decoder built
+  // 7zSTAR: false unless a caller says otherwise, so every decoder built
   // for internal use -- 7zDecode.cpp's, and the tar sniff in
   // TempFileDecodedStream.cpp -- keeps content detection rather than
   // tripping the forced-raw hatch in CodeSpec().
@@ -114,7 +114,7 @@ Z7_COM7F_IMF(CDecoder::SetNumberOfThreads(UInt32 numThreads))
   const UInt32 kNumThreadsMax = BROTLIMT_THREAD_MAX;
   // Preserve the 0 that BrotliHandler passes, rather than clamping it up to
   // 1 the way the other MT decoders do -- 0 stays a distinct value here.
-  // 7-ZSTar: mcmilk's wording for that used to be "always prefer .br
+  // 7zSTAR: mcmilk's wording for that used to be "always prefer .br
   // format", because 0 was what selected raw-brotli decoding. It no longer
   // selects anything: BROTLIMT_decompressDCtx() reads the stream's first
   // sixteen bytes (the whole first frame header, all fixed fields) and
@@ -150,7 +150,7 @@ Z7_COM7F_IMF(CDecoder::SetOutStreamSize(const UInt64 * outSize))
 HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   ISequentialOutStream * outStream, ICompressProgressInfo * progress)
 {
-  _needMoreInput = false; // 7-ZSTar: see NeedsMoreInput()
+  _needMoreInput = false; // 7zSTAR: see NeedsMoreInput()
   BROTLIMT_RdWr_t rdwr;
   size_t result;
   HRESULT res = S_OK;
@@ -172,7 +172,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   rdwr.arg_write = (void *)&Wr;
 
   /* 2) create decompression context */
-  // 7-ZSTar: _forceRawStream is the escape hatch ported from sebres'
+  // 7zSTAR: _forceRawStream is the escape hatch ported from sebres'
   // b4e36ba7 in mcmilk/7-Zip-zstd; the C layer takes it as the pair
   // (threadsset != 0, threads == 0). BrotliHandler sets it for an explicit
   // -mmt=0 and nothing else -- see ForceRawStream() there for why the other
@@ -189,13 +189,13 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   result = BROTLIMT_decompressDCtx(ctx, &rdwr);
 
   /* 4) free resources */
-  // 7-ZSTar: free before the error check (see Lz4Decoder.cpp -- the tar
+  // 7zSTAR: free before the error check (see Lz4Decoder.cpp -- the tar
   // sniff makes E_ABORT a hot path; mcmilk's order leaked the DCtx).
   BROTLIMT_freeDCtx(ctx);
   if (BROTLIMT_isError(result)) {
     if (result == (size_t)-BROTLIMT_error_canceled)
       return E_ABORT;
-    // 7-ZSTar: a stream that ends early (mcmilk #564, 3e1ea83) is S_FALSE,
+    // 7zSTAR: a stream that ends early (mcmilk #564, 3e1ea83) is S_FALSE,
     // the data-error result every caller already handles (see the comment
     // below), with NeedsMoreInput() set so the standalone handler can say
     // Unexpected end of data. mcmilk instead returns the Win32 codes
@@ -206,7 +206,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
       _needMoreInput = true;
       return S_FALSE;
     }
-    // 7-ZSTar: surface bad-input failures as S_FALSE -- this codebase's
+    // 7zSTAR: surface bad-input failures as S_FALSE -- this codebase's
     // convention for "data error" -- so the CLI reports "Data Error"
     // instead of E_FAIL's "ERROR: Unspecified error", which named nothing
     // useful when e.g. a genuine mt-container had a corrupted frame
@@ -217,7 +217,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
     // GetStream(), which then reports no sub-stream.
     if (result == (size_t)-BROTLIMT_error_memory_allocation)
       return E_OUTOFMEMORY;
-    // 7-ZSTar: compression_library too -- the brotli decoder itself
+    // 7zSTAR: compression_library too -- the brotli decoder itself
     // rejected the input (mcmilk counts it as a data error, 48a3721).
     if (result == (size_t)-BROTLIMT_error_data_error ||
         result == (size_t)-BROTLIMT_error_frame_decompress ||

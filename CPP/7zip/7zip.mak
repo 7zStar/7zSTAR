@@ -113,7 +113,7 @@ $(TAR_OBJS): ../../Archive/Tar/$(*B).cpp
 	$(COMPL)
 !ENDIF
 
-# 7-ZSTar: M4 -- TarChain (tar.zst composite out-handler)
+# 7zSTAR: M4 -- TarChain (tar.zst composite out-handler)
 !IFDEF TARCHAIN_OBJS
 $(TARCHAIN_OBJS): ../../Archive/TarChain/$(*B).cpp
 	$(COMPL)
@@ -228,7 +228,7 @@ $(C_OBJS): ../../../../C/$(*B).c
 	$(COMPLB)
 {../../Archive/Tar}.cpp{$O}.obj::
 	$(COMPLB)
-# 7-ZSTar: M4 -- TarChain (tar.zst composite out-handler)
+# 7zSTAR: M4 -- TarChain (tar.zst composite out-handler)
 {../../Archive/TarChain}.cpp{$O}.obj::
 	$(COMPLB)
 {../../Archive/Udf}.cpp{$O}.obj::
@@ -244,18 +244,18 @@ $(C_OBJS): ../../../../C/$(*B).c
 	$(COMPLB_O2)
 {../../../../C}.c{$O}.obj::
 	$(CCOMPLB)
-# 7-ZSTar: vendored libzstd (compression side; C/zstd/UPSTREAM.txt) lives one
+# 7zSTAR: vendored libzstd (compression side; C/zstd/UPSTREAM.txt) lives one
 # level below C/ -- only bundles that list C/zstd/*.obj names in their own
 # C_OBJS (currently Format7zF/Arc.mak and Bundles/Alone/makefile) ever trigger
 # this rule.
 {../../../../C/zstd}.c{$O}.obj::
 	$(CCOMPLB)
-# 7-ZSTar: xxHash (C/hashes/), a transitive dependency of C/zstd/ (see
+# 7zSTAR: xxHash (C/hashes/), a transitive dependency of C/zstd/ (see
 # C/hashes/UPSTREAM.txt) -- same "only triggered if actually referenced" note
 # as the C/zstd rule above applies here too.
 {../../../../C/hashes}.c{$O}.obj::
 	$(CCOMPLB)
-# 7-ZSTar: M6a -- vendored codec libraries (C/lz4, C/lz5, C/lizard, C/brotli,
+# 7zSTAR: M6a -- vendored codec libraries (C/lz4, C/lz5, C/lizard, C/brotli,
 # C/fast-lzma2, see each dir's UPSTREAM.txt) + mcmilk's MT wrapper (C/zstdmt/,
 # used by lz4/lz5/lizard/brotli; zstd has its own built-in MT and doesn't use
 # this). Same "only triggered if actually referenced" note as the C/zstd rule
@@ -274,7 +274,7 @@ $(C_OBJS): ../../../../C/$(*B).c
 	$(CCOMPLB)
 {../../../../C/brotli}.c{$O}.obj::
 	$(CCOMPLB)
-# 7-ZSTar: M8 -- needed to build fast-lzma2 for arm64 under -Wall -WX.
+# 7zSTAR: M8 -- needed to build fast-lzma2 for arm64 under -Wall -WX.
 #
 # -wd4746 is the flag that actually unblocks the build. C4746 does not mean
 # "these semantics are wrong": it marks every direct access to a volatile

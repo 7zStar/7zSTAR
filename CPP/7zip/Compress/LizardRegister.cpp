@@ -1,4 +1,4 @@
-// LizardRegister.cpp -- 7-ZSTar: new file (M6a)
+// LizardRegister.cpp -- 7zSTAR: new file (M6a)
 //
 // Coder id 0x4F71106 matches mcmilk/7-Zip-zstd's own LizardRegister.cpp (C)
 // 2017 Tino Reichardt.

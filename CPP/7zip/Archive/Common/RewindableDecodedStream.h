@@ -1,4 +1,4 @@
-// RewindableDecodedStream.h -- 7-ZSTar: new file (M5; generalized M6b)
+// RewindableDecodedStream.h -- 7zSTAR: new file (M5; generalized M6b)
 //
 // CRewindableDecodedStream: wraps a seekable *compressed* IInStream as a
 // seekable *decoded* IInStream, by driving any coder that implements the
@@ -79,7 +79,7 @@
 #include "../../IStream.h"
 #include "../../ICoder.h"
 
-// 7-ZSTar: M6b fix (independent review Finding 1) -- optional per-format
+// 7zSTAR: M6b fix (independent review Finding 1) -- optional per-format
 // helper for compressed containers that support concatenated ("multi-
 // member") streams: plain gzip and lzma-alone, confirmed (review3) to
 // silently truncate after the first member without this, because
@@ -165,7 +165,7 @@ class CRewindableDecodedStream Z7_final:
                          // never grows to hold more than kSkipBufSize bytes
                          // regardless of how much is skipped/measured
 
-  // 7-ZSTar: M6b fix (independent review Finding 1) -- optional, owned
+  // 7zSTAR: M6b fix (independent review Finding 1) -- optional, owned
   // (deleted by ~CRewindableDecodedStream()); NULL for formats with no
   // multi-member concept (or that handle it internally -- bzip2) that never
   // pass one to Init(). See IRewindableMemberContinuation above.

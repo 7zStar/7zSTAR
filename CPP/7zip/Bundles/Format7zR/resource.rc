@@ -2,5 +2,5 @@
 
 MY_VERSION_INFO_DLL("7z Reduced Standalone Plugin", "7zr")
 
-// 7-ZSTar: own 7z format icon; upstream's Icons/7z.ico is left untouched.
+// 7zSTAR: own 7z format icon; upstream's Icons/7z.ico is left untouched.
 101  ICON  "../../Archive/Icons/7zstar/7z.ico"

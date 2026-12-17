@@ -1,4 +1,4 @@
-// TarChainHandler.h -- 7-ZSTar: new file (M4)
+// TarChainHandler.h -- 7zSTAR: new file (M4)
 //
 // CTarChainHandler: a composite IOutArchive that produces a one-step
 // *.tar.zst archive -- zero intermediate .tar file, zero full-archive
@@ -21,7 +21,7 @@
 // format handlers never compete to open the same file.
 //
 // See TarChainRegister.cpp for how *.tar.zst is registered as its own
-// archive format (Byte Id 0x20; 7-ZSTar reserves 0x20-0x2F for this
+// archive format (Byte Id 0x20; 7zSTAR reserves 0x20-0x2F for this
 // TarChain family -- see CPP/7zip/Guid.txt).
 
 #ifndef ZIP7_INC_TAR_CHAIN_HANDLER_H
@@ -41,9 +41,9 @@ namespace NTarChain {
 // CTarChainHandler constructor parameter carrying it) exists so that M6 can
 // add siblings (tar.br, tar.lz4, ...) by adding rows in
 // TarChainRegister.cpp, without changing CTarChainHandler's shape.
-// 7-ZSTar: M6a -- added kCodec_Lz4/Lz5/Lizard/Brotli (see TarChainHandler.cpp's
+// 7zSTAR: M6a -- added kCodec_Lz4/Lz5/Lizard/Brotli (see TarChainHandler.cpp's
 // UpdateItems() switch and TarChainRegister.cpp for the matching format rows).
-// 7-ZSTar: M6b -- added kCodec_Gzip/Bzip2/Xz (official-format encoders, all
+// 7zSTAR: M6b -- added kCodec_Gzip/Bzip2/Xz (official-format encoders, all
 // three with a complete existing single-file out-archive path to mirror --
 // GzHandler.cpp/Bz2Handler.cpp/XzHandler.cpp's own UpdateArchive()/
 // UpdateItems(). kCodec_Lzma deliberately *not* added: LzmaHandler.cpp's

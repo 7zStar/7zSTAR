@@ -1,4 +1,4 @@
-// Lz4Encoder.cpp -- 7-ZSTar: new file (M6a)
+// Lz4Encoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2016-2020 Tino Reichardt.
 

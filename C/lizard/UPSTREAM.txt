@@ -19,7 +19,7 @@ notes:    version macros verified in lizard_compress.h (LIZARD_VERSION_MAJOR/
           liz_huf_decompress.c (entropy backend) -- 8 files total, matching
           upstream's own lib/ compiled set. Multithreading comes from
           C/zstdmt/lizard-mt_*.c (mcmilk's own MT wrapper, see
-          C/zstdmt/UPSTREAM.txt), not from this library directly. 7-ZSTar's
+          C/zstdmt/UPSTREAM.txt), not from this library directly. 7zSTAR's
           GUI exposes Lizard as a single method/level range (see
           CompressDialog.cpp); upstream/mcmilk's 4 compression-mode families
           (fastLZ4, LIZv1, fastLZ4+Huffman, LIZv1+Huffman, selected via the

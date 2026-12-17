@@ -79,9 +79,9 @@ static CFSTR const kMainDll =
 
 #ifdef _WIN32
 
-// 7-ZSTar: our own key, as in ZipRegistry.cpp; upstream's would load official
+// 7zSTAR: our own key, as in ZipRegistry.cpp; upstream's would load official
 // 7-Zip's 7z.dll when ours is not next to the executable.
-static LPCTSTR const kRegistryPath = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("7-ZSTar");
+static LPCTSTR const kRegistryPath = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("7zSTAR");
 static LPCWSTR const kProgramPathValue = L"Path";
 static LPCWSTR const kProgramPath2Value = L"Path"
   #ifdef _WIN64
@@ -111,7 +111,7 @@ static bool ReadPathFromRegistry(HKEY baseKey, LPCWSTR value, FString &path)
 #endif // Z7_EXTERNAL_CODECS
 
 
-// 7-ZSTar: 72->96 (M4); must stay in sync with the twin definition (and its
+// 7zSTAR: 72->96 (M4); must stay in sync with the twin definition (and its
 // longer explanatory comment) in CPP/7zip/Archive/ArchiveExports.cpp. This
 // copy backs the statically-linked Alone/Alone2 bundles (they link Archive/*
 // handler .obj files directly instead of going through 7z.dll's exports, so
@@ -127,7 +127,7 @@ void RegisterArc(const CArcInfo *arcInfo) throw()
     g_Arcs[g_NumArcs] = arcInfo;
     g_NumArcs++;
   }
-  // 7-ZSTar: silent drop on overflow is the pre-existing (and, for release
+  // 7zSTAR: silent drop on overflow is the pre-existing (and, for release
   // builds, intentionally retained) behavior -- see ArchiveExports.cpp's
   // twin RegisterArc() for the debug-only assert that flags it during
   // development instead.
@@ -950,7 +950,7 @@ int CCodecs::FindFormatForArchiveType(const UString &arcType) const
 bool CCodecs::FindFormatForArchiveType(const UString &arcType, CIntVector &formatIndices) const
 {
   formatIndices.Clear();
-  // 7-ZSTar: whole-string match first so composite format names with '.'
+  // 7zSTAR: whole-string match first so composite format names with '.'
   // (e.g. "tar.zst") resolve; upstream dot-chain syntax is the fallback.
   if (arcType.Find(L'.') >= 0)
   {

@@ -45,7 +45,7 @@ namespace NCompressDialog
     UInt32 Level;
     UString Method;
     UInt64 Dict64;
-    UInt64 Dict64_Chain;  // 7-ZSTar: M3 - zstd Chain dictionary
+    UInt64 Dict64_Chain;  // 7zSTAR: M3 - zstd Chain dictionary
     bool OrderMode;
     UInt32 Order;
     UString Options;
@@ -155,7 +155,7 @@ private:
   NWindows::NControl::CComboBox m_Level;
   NWindows::NControl::CComboBox m_Method;
   NWindows::NControl::CComboBox m_Dictionary;
-  NWindows::NControl::CComboBox m_Dictionary_Chain;  // 7-ZSTar: M3 - zstd Chain dictionary
+  NWindows::NControl::CComboBox m_Dictionary_Chain;  // 7zSTAR: M3 - zstd Chain dictionary
   NWindows::NControl::CComboBox m_Order;
   NWindows::NControl::CComboBox m_Solid;
   NWindows::NControl::CComboBox m_NumThreads;
@@ -252,7 +252,7 @@ public:
 
   int AddDict2(size_t sizeReal, size_t sizeShow);
   int AddDict(size_t size);
-  int AddDict_Chain(size_t size);  // 7-ZSTar: M3 - zstd Chain dictionary
+  int AddDict_Chain(size_t size);  // 7zSTAR: M3 - zstd Chain dictionary
 
   void SetDictionary2();
 
@@ -264,7 +264,7 @@ public:
   UInt32 GetLevel2();
   
   UInt64 GetDictSpec() { return GetComboValue_64(m_Dictionary, 1); }
-  UInt64 GetDictChainSpec() { return GetComboValue_64(m_Dictionary_Chain, 1); }  // 7-ZSTar: M3
+  UInt64 GetDictChainSpec() { return GetComboValue_64(m_Dictionary_Chain, 1); }  // 7zSTAR: M3
 
   UInt64 GetDict2()
   {
@@ -364,7 +364,7 @@ public:
 
   void MessageBoxError(LPCWSTR message)
   {
-    MessageBoxW(*this, message, L"7-ZSTar", MB_ICONERROR);
+    MessageBoxW(*this, message, L"7zSTAR", MB_ICONERROR);
   }
 
   void ShowOptionsString();

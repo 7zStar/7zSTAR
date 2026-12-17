@@ -13,7 +13,7 @@
 
 #include "../../Common/MethodProps.h"
 
-// 7-ZSTar: M3 - C-style zstd props (CZstdEncProps / ZstdEncProps_*), used by
+// 7zSTAR: M3 - C-style zstd props (CZstdEncProps / ZstdEncProps_*), used by
 // the zstd GUI code below. Deliberately the lightweight header (not
 // Compress/ZstdEncoder.h), so this file doesn't need to depend on libzstd's
 // own zstd.h -- see the comment at the top of ZstdEncoderProps.h.
@@ -98,7 +98,7 @@ static const UInt32 kLzmaMaxDictSize = (UInt32)15 << 28;
 
 static const UINT k_Message_ArcChanged = WM_APP + 1;
 
-// 7-ZSTar: M3 - zstd GUI support enabled below (was upstream-stubbed).
+// 7zSTAR: M3 - zstd GUI support enabled below (was upstream-stubbed).
 static const UInt32 kZstd_MAX_DictSize = (UInt32)1 << MY_ZSTD_WINDOWLOG_MAX;
 
 /* The top value for windowLog_Chain:
@@ -134,12 +134,12 @@ enum EMethodID
   kDeflate,
   kDeflate64,
   kPPMdZip,
-  kZSTD,  // 7-ZSTar: M3
-  kFLZMA2, // 7-ZSTar: M6a -- no standalone archive format (.7z-internal only, see FastLzma2Register.cpp); no g_Formats/Methods[] array entry, only g_7zMethods below
-  kBROTLI, // 7-ZSTar: M6a
-  kLZ4,   // 7-ZSTar: M6a
-  kLZ5,   // 7-ZSTar: M6a
-  kLIZARD, // 7-ZSTar: M6a
+  kZSTD,  // 7zSTAR: M3
+  kFLZMA2, // 7zSTAR: M6a -- no standalone archive format (.7z-internal only, see FastLzma2Register.cpp); no g_Formats/Methods[] array entry, only g_7zMethods below
+  kBROTLI, // 7zSTAR: M6a
+  kLZ4,   // 7zSTAR: M6a
+  kLZ5,   // 7zSTAR: M6a
+  kLIZARD, // 7zSTAR: M6a
   kSha256,
   kSha1,
   kCrc32,
@@ -158,12 +158,12 @@ static LPCSTR const kMethodsNames[] =
   , "Deflate"
   , "Deflate64"
   , "PPMd"
-  , "ZSTD"  // 7-ZSTar: M3
-  , "FLZMA2" // 7-ZSTar: M6a
-  , "BROTLI" // 7-ZSTar: M6a
-  , "LZ4"   // 7-ZSTar: M6a
-  , "LZ5"   // 7-ZSTar: M6a
-  , "LIZARD" // 7-ZSTar: M6a
+  , "ZSTD"  // 7zSTAR: M3
+  , "FLZMA2" // 7zSTAR: M6a
+  , "BROTLI" // 7zSTAR: M6a
+  , "LZ4"   // 7zSTAR: M6a
+  , "LZ5"   // 7zSTAR: M6a
+  , "LIZARD" // 7zSTAR: M6a
   , "SHA256"
   , "SHA1"
   , "CRC32"
@@ -180,12 +180,12 @@ static const EMethodID g_7zMethods[] =
   kBZip2
   , kDeflate
   , kDeflate64
-  , kZSTD  // 7-ZSTar: M3
-  , kBROTLI // 7-ZSTar: M6a
-  , kLZ4   // 7-ZSTar: M6a
-  , kLZ5   // 7-ZSTar: M6a
-  , kLIZARD // 7-ZSTar: M6a
-  , kFLZMA2 // 7-ZSTar: M6a
+  , kZSTD  // 7zSTAR: M3
+  , kBROTLI // 7zSTAR: M6a
+  , kLZ4   // 7zSTAR: M6a
+  , kLZ5   // 7zSTAR: M6a
+  , kLIZARD // 7zSTAR: M6a
+  , kFLZMA2 // 7zSTAR: M6a
   , kCopy
 };
 
@@ -204,7 +204,7 @@ static const EMethodID g_ZipMethods[] =
   kBZip2,
   kLZMA,
   kPPMdZip
-  , kZSTD  // 7-ZSTar: M3
+  , kZSTD  // 7zSTAR: M3
 };
 
 static const EMethodID g_GZipMethods[] =
@@ -222,27 +222,27 @@ static const EMethodID g_XzMethods[] =
   kLZMA2
 };
 
-static const EMethodID g_ZstdMethods[] =  // 7-ZSTar: M3
+static const EMethodID g_ZstdMethods[] =  // 7zSTAR: M3
 {
   kZSTD
 };
 
-static const EMethodID g_BrotliMethods[] =  // 7-ZSTar: M6a
+static const EMethodID g_BrotliMethods[] =  // 7zSTAR: M6a
 {
   kBROTLI
 };
 
-static const EMethodID g_Lz4Methods[] =  // 7-ZSTar: M6a
+static const EMethodID g_Lz4Methods[] =  // 7zSTAR: M6a
 {
   kLZ4
 };
 
-static const EMethodID g_Lz5Methods[] =  // 7-ZSTar: M6a
+static const EMethodID g_Lz5Methods[] =  // 7zSTAR: M6a
 {
   kLZ5
 };
 
-// 7-ZSTar: M6a -- mcmilk's own GUI exposes Lizard as 4 separate methods
+// 7zSTAR: M6a -- mcmilk's own GUI exposes Lizard as 4 separate methods
 // (kLIZARD_M1..M4), one per compression-mode family, each covering its own
 // native 10-value level sub-range (10-19/20-29/30-39/40-49). This project
 // simplifies to a single method entry: the universal 0..9 GUI/-mx= level
@@ -366,7 +366,7 @@ static const CFormatInfo g_Formats[] =
     METHODS_PAIR(g_XzMethods),
     kFF_Solid | kFF_MultiThread | kFF_MemUse
   },
-  {  // 7-ZSTar: M3
+  {  // 7zSTAR: M3
     "zstd",
     // (1 << (MY_ZSTD_LEVEL_MAX + 1)) - 1,
     (1 << (9 + 1)) - 1,
@@ -375,25 +375,25 @@ static const CFormatInfo g_Formats[] =
     kFF_MultiThread
     | kFF_MemUse
   },
-  {  // 7-ZSTar: M6a
+  {  // 7zSTAR: M6a
     "Brotli",
     (1 << 0) | (1 << 1) | (1 << 3) | (1 << 6) | (1 << 9) | (1 << 11),
     METHODS_PAIR(g_BrotliMethods),
     kFF_MultiThread
   },
-  {  // 7-ZSTar: M6a
+  {  // 7zSTAR: M6a
     "LZ4",
     (1 << 1) | (1 << 3) | (1 << 6) | (1 << 9) | (1 << 12),
     METHODS_PAIR(g_Lz4Methods),
     kFF_MultiThread
   },
-  {  // 7-ZSTar: M6a
+  {  // 7zSTAR: M6a
     "LZ5",
     (1 << 1) | (1 << 3) | (1 << 7) | (1 << 11) | (1 << 15),
     METHODS_PAIR(g_Lz5Methods),
     kFF_MultiThread
   },
-  {  // 7-ZSTar: M6a -- see g_LizardMethods's comment for the single-entry
+  {  // 7zSTAR: M6a -- see g_LizardMethods's comment for the single-entry
     // level-scale simplification. LevelsMask offers a representative
     // spread of the 10 slider positions (all of which clamp to the same
     // native default; this only controls which dropdown *labels* show up).
@@ -402,7 +402,7 @@ static const CFormatInfo g_Formats[] =
     METHODS_PAIR(g_LizardMethods),
     kFF_MultiThread
   },
-  {  // 7-ZSTar: M4 -- one-step tar.zst (TarChain composite out-handler).
+  {  // 7zSTAR: M4 -- one-step tar.zst (TarChain composite out-handler).
     // Same levels mask and method list as "zstd" above (same encoder, same
     // GUI controls); no kFF_Solid/kFF_Encrypt/kFF_SFX (tar.zst is neither
     // solid-block-configurable nor encryptable nor SFX-capable -- matches
@@ -414,7 +414,7 @@ static const CFormatInfo g_Formats[] =
     kFF_MultiThread
     | kFF_MemUse
   },
-  // 7-ZSTar: M6b fix (independent review Finding 4) -- the other seven
+  // 7zSTAR: M6b fix (independent review Finding 4) -- the other seven
   // TarChain-family formats (TarChain/TarChainRegister.cpp) were fully
   // wired up as archive formats (registered, one-step compress *and*
   // extract both work from the CLI) but never got a g_Formats[] entry, so
@@ -626,7 +626,7 @@ bool CCompressDialog::OnInit()
   */
   _dictionaryCombo_left = 0; // 230;
 
-  m_Dictionary_Chain.Attach(GetItem(IDC_COMPRESS_DICTIONARY2));  // 7-ZSTar: M3
+  m_Dictionary_Chain.Attach(GetItem(IDC_COMPRESS_DICTIONARY2));  // 7zSTAR: M3
   m_Order.Attach(GetItem(IDC_COMPRESS_ORDER));
   m_Solid.Attach(GetItem(IDC_COMPRESS_SOLID));
   m_NumThreads.Attach(GetItem(IDC_COMPRESS_THREADS));
@@ -1284,7 +1284,7 @@ void CCompressDialog::OnOK()
 
   Info.Level = GetLevelSpec();
   Info.Dict64 = GetDictSpec();
-  Info.Dict64_Chain = GetDictChainSpec();  // 7-ZSTar: M3
+  Info.Dict64_Chain = GetDictChainSpec();  // 7zSTAR: M3
   Info.Order = GetOrderSpec();
   Info.OrderMode = GetOrderMode();
   Info.NumThreads = GetNumThreadsSpec();
@@ -1374,7 +1374,7 @@ void CCompressDialog::OnOK()
         wchar_t s[32];
         ConvertUInt64ToString(volumeSize, s);
         if (::MessageBoxW(*this, MyFormatNew(IDS_SPLIT_CONFIRM, s),
-            L"7-ZSTar", MB_YESNOCANCEL | MB_ICONQUESTION) != IDYES)
+            L"7zSTAR", MB_YESNOCANCEL | MB_ICONQUESTION) != IDYES)
           return;
       }
     }
@@ -1527,7 +1527,7 @@ bool CCompressDialog::OnCommand(unsigned code, unsigned itemID, LPARAM lParam)
       }
       
       case IDC_COMPRESS_DICTIONARY:
-      case IDC_COMPRESS_DICTIONARY2:  // 7-ZSTar: M3
+      case IDC_COMPRESS_DICTIONARY2:  // 7zSTAR: M3
       {
         /* we want to change the reported threads for Auto line
            and keep selected NumThreads option
@@ -1598,7 +1598,7 @@ void CCompressDialog::SetArchiveName2(bool prevWasSFX)
   UString fileName;
   m_ArchivePath.GetText(fileName);
   const CArcInfoEx &prevArchiverInfo = (*ArcFormats)[m_PrevFormat];
-  // 7-ZSTar: also take the exact-strip path below for multi-segment
+  // 7zSTAR: also take the exact-strip path below for multi-segment
   // extensions (e.g. "tar.zst"). Without this, switching *away* from such
   // a format only strips the last dot-segment further down in
   // SetArchiveName() (via GetExtDotPos(), which only ever looks at the
@@ -2005,7 +2005,7 @@ int CCompressDialog::AddDict(size_t size)
   return AddDict2(size, size);
 }
 
-int CCompressDialog::AddDict_Chain(size_t size)  // 7-ZSTar: M3
+int CCompressDialog::AddDict_Chain(size_t size)  // 7zSTAR: M3
 {
   return Combo_AddDict2(m_Dictionary_Chain, size, size);
 }
@@ -2013,15 +2013,15 @@ int CCompressDialog::AddDict_Chain(size_t size)  // 7-ZSTar: M3
 void CCompressDialog::SetDictionary2()
 {
   m_Dictionary.ResetContent();
-  m_Dictionary_Chain.ResetContent();  // 7-ZSTar: M3
+  m_Dictionary_Chain.ResetContent();  // 7zSTAR: M3
 
   // _auto_Dict = (UInt32)1 << 24; // we can use this dictSize to calculate _auto_Solid for unknown method for 7z
   _auto_Dict = (UInt32)(Int32)-1; // for debug
-  _auto_Dict_Chain = (UInt32)(Int32)-1; // for debug  // 7-ZSTar: M3
+  _auto_Dict_Chain = (UInt32)(Int32)-1; // for debug  // 7zSTAR: M3
 
   const CArcInfoEx &ai = Get_ArcInfoEx();
   UInt32 defaultDict = (UInt32)(Int32)-1;
-  UInt32 defaultDict_Chain = (UInt32)(Int32)-1;  // 7-ZSTar: M3
+  UInt32 defaultDict_Chain = (UInt32)(Int32)-1;  // 7zSTAR: M3
   {
     const int index = FindRegistryFormat(ai.Name);
     if (index >= 0)
@@ -2030,7 +2030,7 @@ void CCompressDialog::SetDictionary2()
       if (IsMethodEqualTo(fo.Method))
       {
         defaultDict = fo.Dictionary;
-        defaultDict_Chain = fo.DictionaryChain;  // 7-ZSTar: M3
+        defaultDict_Chain = fo.DictionaryChain;  // 7zSTAR: M3
       }
     }
   }
@@ -2045,11 +2045,11 @@ void CCompressDialog::SetDictionary2()
     if (_dictionaryCombo_left == 0)
       _dictionaryCombo_left = r.left;
 
-    bool showDict2;  // 7-ZSTar: M3
+    bool showDict2;  // 7zSTAR: M3
     int newLableRight;
     int newDictLeft;
 
-    if (methodID == kZSTD)  // 7-ZSTar: M3
+    if (methodID == kZSTD)  // 7zSTAR: M3
     {
       showDict2 = true;
       newDictLeft = _dictionaryCombo_left;
@@ -2059,7 +2059,7 @@ void CCompressDialog::SetDictionary2()
     }
     else
     {
-      showDict2 = false;  // 7-ZSTar: M3
+      showDict2 = false;  // 7zSTAR: M3
       RECT rBig;
       GetClientRectOfItem(IDC_COMPRESS_METHOD, rBig);
       newDictLeft= rBig.left;
@@ -2078,7 +2078,7 @@ void CCompressDialog::SetDictionary2()
       MoveItem_RECT(IDC_COMPRESS_DICTIONARY, r);
       // InvalidateRect(&r);
     }
-    ShowItem_Bool(IDC_COMPRESS_DICTIONARY2, showDict2);  // 7-ZSTar: M3
+    ShowItem_Bool(IDC_COMPRESS_DICTIONARY2, showDict2);  // 7zSTAR: M3
   }
 
   if (methodID < 0)
@@ -2136,7 +2136,7 @@ void CCompressDialog::SetDictionary2()
       break;
     }
 
-    case kZSTD:  // 7-ZSTar: M3
+    case kZSTD:  // 7zSTAR: M3
     {
       if (defaultDict != (UInt32)(Int32)-1 &&
           defaultDict > kZstd_MAX_DictSize)
@@ -2405,7 +2405,7 @@ void CCompressDialog::SetOrder2()
       break;
     }
 
-    case kZSTD:  // 7-ZSTar: M3
+    case kZSTD:  // 7zSTAR: M3
     {
       {
         CZstdEncProps props;
@@ -2667,7 +2667,7 @@ void CCompressDialog::SetSolidBlockSize2()
 }
 
 
-// 7-ZSTar: M3
+// 7zSTAR: M3
 static void ZstdEncProps_SetDictProps_From_CompressDialog(CZstdEncProps *props, CCompressDialog &cd)
 {
   {
@@ -2748,7 +2748,7 @@ void CCompressDialog::SetNumThreads2()
     }
   }
 
-  const UInt32 num_ZSTD_threads_MAX = Is_Zstd_Mt_Supported() ? MY_ZSTDMT_NBWORKERS_MAX : 0;  // 7-ZSTar: M3
+  const UInt32 num_ZSTD_threads_MAX = Is_Zstd_Mt_Supported() ? MY_ZSTDMT_NBWORKERS_MAX : 0;  // 7zSTAR: M3
 
   const int methodID = GetMethodID();
   const bool isZip = IsZipFormat();
@@ -2764,7 +2764,7 @@ void CCompressDialog::SetNumThreads2()
     case kLZMA: numAlgoThreadsMax = 2; break;
     case kLZMA2: numAlgoThreadsMax = 256 * 2; break; // MTCODER_THREADS_MAX * 2
     case kBZip2: numAlgoThreadsMax = 64; break;
-    case kZSTD: numAlgoThreadsMax = num_ZSTD_threads_MAX; break;  // 7-ZSTar: M3
+    case kZSTD: numAlgoThreadsMax = num_ZSTD_threads_MAX; break;  // 7zSTAR: M3
     case kCopy:
     case kPPMd:
     case kDeflate:
@@ -2780,7 +2780,7 @@ void CCompressDialog::SetNumThreads2()
 
   if (_ramSize_Defined)
   if (autoThreads > 1
-      || (autoThreads == 0 && methodID == kZSTD)  // 7-ZSTar: M3
+      || (autoThreads == 0 && methodID == kZSTD)  // 7zSTAR: M3
       )
   {
     if (isZip)
@@ -2809,7 +2809,7 @@ void CCompressDialog::SetNumThreads2()
       }
       autoThreads = numBlockThreads * numThreads1;
     }
-    else if (methodID == kZSTD)  // 7-ZSTar: M3
+    else if (methodID == kZSTD)  // 7zSTAR: M3
     {
       if (num_ZSTD_threads_MAX != 0)
       {
@@ -2839,7 +2839,7 @@ void CCompressDialog::SetNumThreads2()
 
   if (numAlgoThreadsMax != autoThreads || autoThreads != 1)
   for (UInt32 i =
-      (methodID == kZSTD) ? 0 :  // 7-ZSTar: M3
+      (methodID == kZSTD) ? 0 :  // 7zSTAR: M3
       1;
       i <= numHardwareThreads * 2 && i <= numAlgoThreadsMax; i++)
   {
@@ -3077,7 +3077,7 @@ UInt64 CCompressDialog::GetMemoryUsage_Threads_Dict_DecompMem(UInt32 numThreads,
   const int methodId = GetMethodID();
 
   if (dict64 == (UInt64)(Int64)-1
-      && methodId != kZSTD  // 7-ZSTar: M3
+      && methodId != kZSTD  // 7zSTAR: M3
       )
     return (UInt64)(Int64)-1;
 
@@ -3162,7 +3162,7 @@ UInt64 CCompressDialog::GetMemoryUsage_Threads_Dict_DecompMem(UInt32 numThreads,
       return size;
     }
 
-    case kZSTD:  // 7-ZSTar: M3
+    case kZSTD:  // 7zSTAR: M3
     {
       CZstdEncProps props;
       ZstdEncProps_Init(&props);
@@ -3432,7 +3432,7 @@ void CCompressDialog::SaveOptionsInMem()
     }
     fo.Dictionary = dict32;
   }
-  {  // 7-ZSTar: M3
+  {  // 7zSTAR: M3
     const UInt64 dict64 = GetDictChainSpec();
     UInt32 dict32;
     if (dict64 == (UInt64)(Int64)-1)

@@ -1,4 +1,4 @@
-// TempFileDecodedStream.cpp -- 7-ZSTar: new file (M6b)
+// TempFileDecodedStream.cpp -- 7zSTAR: new file (M6b)
 // See TempFileDecodedStream.h for the design.
 
 #include "StdAfx.h"
@@ -6,7 +6,7 @@
 #include "../../../Common/ComTry.h"
 
 #ifndef Z7_NO_TAR_SNIFF
-#include "../Tar/TarIn.h" // 7-ZSTar: M6b -- IsArc_Tar for TempFileDecodedStream_SniffTar()
+#include "../Tar/TarIn.h" // 7zSTAR: M6b -- IsArc_Tar for TempFileDecodedStream_SniffTar()
 #endif
 
 #include "TempFileDecodedStream.h"
@@ -19,7 +19,7 @@
 
 namespace {
 
-// 7-ZSTar: M6b -- a minimal local ISequentialOutStream wrapping a raw
+// 7zSTAR: M6b -- a minimal local ISequentialOutStream wrapping a raw
 // NIO::COutFile, just enough to hand decoder->Code() a write target.
 // Deliberately not CPP/7zip/Common/FileStreams.h's own COutFileStream:
 // that class (and the FileStreams.obj translation unit it lives in) has
@@ -44,7 +44,7 @@ Z7_COM7F_IMF(CLocalOutFileStream::Write(const void *data, UInt32 size, UInt32 *p
 #ifdef _WIN32
   const bool ok = File.Write(data, size, processed);
 #else
-  // 7-ZSTar: Linux port -- POSIX NIO::COutFile has write_full(), not Write().
+  // 7zSTAR: Linux port -- POSIX NIO::COutFile has write_full(), not Write().
   size_t p2 = 0;
   const ssize_t r = File.write_full(data, size, p2);
   const bool ok = (r != -1);
@@ -56,7 +56,7 @@ Z7_COM7F_IMF(CLocalOutFileStream::Write(const void *data, UInt32 size, UInt32 *p
 }
 
 
-// 7-ZSTar: M6b fix (independent review Finding 2) -- fixed-size in-memory
+// 7zSTAR: M6b fix (independent review Finding 2) -- fixed-size in-memory
 // sink for TempFileDecodedStream_SniffTar()'s throwaway preview decode (see
 // TempFileDecodedStream.h's comment on that function). Once full, Write()
 // returns E_ABORT -- this codebase's standard "stop, the consumer doesn't
@@ -102,7 +102,7 @@ HRESULT TempFileDecodedStream_SniffTar(ICompressCoder *decoder,
 {
   isTar = false;
 
-  // 7-ZSTar: M6b fix (Finding 2) -- force single-threaded decode for this
+  // 7zSTAR: M6b fix (Finding 2) -- force single-threaded decode for this
   // throwaway preview, if the coder supports it (the mcmilk/zstdmt-backed
   // brotli/lz4/lz5/lizard decoders do; the NZ::Decode() adapter has no MT
   // concept at all and simply doesn't implement ICompressSetCoderMt, so the
@@ -129,7 +129,7 @@ HRESULT TempFileDecodedStream_SniffTar(ICompressCoder *decoder,
   CMyComPtr2_Create<ISequentialOutStream, CSniffOutStream> sink;
 
   const HRESULT hresCode = decoder->Code(packedStream, sink.Interface(), NULL, NULL, NULL);
-  // 7-ZSTar: M6b fix (Finding 2) -- E_ABORT is *this function's own*
+  // 7zSTAR: M6b fix (Finding 2) -- E_ABORT is *this function's own*
   // "got enough, stop" signal (CSniffOutStream::Write() above), not a real
   // error: swallow it, the same way RewindableDecodedStream_SniffTar()
   // swallows a decode error encountered while sniffing -- a genuine decode
@@ -156,7 +156,7 @@ HRESULT CTempFileDecodedStream::Init(ICompressCoder *decoder, ISequentialInStrea
 {
   CMyComPtr2_Create<ISequentialOutStream, CLocalOutFileStream> outStream;
 #ifndef _WIN32
-  // 7-ZSTar: the temp file holds decoded plaintext; keep it private to the user
+  // 7zSTAR: the temp file holds decoded plaintext; keep it private to the user
   // (the default creation mode is 0666 & ~umask).
   outStream->File.mode_for_Create = 0600;
 #endif
@@ -183,7 +183,7 @@ Z7_COM7F_IMF(CTempFileDecodedStream::Read(void *data, UInt32 size, UInt32 *proce
 #ifdef _WIN32
   const bool ok = _file.Read(data, size, processed);
 #else
-  // 7-ZSTar: Linux port -- POSIX NIO::CInFile has read_part(), not Read().
+  // 7zSTAR: Linux port -- POSIX NIO::CInFile has read_part(), not Read().
   // A short read is allowed by ISequentialInStream::Read.
   const ssize_t r = _file.read_part(data, size);
   const bool ok = (r != -1);
@@ -205,7 +205,7 @@ Z7_COM7F_IMF(CTempFileDecodedStream::Seek(Int64 offset, UInt32 seekOrigin, UInt6
 #ifdef _WIN32
   const bool ok = _file.Seek(offset, seekOrigin, realNewPosition);
 #else
-  // 7-ZSTar: Linux port -- POSIX CFileBase::seek(); origin 0/1/2 == SEEK_SET/CUR/END.
+  // 7zSTAR: Linux port -- POSIX CFileBase::seek(); origin 0/1/2 == SEEK_SET/CUR/END.
   const off_t r = _file.seek((off_t)offset, (int)seekOrigin);
   const bool ok = (r != (off_t)-1);
   if (ok) realNewPosition = (UInt64)r;

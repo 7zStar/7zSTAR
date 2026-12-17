@@ -40,10 +40,10 @@
 
 #include "ContextMenu.h"
 
-static LPCTSTR const k_ShellExtName = TEXT("7-ZSTar Shell Extension");
+static LPCTSTR const k_ShellExtName = TEXT("7zSTAR Shell Extension");
 static LPCTSTR const k_Approved = TEXT("Software\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved");
 
-// 7-ZSTar: own shell-extension CLSID so we can coexist with official 7-Zip
+// 7zSTAR: own shell-extension CLSID so we can coexist with official 7-Zip
 // (upstream's is {23170F69-40C1-278A-1000-000100020000}; sharing it would
 // make the two installs overwrite each other's InprocServer32).
 // {E9471EF7-A2B2-46B9-95AB-E4421B50C777}

@@ -18,16 +18,16 @@
 static const UInt32 kLangIDs[] =
 {
   IDT_ABOUT_INFO,
-  // 7-ZSTar: the two buttons are translated by id (control id = language id)
+  // 7zSTAR: the two buttons are translated by id (control id = language id)
   IDB_ABOUT_DONATE,
   IDB_ABOUT_HOMEPAGE
 };
 #endif
 
-// 7-ZSTar: the official website (upstream base: https://www.7-zip.org/).
+// 7zSTAR: the official website (upstream base: https://www.7-zip.org/).
 // The URL itself lives in C/7zVersion.h.
 #define kHomePageURL TEXT(MY_WEBSITE_URL)
-// 7-ZSTar: the Donate button opens the site's donate section, always the root
+// 7zSTAR: the Donate button opens the site's donate section, always the root
 // page (not the /<language>/ one), which the site's own script routes.
 #define kDonateURL TEXT(MY_WEBSITE_URL "/#donate")
 #define kHelpTopic "start.htm"
@@ -45,7 +45,7 @@ bool CAboutDialog::OnInit()
     UString s;
     g_CodecsObj->GetCodecsErrorMessage(s);
     if (!s.IsEmpty())
-      MessageBoxW(GetParent(), s, L"7-ZSTar", MB_ICONERROR);
+      MessageBoxW(GetParent(), s, L"7zSTAR", MB_ICONERROR);
   }
   #endif
 
@@ -53,7 +53,7 @@ bool CAboutDialog::OnInit()
   LangSetWindowText(*this, IDD_ABOUT);
   LangSetDlgItems(*this, kLangIDs, Z7_ARRAY_SIZE(kLangIDs));
   #endif
-  SetItemText(IDT_ABOUT_VERSION, UString("7-ZSTar " MY_VERSION_CPU));
+  SetItemText(IDT_ABOUT_VERSION, UString("7zSTAR " MY_VERSION_CPU));
   SetItemText(IDT_ABOUT_DATE, LLL(MY_DATE));
   
   NormalizePosition();
@@ -71,7 +71,7 @@ bool CAboutDialog::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
   switch (buttonID)
   {
     case IDB_ABOUT_HOMEPAGE: url = kHomePageURL; break;
-    // 7-ZSTar:
+    // 7zSTAR:
     case IDB_ABOUT_DONATE: url = kDonateURL; break;
     default:
       return CModalDialog::OnButtonClicked(buttonID, buttonHWND);

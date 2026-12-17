@@ -139,7 +139,7 @@ namespace NCoderPropID
     kNumThreadGroups,   // VT_UI4
     kThreadGroup,       // VT_UI4
     kAffinityInGroup,   // VT_UI8
-    // 7-ZSTar: uncommented for zstd encoder props (M2); the individually-commented
+    // 7zSTAR: uncommented for zstd encoder props (M2); the individually-commented
     // items just below stay disabled (no encoder field currently reads them).
     // kHash3Bits,          // VT_UI4
     // kHash2Bits,          // VT_UI4
@@ -165,7 +165,7 @@ namespace NCoderPropID
     kParamSelectMode,   // VT_UI4
     // kSearchLog,         // VT_UI4 The minimum slog is 1 and the maximum is 26
     // kTargetLen,         // VT_UI4 The minimum tlen is 0 and the maximum is 999.
-    // 7-ZSTar: M6a -- added for brotli encoder props (BrotliEncoder.cpp),
+    // 7zSTAR: M6a -- added for brotli encoder props (BrotliEncoder.cpp),
     // same precedent as the M2 zstd block above.
     kLong,              // VT_UI4 The minimum long is 10 (1KiB) and the maximum is 30 (1GiB) on x32 and 31 (2GiB) on x64
     kWindowLog,         // VT_UI4 The minimum long is 10 (1KiB) and the maximum is 30 (1GiB) on x32 and 31 (2GiB) on x64

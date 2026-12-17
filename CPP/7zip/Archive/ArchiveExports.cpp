@@ -14,7 +14,7 @@
 #include <assert.h>
 #endif
 
-// 7-ZSTar: 72->96 (M4). 64 official formats + zstd (M2) already used up to
+// 7zSTAR: 72->96 (M4). 64 official formats + zstd (M2) already used up to
 // 65/72; M4 adds the TarChain family (tar.zst, Id 0x20) which would have
 // overflowed the old limit. Keep headroom for M6's planned tar.{br,lz4,...}
 // siblings. Must stay in sync with the twin definition in
@@ -35,7 +35,7 @@ void RegisterArc(const CArcInfo *arcInfo) throw()
       g_DefaultArcIndex = g_NumArcs;
     g_Arcs[g_NumArcs++] = arcInfo;
   }
-  // 7-ZSTar: this was a silent drop (matching upstream's own "// else throw 1;"
+  // 7zSTAR: this was a silent drop (matching upstream's own "// else throw 1;"
   // comment) -- flag it loudly in debug builds instead of only via the CLI's
   // "7z i" format-count acceptance check. Release behavior (silent drop) is
   // unchanged: a shipped build must not crash just because some future

@@ -1,4 +1,4 @@
-// TarChainHandler.cpp -- 7-ZSTar: new file (M4)
+// TarChainHandler.cpp -- 7zSTAR: new file (M4)
 //
 // See TarChainHandler.h for the overall design. This file implements:
 //   - SetProperties(): routes each incoming property to either the internal
@@ -15,23 +15,23 @@
 #include "../../../Common/MyString.h"
 #include "../../../Common/MyVector.h"
 
-#include "../../../../C/CpuArch.h" // 7-ZSTar: M6b -- SetUi32() for the gzip footer
+#include "../../../../C/CpuArch.h" // 7zSTAR: M6b -- SetUi32() for the gzip footer
 
 #include "../../../Windows/Thread.h"
 
 #include "../../Common/StreamBinder.h"
-#include "../../Common/StreamUtils.h" // 7-ZSTar: M6b -- WriteStream() for the gzip header/footer
+#include "../../Common/StreamUtils.h" // 7zSTAR: M6b -- WriteStream() for the gzip header/footer
 
 #include "../../Compress/ZstdEncoder.h"
 #include "../../Compress/ZstdEncoderProps.h"
-#include "../../Compress/BZip2Encoder.h" // 7-ZSTar: M6b
-#include "../../Compress/DeflateEncoder.h" // 7-ZSTar: M6b
-#include "../../Compress/XzEncoder.h" // 7-ZSTar: M6b
+#include "../../Compress/BZip2Encoder.h" // 7zSTAR: M6b
+#include "../../Compress/DeflateEncoder.h" // 7zSTAR: M6b
+#include "../../Compress/XzEncoder.h" // 7zSTAR: M6b
 
-#include "../Common/InStreamWithCRC.h" // 7-ZSTar: M6b -- CSequentialInStreamWithCRC for the gzip footer
+#include "../Common/InStreamWithCRC.h" // 7zSTAR: M6b -- CSequentialInStreamWithCRC for the gzip footer
 
 #include "TarChainHandler.h"
-#include "TarChainCoderFactory.h" // 7-ZSTar: M6a -- see this header's comment for why
+#include "TarChainCoderFactory.h" // 7zSTAR: M6a -- see this header's comment for why
                                   // lz4/lz5/lizard/brotli go through factory functions
                                   // instead of #including their own EncoderXxx.h here
 
@@ -209,10 +209,10 @@ Z7_COM7F_IMF(CTarChainHandler::UpdateItems(ISequentialOutStream *outStream, UInt
   // ---- 1. build the coder for the configured codec ----
 
   CMyComPtr2_Create<ICompressCoder, NCompress::NZstd::CEncoder> zstdEncoder;
-  CMyComPtr<ICompressCoder> factoryEncoder;  // 7-ZSTar: M6a -- holds the result for
+  CMyComPtr<ICompressCoder> factoryEncoder;  // 7zSTAR: M6a -- holds the result for
                                               // whichever CreateTarChainCoder_Xxx() case runs
                                               // below (see TarChainCoderFactory.h)
-  // 7-ZSTar: M6b -- gzip/bzip2/xz are official-format encoders with no
+  // 7zSTAR: M6b -- gzip/bzip2/xz are official-format encoders with no
   // zstdmt-header collision risk (see TarChainCoderFactory.h's own comment
   // for the collision this sidesteps for lz4/lz5/lizard/brotli instead),
   // so these are constructed directly here just like zstdEncoder above.
@@ -221,7 +221,7 @@ Z7_COM7F_IMF(CTarChainHandler::UpdateItems(ISequentialOutStream *outStream, UInt
   CMyComPtr2_Create<ICompressCoder, NCompress::NDeflate::NEncoder::CCOMCoder> gzipEncoder;
   ICompressCoder *encoder = NULL;
 
-  // 7-ZSTar: M6b -- gzip is the one codec here whose *container* format
+  // 7zSTAR: M6b -- gzip is the one codec here whose *container* format
   // (not just its compressed payload) needs data only known after encoding
   // finishes: an 8-byte trailer (CRC32 + byte count of the *uncompressed*
   // tar stream, RFC 1952) written after the compressed body -- mirrors
@@ -236,7 +236,7 @@ Z7_COM7F_IMF(CTarChainHandler::UpdateItems(ISequentialOutStream *outStream, UInt
 
   switch (_codec)
   {
-    // 7-ZSTar: M6a -- lz4/lz5 (and lizard/brotli, added alongside their own
+    // 7zSTAR: M6a -- lz4/lz5 (and lizard/brotli, added alongside their own
     // ports) go through a factory function rather than being constructed
     // directly here: see TarChainCoderFactory.h for why (their C/zstdmt/
     // *-mt.h headers can't be #included together in this translation unit).
@@ -307,7 +307,7 @@ Z7_COM7F_IMF(CTarChainHandler::UpdateItems(ISequentialOutStream *outStream, UInt
       break;
     }
 
-    // 7-ZSTar: M6b -- bzip2/xz: the "BZh" signature and block CRCs (bzip2)
+    // 7zSTAR: M6b -- bzip2/xz: the "BZh" signature and block CRCs (bzip2)
     // / stream header, Index and footer (xz) are all written by the coder
     // itself as part of Code() -- exactly like zstd above, a single Code()
     // call over the whole tar stream is a complete, valid archive with no
@@ -365,7 +365,7 @@ Z7_COM7F_IMF(CTarChainHandler::UpdateItems(ISequentialOutStream *outStream, UInt
   CStreamBinder binder;
   RINOK(binder.Create_ReInit())
 
-  // 7-ZSTar: gzipCrcStream holds a reference to the pipe's read end
+  // 7zSTAR: gzipCrcStream holds a reference to the pipe's read end
   // (pipeIn, via SetStream below), and ~CBinderInStream calls back into
   // binder.CloseRead_CallOnce(). Locals are destroyed in reverse order of
   // declaration, so gzipCrcStream must be declared AFTER binder: it is then
@@ -382,7 +382,7 @@ Z7_COM7F_IMF(CTarChainHandler::UpdateItems(ISequentialOutStream *outStream, UInt
     binder.CreateStreams2(pipeIn, pipeOut);
     if (isGzip)
     {
-      // 7-ZSTar: M6b -- splice the CRC/size tracker between the pipe's
+      // 7zSTAR: M6b -- splice the CRC/size tracker between the pipe's
       // read end and the encoder, so gzipCrcStream ends up measuring
       // exactly the uncompressed tar bytes the encoder consumed (step 4
       // below reads GetCRC()/GetSize() back out of it after the thread

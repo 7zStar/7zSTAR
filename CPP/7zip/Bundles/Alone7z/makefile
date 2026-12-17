@@ -8,7 +8,7 @@ PROG = 7zr.exe
 # NO_ASM=1
 
 CFLAGS = $(CFLAGS) -DZ7_PROG_VARIANT_R
-# 7-ZSTar: M6b -- this "reduced" bundle does not link the Tar format handler
+# 7zSTAR: M6b -- this "reduced" bundle does not link the Tar format handler
 # at all (no TarHandler.obj/TarIn.obj/TarOut.obj/TarUpdate.obj below), so
 # RewindableDecodedStream_SniffTar() (used by LzmaHandler.cpp/XzHandler.cpp's
 # GetStream() to decide whether to auto-drill into a decoded stream) cannot

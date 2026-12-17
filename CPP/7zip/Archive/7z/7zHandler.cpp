@@ -219,13 +219,13 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
           GetStringForSizeValue(temp, pm.LzmaDic);
           s += temp;
         }
-        // 7-ZSTar: uncommented + extended to cover both registered zstd coder ids
+        // 7zSTAR: uncommented + extended to cover both registered zstd coder ids
         // (k_ZSTD = WinZip's 0x4015D, k_ZSTD_mcmilk = 0x4F71101; see 7zHeader.h).
         else if (id == k_ZSTD || id == k_ZSTD_mcmilk)
         {
           s += "ZSTD";
         }
-        // 7-ZSTar: M6a -- mcmilk-compatible coder ids (see 7zHeader.h). Fast
+        // 7zSTAR: M6a -- mcmilk-compatible coder ids (see 7zHeader.h). Fast
         // LZMA2 (FastLzma2Register.cpp) reuses k_LZMA2's id/decoder and isn't
         // distinguishable here from a standard LZMA2 stream (both decode
         // identically); it already prints as "LZMA2:..." via the k_LZMA2 case

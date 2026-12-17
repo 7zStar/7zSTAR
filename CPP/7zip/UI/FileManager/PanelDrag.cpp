@@ -76,10 +76,10 @@ static void Print_Point(const char *name, DWORD keyState, const POINTL &pt, DWOR
 #define kTempDirPrefix  FTEXT("7zE")
 
 // all versions: k_Format_7zip_SetTargetFolder format to transfer folder path from target to source
-static LPCTSTR const k_Format_7zip_SetTargetFolder = TEXT("7-ZSTar::SetTargetFolder");
+static LPCTSTR const k_Format_7zip_SetTargetFolder = TEXT("7zSTAR::SetTargetFolder");
 // new v23 formats:
-static LPCTSTR const k_Format_7zip_SetTransfer = TEXT("7-ZSTar::SetTransfer");
-static LPCTSTR const k_Format_7zip_GetTransfer = TEXT("7-ZSTar::GetTransfer");
+static LPCTSTR const k_Format_7zip_SetTransfer = TEXT("7zSTAR::SetTransfer");
+static LPCTSTR const k_Format_7zip_GetTransfer = TEXT("7zSTAR::GetTransfer");
 
 /*
   Win10: clipboard formats.

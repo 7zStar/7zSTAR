@@ -1,4 +1,4 @@
-// Lz5Decoder.h -- 7-ZSTar: new file (M6a)
+// Lz5Decoder.h -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2016 Tino Reichardt; see Lz4Decoder.h's
 // header comment. Include guard added.
@@ -66,7 +66,7 @@ public:
   UInt64 _processedOut;
   UInt32 _inputSize;
   UInt32 _numThreads;
-  // 7-ZSTar: see NeedsMoreInput()
+  // 7zSTAR: see NeedsMoreInput()
   bool _needMoreInput;
 
   HRESULT CodeSpec(ISequentialInStream *inStream, ISequentialOutStream *outStream, ICompressProgressInfo *progress);
@@ -89,7 +89,7 @@ public:
   Z7_COM7F_IMF(ReleaseInStream());
   UInt64 GetInputProcessedSize() const { return _processedIn; }
 #endif
-  // 7-ZSTar: true after CodeSpec() returned S_FALSE because the input
+  // 7zSTAR: true after CodeSpec() returned S_FALSE because the input
   // ended before the stream did (#564); the standalone handler reports
   // that as Unexpected end of data rather than Data Error.
   bool NeedsMoreInput() const { return _needMoreInput; }

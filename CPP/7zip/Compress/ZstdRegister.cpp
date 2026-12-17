@@ -1,4 +1,4 @@
-// ZstdRegister.cpp -- 7-ZSTar: new file (M2)
+// ZstdRegister.cpp -- 7zSTAR: new file (M2)
 //
 // Registers zstd as a *coder* usable inside container formats (.7z), via the
 // generic RegisterCodec.h / CreateCoder.h coder-ID lookup mechanism.
@@ -11,7 +11,7 @@
 // entries inside a .7z container was possible.
 //
 // Two coder IDs are registered (see CPP/7zip/Archive/7z/7zHeader.h) :
-//   0x4F71101 (k_ZSTD_mcmilk) : 7-ZSTar / mcmilk-compatible id -- decoder + encoder.
+//   0x4F71101 (k_ZSTD_mcmilk) : 7zSTAR / mcmilk-compatible id -- decoder + encoder.
 //   0x4015D   (k_ZSTD)        : WinZip zstd id -- decoder only for now (zstd
 //                                frames are self-describing and our decoder
 //                                ignores coder-properties content entirely, so

@@ -6,9 +6,9 @@
 
 #include "../FileManager/resourceGui.rc"
 
-MY_VERSION_INFO(MY_VFT_APP, "7-ZSTar GUI", "7zg", "7zg.exe")
+MY_VERSION_INFO(MY_VFT_APP, "7zSTAR GUI", "7zg", "7zg.exe")
 
-// 7-ZSTar: own application icon; upstream's FM.ico is left untouched.
+// 7zSTAR: own application icon; upstream's FM.ico is left untouched.
 IDI_ICON ICON "7zstar.ico"
 
 #ifndef UNDER_CE

@@ -36,13 +36,13 @@ void ShowHelpWindow(LPCSTR)
 #include "../../../Windows/DLL.h"
 #include "../../../Windows/FileFind.h"
 
-// 7-ZSTar: for MY_PROJECT_URL (see the fallback comment below)
+// 7zSTAR: for MY_PROJECT_URL (see the fallback comment below)
 #include "../../MyVersion.h"
 
 #define kHelpFileName "7-zip.chm"
 #define kHelpTopicPrefix "::/"
 
-/* 7-ZSTar: the packages ship upstream's 7-zip.chm next to the executable
+/* 7zSTAR: the packages ship upstream's 7-zip.chm next to the executable
    (vendored - see Help\UPSTREAM.md; the HTML it is compiled from exists only
    inside upstream's binary releases, not in DOC\ or anywhere else in the
    source tree). It can still be missing: someone copies just the .exe out of
@@ -57,7 +57,7 @@ void ShowHelpWindow(LPCSTR topicFile)
 {
   FString path = NWindows::NDLL::GetModuleDirPrefix();
   path += kHelpFileName;
-  // 7-ZSTar: no help file next to the executable -> online documentation.
+  // 7zSTAR: no help file next to the executable -> online documentation.
   if (!NWindows::NFile::NFind::DoesFileExist_FollowLink(path))
   {
     ::ShellExecute(NULL, NULL, kOnlineHelpURL, NULL, NULL, SW_SHOWNORMAL);

@@ -1,4 +1,4 @@
-// LizardEncoder.cpp -- 7-ZSTar: new file (M6a)
+// LizardEncoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2017 Tino Reichardt. _numThreads
 // defaults to NWindows::NSystem::GetNumberOfProcessors() (all cores),

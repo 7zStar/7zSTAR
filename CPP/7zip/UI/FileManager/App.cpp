@@ -26,7 +26,7 @@
 #include "MyLoadMenu.h"
 #include "RegistryUtils.h"
 #include "ViewSettings.h"
-#include "Toolbar7zstar.h" // 7-ZSTar: own toolbar art
+#include "Toolbar7zstar.h" // 7zSTAR: own toolbar art
 
 #include "PropertyNameRes.h"
 
@@ -165,7 +165,7 @@ static void CreateToolbar(HWND parent,
   // backward compatibility.
   toolBar.ButtonStructSize();
 
-  // 7-ZSTar: square art sized for the system DPI; upstream is 48x36 or 24x24.
+  // 7zSTAR: square art sized for the system DPI; upstream is 48x36 or 24x24.
   const int artSize = (int)ToolbarArt_Size(largeButtons);
   imageList.Create(artSize, artSize, ILC_MASK | ILC_COLOR32, 0, 0);
   toolBar.SetImageList(0, imageList);
@@ -236,7 +236,7 @@ static void AddButton(
     but.iString = (INT_PTR)(LPCWSTR)s;
 
   but.iBitmap = imageList.GetImageCount();
-  // 7-ZSTar: own toolbar art; upstream loads BitmapResID or Bitmap2ResID directly.
+  // 7zSTAR: own toolbar art; upstream loads BitmapResID or Bitmap2ResID directly.
   HBITMAP b = ToolbarArt_Load(g_hInstance, butInfo.BitmapResID, large);
   if (b)
   {
@@ -962,7 +962,7 @@ void CApp::RefreshTitle(bool always)
 {
   UString path = GetFocusedPanel()._currentFolderPrefix;
   if (path.IsEmpty())
-    path = "7-ZSTar"; // LangString(IDS_APP_TITLE);
+    path = "7zSTAR"; // LangString(IDS_APP_TITLE);
   if (!always && path == PrevTitle)
     return;
   PrevTitle = path;

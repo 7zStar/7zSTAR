@@ -1,4 +1,4 @@
-// FastLzma2Encoder.h -- 7-ZSTar: new file (M6a)
+// FastLzma2Encoder.h -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd, where this class (CFastEncoder) lives
 // directly inside the official Lzma2Encoder.h/.cpp (their own fork adds it

@@ -1,4 +1,4 @@
-// ZstdEncoderProps.h -- 7-ZSTar: new file (M2)
+// ZstdEncoderProps.h -- 7zSTAR: new file (M2)
 //
 // C-style zstd encoder properties, mirroring the naming/shape of the
 // still-commented "pre-embedded" stub API referenced from:
@@ -27,7 +27,7 @@ EXTERN_C_BEGIN
 #define MY_ZSTD_LEVEL_MAX        22
 #define MY_ZSTDMT_NBWORKERS_MAX  ((unsigned)(sizeof(void*) == 4 ? 64 : 256))
 
-// 7-ZSTar: same limit, "engine-internal" name -- this is the spelling the
+// 7zSTAR: same limit, "engine-internal" name -- this is the spelling the
 // (already-active, not commented) multithreading setup in ZstdHandler.cpp's
 // CHandler::UpdateItems() actually references; MY_ZSTDMT_NBWORKERS_MAX above
 // is the GUI-facing spelling used by the still-commented CompressDialog.cpp /

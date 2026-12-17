@@ -1,4 +1,4 @@
-// Lz4Decoder.cpp -- 7-ZSTar: new file (M6a)
+// Lz4Decoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2016 Tino Reichardt.
 
@@ -127,7 +127,7 @@ Z7_COM7F_IMF(CDecoder::SetOutStreamSize(const UInt64 * outSize))
 HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   ISequentialOutStream * outStream, ICompressProgressInfo * progress)
 {
-  _needMoreInput = false; // 7-ZSTar: see NeedsMoreInput()
+  _needMoreInput = false; // 7zSTAR: see NeedsMoreInput()
   LZ4MT_RdWr_t rdwr;
   size_t result;
   HRESULT res = S_OK;
@@ -157,7 +157,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   result = LZ4MT_decompressDCtx(ctx, &rdwr);
 
   /* 4) free resources */
-  // 7-ZSTar: free before the error check (mcmilk leaks the DCtx on the
+  // 7zSTAR: free before the error check (mcmilk leaks the DCtx on the
   // error returns; harmless there because E_ABORT meant "user canceled",
   // but our tar sniff aborts via E_ABORT on every open of a >=512B
   // non-tar file, which would leak one context per archive opened).
@@ -165,7 +165,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
   if (LZ4MT_isError(result)) {
     if (result == (size_t)-LZ4MT_error_canceled)
       return E_ABORT;
-    // 7-ZSTar: a stream that ends early (mcmilk #564, 3e1ea83) is S_FALSE,
+    // 7zSTAR: a stream that ends early (mcmilk #564, 3e1ea83) is S_FALSE,
     // the data-error result every caller already handles (see
     // BrotliDecoder.cpp), with NeedsMoreInput() set so the standalone
     // handler can say Unexpected end of data. mcmilk instead returns the
@@ -176,7 +176,7 @@ HRESULT CDecoder::CodeSpec(ISequentialInStream * inStream,
       _needMoreInput = true;
       return S_FALSE;
     }
-    // 7-ZSTar: the rest follows BrotliDecoder.cpp: bad input is S_FALSE,
+    // 7zSTAR: the rest follows BrotliDecoder.cpp: bad input is S_FALSE,
     // reported as Data Error instead of E_FAIL's "Unspecified error";
     // compression_library is the codec rejecting the input (mcmilk
     // 48a3721); frame_decompress is a frame that did not end where the

@@ -1,4 +1,4 @@
-// RewindableDecodedStream.cpp -- 7-ZSTar: new file (M5; generalized M6b)
+// RewindableDecodedStream.cpp -- 7zSTAR: new file (M5; generalized M6b)
 // See RewindableDecodedStream.h for the design.
 
 #include "StdAfx.h"
@@ -8,7 +8,7 @@
 #include "../../Common/StreamUtils.h"
 
 #ifndef Z7_NO_TAR_SNIFF
-#include "../Tar/TarIn.h" // 7-ZSTar: IsArc_Tar for RewindableDecodedStream_SniffTar()
+#include "../Tar/TarIn.h" // 7zSTAR: IsArc_Tar for RewindableDecodedStream_SniffTar()
 #endif
 
 #include "RewindableDecodedStream.h"
@@ -57,7 +57,7 @@ HRESULT RewindableDecodedStream_SniffTar(IInStream *decodedStream, bool &isTar)
   if (got == 512 && NArchive::NTar::IsArc_Tar(buf, got) == k_IsArc_Res_YES)
     isTar = true;
 #endif
-  // 7-ZSTar: M6b -- Z7_NO_TAR_SNIFF builds (bundles that never register the
+  // 7zSTAR: M6b -- Z7_NO_TAR_SNIFF builds (bundles that never register the
   // Tar format at all -- see Alone7z/makefile) skip the read above entirely
   // and report "not a tar" unconditionally: correct, since no drill-down
   // could ever succeed there regardless (no Tar handler to recognize the
@@ -85,7 +85,7 @@ HRESULT CRewindableDecodedStream::Init(IInStream *packedStream, UInt64 startPos,
   _totalSize = 0;
   _skipBuf.Alloc(kSkipBufSize);
 
-  // 7-ZSTar: M6b fix (independent review Finding 1) -- ownership transfers
+  // 7zSTAR: M6b fix (independent review Finding 1) -- ownership transfers
   // right away, before anything below can fail, so a failed Init() (the
   // SetInStream() call at the end) still leaves the continuation object
   // owned by (and eventually deleted by) *this*, not leaked. delete any
@@ -103,7 +103,7 @@ HRESULT CRewindableDecodedStream::Init(IInStream *packedStream, UInt64 startPos,
 }
 
 
-// 7-ZSTar: M6b fix (independent review Finding 1) -- thin wrapper so
+// 7zSTAR: M6b fix (independent review Finding 1) -- thin wrapper so
 // SkipDecode()/Read() don't each need their own NULL check.
 HRESULT CRewindableDecodedStream::TryContinueToNextMember(bool &hasNext)
 {
@@ -157,7 +157,7 @@ HRESULT CRewindableDecodedStream::SkipDecode(UInt64 count)
       count -= processed;
       continue;
     }
-    // 7-ZSTar: M6b fix (independent review Finding 1) -- processed == 0:
+    // 7zSTAR: M6b fix (independent review Finding 1) -- processed == 0:
     // this member reports it's out of data. For a multi-member format
     // (gzip, lzma-alone), that's only the *current* member ending, not
     // necessarily the whole logical stream -- give the continuation (if
@@ -232,7 +232,7 @@ Z7_COM7F_IMF(CRewindableDecodedStream::Read(void *data, UInt32 size, UInt32 *pro
     return S_OK;
   }
 
-  // 7-ZSTar: M6b fix (independent review Finding 1) -- loop instead of a
+  // 7zSTAR: M6b fix (independent review Finding 1) -- loop instead of a
   // single Read() call: a multi-member format's decoder reporting 0
   // processed bytes (S_OK) might only mean the *current* member ended, not
   // the whole logical stream -- see TryContinueToNextMember(). Every branch

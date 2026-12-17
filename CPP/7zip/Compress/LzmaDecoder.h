@@ -107,7 +107,7 @@ public:
         LZMA_STATUS_MAYBE_FINISHED_WITHOUT_MARK);
   }
 
-  // 7-ZSTar: M6b fix (independent review Finding 1) -- see
+  // 7zSTAR: M6b fix (independent review Finding 1) -- see
   // DeflateDecoder.h's CCoder::PrepareNextMember() (twin fix) for the full
   // rationale; same reasoning applies here with LZMA's own _inBuf/_inPos/
   // _inLim buffered input standing in for deflate's m_InBitStream. Exposes

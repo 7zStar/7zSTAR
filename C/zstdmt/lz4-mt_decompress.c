@@ -246,7 +246,7 @@ static size_t pt_read(LZ4MT_DCtx * ctx, LZ4MT_Buffer * in, size_t * frame)
 	/* read new inputsize */
 	{
 		size_t toRead = MEM_readLE32((unsigned char *)hdr.buf + 8);
-		/* 7-ZSTar: bound the compressed frame size before allocating
+		/* 7zSTAR: bound the compressed frame size before allocating
 		   it; see MT_FRAME_CSIZE_MAX in memmt.h. */
 		if (toRead > MT_FRAME_CSIZE_MAX) {
 			result = ERROR(data_error);
@@ -254,7 +254,7 @@ static size_t pt_read(LZ4MT_DCtx * ctx, LZ4MT_Buffer * in, size_t * frame)
 		}
 		if (in->allocated < toRead) {
 			/* need bigger input buffer */
-			/* 7-ZSTar: realloc() leaves the old block allocated
+			/* 7zSTAR: realloc() leaves the old block allocated
 			   when it fails, so assigning its result straight back
 			   both loses that block and leaves in->allocated
 			   describing a buffer that is now NULL -- the next
@@ -359,7 +359,7 @@ static void *pt_decompress(void *arg)
 			/* get frame size for output buffer */
 			unsigned char *src = (unsigned char *)in->buf + 6;
 			U64 contentSize;
-			/* 7-ZSTar: +6 holds the content size only when the FLG
+			/* 7zSTAR: +6 holds the content size only when the FLG
 			   byte at +4 has its Content Size bit (bit 3) set (LZ4
 			   frame format, "Frame Descriptor"; lz5 and lizard frames
 			   use the same layout), and it is bounded before it is
@@ -378,7 +378,7 @@ static void *pt_decompress(void *arg)
 		}
 
 		if (out->allocated < out->size) {
-			/* 7-ZSTar: same realloc() handling as in pt_read()
+			/* 7zSTAR: same realloc() handling as in pt_read()
 			   above, and here it is not only a leak -- this buffer
 			   belongs to a writelist entry that goes straight back
 			   on the free list via error_lock, so leaving
@@ -552,7 +552,7 @@ size_t LZ4MT_decompressDCtx(LZ4MT_DCtx * ctx, LZ4MT_RdWr_t * rdwr)
 	LZ4MT_Buffer *in;
 	void *retval_of_thread = 0;
 
-	/* 7-ZSTar: the NULL check has to come before the initializers below,
+	/* 7zSTAR: the NULL check has to come before the initializers below,
 	   which read ctx->cwork and so dereference ctx -- a NULL ctx crashed
 	   here instead of returning the error this check exists to return.
 	   Not in any upstream PR yet; same shape in all four siblings. */

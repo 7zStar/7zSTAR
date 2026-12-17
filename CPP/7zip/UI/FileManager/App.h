@@ -253,7 +253,7 @@ public:
     if (mask & ((UInt32)1 << 31))
     {
       ShowButtonsLables = !g_IsSmallScreen;
-      LargeButtons = !g_IsSmallScreen; // 7-ZSTar: upstream defaults to small buttons
+      LargeButtons = !g_IsSmallScreen; // 7zSTAR: upstream defaults to small buttons
       ShowStandardToolbar = ShowArchiveToolbar = true;
     }
     else

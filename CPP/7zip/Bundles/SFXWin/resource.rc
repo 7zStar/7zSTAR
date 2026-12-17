@@ -10,12 +10,12 @@ MY_VERSION_INFO_APP("7z SFX", "7z.sfx")
 #define xc 240
 #define yc 64
 
-// 7-ZSTar: the produced .exe is what an end user sees, so it carries the
+// 7zSTAR: the produced .exe is what an end user sees, so it carries the
 // application icon. Upstream's SFXWin/7z.ico is left untouched.
 IDI_ICON ICON "../../UI/FileManager/7zstar.ico"
 
 IDD_EXTRACT  DIALOG  0, 0, xs, ys  MY_MODAL_DIALOG_STYLE  MY_FONT
-CAPTION "7-ZSTar self-extracting archive"
+CAPTION "7zSTAR self-extracting archive"
 BEGIN
   LTEXT          "E&xtract to:", IDT_EXTRACT_EXTRACT_TO, m, m, xc, 8
   EDITTEXT       IDC_EXTRACT_PATH, m, 21, xc - bxsDots - 12, 14, ES_AUTOHSCROLL
@@ -30,7 +30,7 @@ END
 #define xc 144
 
 IDD_EXTRACT_2  DIALOG  0, 0, xs, ys  MY_MODAL_DIALOG_STYLE  MY_FONT
-CAPTION "7-ZSTar self-extracting archive"
+CAPTION "7zSTAR self-extracting archive"
 BEGIN
   LTEXT          "E&xtract to:", IDT_EXTRACT_EXTRACT_TO, m, m, xc - bxsDots - 12, 8
   EDITTEXT       IDC_EXTRACT_PATH, m, m + bys + 4, xc, 14, ES_AUTOHSCROLL

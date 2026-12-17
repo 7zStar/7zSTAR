@@ -253,7 +253,7 @@ Z7_COMWF_B CZipContextMenu::Initialize(LPCITEMIDLIST pidlFolder, LPDATAOBJECT da
 /////////////////////////////
 // IContextMenu
 
-// 7-ZSTar: own verb prefix (upstream: "SevenZip"). With official 7-Zip
+// 7zSTAR: own verb prefix (upstream: "SevenZip"). With official 7-Zip
 // installed too, Explorer showed only one of the two submenus - the handler
 // whose ContextMenuHandlers key sorts first - while both verbs were equal.
 static LPCSTR const kMainVerb = "SevenZSTar";
@@ -280,7 +280,7 @@ static const CContextMenuCommand g_Commands[] =
   CMD_REC( kTest,        "Test",        IDS_CONTEXT_TEST),
   CMD_REC( kCompress,           "Compress",           IDS_CONTEXT_COMPRESS),
   CMD_REC( kCompressEmail,      "CompressEmail",      IDS_CONTEXT_COMPRESS_EMAIL),
-  CMD_REC( kCompressToTarZst,   "CompressToTarZst",   IDS_CONTEXT_COMPRESS_TO), // 7-ZSTar: tar.zst item
+  CMD_REC( kCompressToTarZst,   "CompressToTarZst",   IDS_CONTEXT_COMPRESS_TO), // 7zSTAR: tar.zst item
   CMD_REC( kCompressTo7z,       "CompressTo7z",       IDS_CONTEXT_COMPRESS_TO),
   CMD_REC( kCompressTo7zEmail,  "CompressTo7zEmail",  IDS_CONTEXT_COMPRESS_TO_EMAIL),
   CMD_REC( kCompressToZip,      "CompressToZip",      IDS_CONTEXT_COMPRESS_TO),
@@ -448,7 +448,7 @@ static bool IsItArcExt(const UString &ext)
   return false;
 }
 
-// 7-ZSTar: M6b -- full-form extensions of every single-file compressor
+// 7zSTAR: M6b -- full-form extensions of every single-file compressor
 // format this project mounts one-step tar drill-down on (kpidMainSubfile;
 // see RewindableDecodedStream.h and each Xxx Handler.cpp's own GetStream()).
 // Used below so "foo.tar.gz" strips to "foo\", not "foo.tar\", matching
@@ -506,7 +506,7 @@ UString GetSubFolderNameForExtract(const UString &arcName)
           (  ext2.IsEqualTo_Ascii_NoCase("part001")
           || ext2.IsEqualTo_Ascii_NoCase("part01")
           || ext2.IsEqualTo_Ascii_NoCase("part1")))
-        // 7-ZSTar: M6b -- "foo.tar.<ext>" (full-form compressor extension
+        // 7zSTAR: M6b -- "foo.tar.<ext>" (full-form compressor extension
         // stacked on ".tar") strips both levels, matching one-step
         // extraction's actual output folder ("foo\", not "foo.tar\").
         || (ext2.IsEqualTo_Ascii_NoCase("tar") && IsItTarCompressExt(ext)))
@@ -838,7 +838,7 @@ Z7_COMWF_B CZipContextMenu::QueryContextMenu(HMENU hMenu, UINT indexMenu,
 
   ODS("### 150")
 
-  if (_fileNames.Size() > 0 && currentCommandID + 11 <= commandIDLast) // 7-ZSTar: +1 for the tar.zst item (upstream: 10)
+  if (_fileNames.Size() > 0 && currentCommandID + 11 <= commandIDLast) // 7zSTAR: +1 for the tar.zst item (upstream: 10)
   {
     ODS("### needExtract list START")
     const bool needExtendedVerbs = ((flags & Z7_WIN_CMF_EXTENDEDVERBS) != 0);
@@ -958,7 +958,7 @@ Z7_COMWF_B CZipContextMenu::QueryContextMenu(HMENU hMenu, UINT indexMenu,
     arcName_zip += ".zip";
     UString arcName_zip_Show = arcName_Show;
     arcName_zip_Show += ".zip";
-    // 7-ZSTar: name for the one-step tar.zst item
+    // 7zSTAR: name for the one-step tar.zst item
     UString arcName_tzst = arcName;
     arcName_tzst += ".tar.zst";
     UString arcName_tzst_Show = arcName_Show;
@@ -989,7 +989,7 @@ Z7_COMWF_B CZipContextMenu::QueryContextMenu(HMENU hMenu, UINT indexMenu,
     }
     #endif
 
-    // 7-ZSTar: CompressToTarZst, the same as the 7z block below
+    // 7zSTAR: CompressToTarZst, the same as the 7z block below
     if (contextMenuFlags & NContextMenuFlags::kCompressToTarZst &&
         !arcName_tzst.IsEqualTo_NoCase(fs2us(fi0.Name)))
     {
@@ -1085,7 +1085,7 @@ Z7_COMWF_B CZipContextMenu::QueryContextMenu(HMENU hMenu, UINT indexMenu,
     CMenu menu;
     menu.Attach(hMenu);
     menuDestroyer.Disable();
-    MyAddSubMenu(_commandMap, kMainVerb, menu, indexMenu++, currentCommandID++, (UString)"7-ZSTar",
+    MyAddSubMenu(_commandMap, kMainVerb, menu, indexMenu++, currentCommandID++, (UString)"7zSTAR",
         popupMenu, // popupMenu.Detach(),
         bitmap);
   }
@@ -1366,7 +1366,7 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
       }
       case kCompress:
       case kCompressEmail:
-      case kCompressToTarZst: // 7-ZSTar: tar.zst item
+      case kCompressToTarZst: // 7zSTAR: tar.zst item
       case kCompressTo7z:
       case kCompressTo7zEmail:
       case kCompressToZip:
@@ -1389,7 +1389,7 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
               cmdID == kCompressToZip ||
               cmdID == kCompressToZipEmail)
             postfix = ".zip";
-          else if (cmdID == kCompressToTarZst) // 7-ZSTar: tar.zst item
+          else if (cmdID == kCompressToTarZst) // 7zSTAR: tar.zst item
             postfix = ".tar.zst";
           if (postfix)
             arcName += postfix;
@@ -1715,10 +1715,10 @@ Z7_COMWF_B CZipExplorerCommand::GetTitle(IShellItemArray *psiItemArray, LPWSTR *
   if (IsRoot)
   {
     LoadItems(psiItemArray);
-    name = "7-ZSTar"; //  "New"
+    name = "7zSTAR"; //  "New"
   }
   else
-    name = "7-ZSTar item";
+    name = "7zSTAR item";
   
   if (!_commandMap_Cur.IsEmpty())
   {

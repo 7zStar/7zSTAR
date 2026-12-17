@@ -1,4 +1,4 @@
-// Lz4Register.cpp -- 7-ZSTar: new file (M6a)
+// Lz4Register.cpp -- 7zSTAR: new file (M6a)
 //
 // Coder id 0x4F71104 matches mcmilk/7-Zip-zstd's own Lz4Register.cpp (C)
 // 2016 Tino Reichardt, so .7z archives written by mcmilk with -m0=lz4

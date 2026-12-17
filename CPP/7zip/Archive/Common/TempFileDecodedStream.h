@@ -1,4 +1,4 @@
-// TempFileDecodedStream.h -- 7-ZSTar: new file (M6b)
+// TempFileDecodedStream.h -- 7zSTAR: new file (M6b)
 //
 // CTempFileDecodedStream: for coders that only support "push" mode
 // (ICompressCoder::Code(inStream, outStream, ...), no pull-mode
@@ -87,7 +87,7 @@ public:
 };
 
 
-// 7-ZSTar: M6b fix (independent review Finding 2) -- every one of this
+// 7zSTAR: M6b fix (independent review Finding 2) -- every one of this
 // file's five callers (ZHandler.cpp, BrotliHandler.cpp, Lz4Handler.cpp,
 // Lz5Handler.cpp, LizardHandler.cpp) used to call CTempFileDecodedStream::
 // Init() -- a full, synchronous, unbounded decode to a temp file -- *before*

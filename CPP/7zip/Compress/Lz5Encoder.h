@@ -1,4 +1,4 @@
-// Lz5Encoder.h -- 7-ZSTar: new file (M6a)
+// Lz5Encoder.h -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2016 Tino Reichardt; see Lz4Encoder.h's
 // header comment (same style, same era, near-identical wrapper -- lz5 is

@@ -1,8 +1,8 @@
-// TarChainRegister.cpp -- 7-ZSTar: new file (M4)
+// TarChainRegister.cpp -- 7zSTAR: new file (M4)
 //
 // Registers "tar.zst" as its own archive format. See TarChainHandler.h for
 // the composite out-archive handler itself and for why CStubInArchive
-// exists, and CPP/7zip/Guid.txt for the Byte Id registry entry (7-ZSTar
+// exists, and CPP/7zip/Guid.txt for the Byte Id registry entry (7zSTAR
 // reserves 0x20-0x2F for this TarChain format family).
 //
 // REGISTER_ARC_IO (RegisterArc.h) can't be used here: it hardcodes a
@@ -106,7 +106,7 @@ static IOutArchive *CreateArcOut_TarZst() { return new CTarChainHandler(kCodec_Z
 static IInArchive *CreateArc_TarBr() { return new CStubInArchive(); }
 static IOutArchive *CreateArcOut_TarBr() { return new CTarChainHandler(kCodec_Brotli); }
 
-// 7-ZSTar: M6a -- tar.lz4 sibling (see TarChainHandler.h's ETarChainCodec
+// 7zSTAR: M6a -- tar.lz4 sibling (see TarChainHandler.h's ETarChainCodec
 // and this file's header comment for the "one CreateArc*/CreateArcOut* pair
 // per family member" shape this was built for).
 static IInArchive *CreateArc_TarLz4() { return new CStubInArchive(); }
@@ -118,7 +118,7 @@ static IOutArchive *CreateArcOut_TarLz5() { return new CTarChainHandler(kCodec_L
 static IInArchive *CreateArc_TarLiz() { return new CStubInArchive(); }
 static IOutArchive *CreateArcOut_TarLiz() { return new CTarChainHandler(kCodec_Lizard); }
 
-// 7-ZSTar: M6b -- tar.gz/tar.bz2/tar.xz (official-format encoders; see
+// 7zSTAR: M6b -- tar.gz/tar.bz2/tar.xz (official-format encoders; see
 // TarChainHandler.h's ETarChainCodec comment for why tar.lzma has no
 // sibling here).
 static IInArchive *CreateArc_TarGz() { return new CStubInArchive(); }
@@ -130,7 +130,7 @@ static IOutArchive *CreateArcOut_TarBz2() { return new CTarChainHandler(kCodec_B
 static IInArchive *CreateArc_TarXz() { return new CStubInArchive(); }
 static IOutArchive *CreateArcOut_TarXz() { return new CTarChainHandler(kCodec_Xz); }
 
-// 7-ZSTar reserves Byte Id 0x20-0x2F for the TarChain format family (see
+// 7zSTAR reserves Byte Id 0x20-0x2F for the TarChain format family (see
 // CPP/7zip/Guid.txt); tar.zst is the first (M4). M6a adds tar.br=0x21,
 // tar.lz4=0x22, tar.lz5=0x23, tar.liz=0x24 (task-specified allocation; note
 // this is the *archive-format* Byte Id namespace -- CArcInfo::Id, distinct
@@ -188,7 +188,7 @@ static const CArcInfo g_ArcInfo_TarZst =
 struct CRegisterTarChain_TarZst { CRegisterTarChain_TarZst() { RegisterArc(&g_ArcInfo_TarZst); } };
 static CRegisterTarChain_TarZst g_RegisterTarChain_TarZst;
 
-// 7-ZSTar: M6a -- tar.br.
+// 7zSTAR: M6a -- tar.br.
 static const CArcInfo g_ArcInfo_TarBr =
 {
   NArcInfoFlags::kByExtOnlyOpen
@@ -215,7 +215,7 @@ static const CArcInfo g_ArcInfo_TarBr =
 struct CRegisterTarChain_TarBr { CRegisterTarChain_TarBr() { RegisterArc(&g_ArcInfo_TarBr); } };
 static CRegisterTarChain_TarBr g_RegisterTarChain_TarBr;
 
-// 7-ZSTar: M6a -- tar.lz4. Same rationale as g_ArcInfo_TarZst for every
+// 7zSTAR: M6a -- tar.lz4. Same rationale as g_ArcInfo_TarZst for every
 // field except Id/Name/Ext (see that struct's comments); one-step
 // extraction (kpidMainSubfile) is M6b for this family member too, same as
 // Lz4Handler.cpp's own standalone ".lz4" format.
@@ -245,7 +245,7 @@ static const CArcInfo g_ArcInfo_TarLz4 =
 struct CRegisterTarChain_TarLz4 { CRegisterTarChain_TarLz4() { RegisterArc(&g_ArcInfo_TarLz4); } };
 static CRegisterTarChain_TarLz4 g_RegisterTarChain_TarLz4;
 
-// 7-ZSTar: M6a -- tar.lz5.
+// 7zSTAR: M6a -- tar.lz5.
 static const CArcInfo g_ArcInfo_TarLz5 =
 {
   NArcInfoFlags::kByExtOnlyOpen
@@ -272,7 +272,7 @@ static const CArcInfo g_ArcInfo_TarLz5 =
 struct CRegisterTarChain_TarLz5 { CRegisterTarChain_TarLz5() { RegisterArc(&g_ArcInfo_TarLz5); } };
 static CRegisterTarChain_TarLz5 g_RegisterTarChain_TarLz5;
 
-// 7-ZSTar: M6a -- tar.liz.
+// 7zSTAR: M6a -- tar.liz.
 static const CArcInfo g_ArcInfo_TarLiz =
 {
   NArcInfoFlags::kByExtOnlyOpen
@@ -299,7 +299,7 @@ static const CArcInfo g_ArcInfo_TarLiz =
 struct CRegisterTarChain_TarLiz { CRegisterTarChain_TarLiz() { RegisterArc(&g_ArcInfo_TarLiz); } };
 static CRegisterTarChain_TarLiz g_RegisterTarChain_TarLiz;
 
-// 7-ZSTar: M6b -- tar.gz. Same rationale as g_ArcInfo_TarZst for every
+// 7zSTAR: M6b -- tar.gz. Same rationale as g_ArcInfo_TarZst for every
 // field except Id/Name/Ext (see that struct's comments).
 static const CArcInfo g_ArcInfo_TarGz =
 {
@@ -331,7 +331,7 @@ static const CArcInfo g_ArcInfo_TarGz =
 struct CRegisterTarChain_TarGz { CRegisterTarChain_TarGz() { RegisterArc(&g_ArcInfo_TarGz); } };
 static CRegisterTarChain_TarGz g_RegisterTarChain_TarGz;
 
-// 7-ZSTar: M6b -- tar.bz2.
+// 7zSTAR: M6b -- tar.bz2.
 static const CArcInfo g_ArcInfo_TarBz2 =
 {
   NArcInfoFlags::kByExtOnlyOpen
@@ -358,7 +358,7 @@ static const CArcInfo g_ArcInfo_TarBz2 =
 struct CRegisterTarChain_TarBz2 { CRegisterTarChain_TarBz2() { RegisterArc(&g_ArcInfo_TarBz2); } };
 static CRegisterTarChain_TarBz2 g_RegisterTarChain_TarBz2;
 
-// 7-ZSTar: M6b -- tar.xz.
+// 7zSTAR: M6b -- tar.xz.
 static const CArcInfo g_ArcInfo_TarXz =
 {
   NArcInfoFlags::kByExtOnlyOpen

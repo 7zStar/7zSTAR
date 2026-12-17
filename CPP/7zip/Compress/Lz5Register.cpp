@@ -1,4 +1,4 @@
-// Lz5Register.cpp -- 7-ZSTar: new file (M6a)
+// Lz5Register.cpp -- 7zSTAR: new file (M6a)
 //
 // Coder id 0x4F71105 matches mcmilk/7-Zip-zstd's own Lz5Register.cpp (C)
 // 2016 Tino Reichardt.

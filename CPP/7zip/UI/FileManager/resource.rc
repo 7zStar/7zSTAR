@@ -2,7 +2,7 @@
 #include "../../GuiCommon.rc"
 #include "resource.h"
 
-MY_VERSION_INFO_APP("7-ZSTar File Manager", "7zFM")
+MY_VERSION_INFO_APP("7zSTAR File Manager", "7zFM")
 
 IDR_ACCELERATOR1 ACCELERATORS
 BEGIN
@@ -156,21 +156,21 @@ BEGIN
     MENUITEM "&Contents...\tF1",            IDM_HELP_CONTENTS
   #endif
     MY_MENUITEM_SEPARATOR
-  MENUITEM "&About 7-ZSTar...",               IDM_ABOUT
+  MENUITEM "&About 7zSTAR...",               IDM_ABOUT
   END
 END
 
 
-// 7-ZSTar: own application icon; upstream's FM.ico is left untouched.
+// 7zSTAR: own application icon; upstream's FM.ico is left untouched.
 IDI_ICON  ICON  "../../UI/FileManager/7zstar.ico"
 
 #ifndef UNDER_CE
 1  24  MOVEABLE PURE   "../../UI/FileManager/7zFM.exe.manifest"
 #endif
 
-// 7-ZSTar: own toolbar art in several sizes; upstream's bitmaps stay out of the binary.
+// 7zSTAR: own toolbar art in several sizes; upstream's bitmaps stay out of the binary.
 #include "../../UI/FileManager/7zstar/toolbar.rc"
-#if 0 // 7-ZSTar: upstream bitmaps, replaced by 7zstar/toolbar.rc
+#if 0 // 7zSTAR: upstream bitmaps, replaced by 7zstar/toolbar.rc
 IDB_ADD        BITMAP  "../../UI/FileManager/Add.bmp"
 IDB_EXTRACT    BITMAP  "../../UI/FileManager/Extract.bmp"
 IDB_TEST       BITMAP  "../../UI/FileManager/Test.bmp"
@@ -185,7 +185,7 @@ IDB_COPY2      BITMAP  "../../UI/FileManager/Copy2.bmp"
 IDB_MOVE2      BITMAP  "../../UI/FileManager/Move2.bmp"
 IDB_DELETE2    BITMAP  "../../UI/FileManager/Delete2.bmp"
 IDB_INFO2      BITMAP  "../../UI/FileManager/Info2.bmp"
-#endif // 7-ZSTar: end of upstream bitmaps
+#endif // 7zSTAR: end of upstream bitmaps
 
 
 STRINGTABLE

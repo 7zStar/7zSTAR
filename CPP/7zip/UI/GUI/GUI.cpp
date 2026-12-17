@@ -99,7 +99,7 @@ DECLARE_AND_SET_CLIENT_VERSION_VAR
 static void ErrorMessage(LPCWSTR message)
 {
   if (!g_DisableUserQuestions)
-    MessageBoxW(NULL, message, L"7-ZSTar", MB_ICONERROR | MB_OK);
+    MessageBoxW(NULL, message, L"7zSTAR", MB_ICONERROR | MB_OK);
 }
 
 static void ErrorMessage(const char *s)
@@ -112,7 +112,7 @@ static void ErrorLangMessage(UINT resourceID)
   ErrorMessage(LangString(resourceID));
 }
 
-static const char * const kNoFormats = "7-ZSTar cannot find the code that works with archives.";
+static const char * const kNoFormats = "7zSTAR cannot find the code that works with archives.";
 
 static int ShowMemErrorMessage()
 {
@@ -145,7 +145,7 @@ static int Main2()
   #endif
   if (commandStrings.Size() == 0)
   {
-    MessageBoxW(NULL, L"Specify command", L"7-ZSTar", 0);
+    MessageBoxW(NULL, L"Specify command", L"7zSTAR", 0);
     return 0;
   }
 
@@ -180,7 +180,7 @@ static int Main2()
     if (!s.IsEmpty())
     {
       if (!g_DisableUserQuestions)
-        MessageBoxW(NULL, s, L"7-ZSTar", MB_ICONERROR);
+        MessageBoxW(NULL, s, L"7zSTAR", MB_ICONERROR);
     }
   }
   #endif
@@ -195,7 +195,7 @@ static int Main2()
     #ifdef Z7_EXTERNAL_CODECS
     if (!codecs->MainDll_ErrorPath.IsEmpty())
     {
-      UString s ("7-ZSTar cannot load module: ");
+      UString s ("7zSTAR cannot load module: ");
       s += fs2us(codecs->MainDll_ErrorPath);
       throw s;
     }

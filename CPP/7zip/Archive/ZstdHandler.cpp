@@ -3,7 +3,7 @@
 #include "StdAfx.h"
 
 // #define Z7_USE_ZSTD_ORIG_DECODER
-#define Z7_USE_ZSTD_COMPRESSION // 7-ZSTar: enabled (M2)
+#define Z7_USE_ZSTD_COMPRESSION // 7zSTAR: enabled (M2)
 
 #include "../../Common/ComTry.h"
 
@@ -26,7 +26,7 @@
 
 #include "Common/DummyOutStream.h"
 
-#include "Common/RewindableDecodedStream.h" // 7-ZSTar: M5; generalized M6b
+#include "Common/RewindableDecodedStream.h" // 7zSTAR: M5; generalized M6b
 
 #include "../../../C/CpuArch.h"
 
@@ -114,7 +114,7 @@ class CHandler Z7_final:
   public IInArchive,
   public IArchiveOpenSeq,
   public ISetProperties,
-  public IInArchiveGetStream, // 7-ZSTar: M5 -- kpidMainSubfile auto-drill-down (see GetStream())
+  public IInArchiveGetStream, // 7zSTAR: M5 -- kpidMainSubfile auto-drill-down (see GetStream())
 #ifdef Z7_USE_ZSTD_COMPRESSION
   public IOutArchive,
 #endif
@@ -151,7 +151,7 @@ class CHandler Z7_final:
   
   bool _parseMode;
   bool _disableHash;
-  bool _subStreamHandedOut; // 7-ZSTar: M5 review -- GetStream() guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M5 review -- GetStream() guard, see there
   // bool _smallMode;
 
   UInt64 _phySize;
@@ -172,7 +172,7 @@ public:
   CHandler():
     _parseMode(false),
     _disableHash(false),
-    _subStreamHandedOut(false) // 7-ZSTar
+    _subStreamHandedOut(false) // 7zSTAR
     // _smallMode(false)
     {}
 };
@@ -379,7 +379,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
       break;
     }
 
-    // 7-ZSTar: M5 -- advertise the decoded tar-in-zstd view so
+    // 7zSTAR: M5 -- advertise the decoded tar-in-zstd view so
     // CArchiveLink::Open()'s kpidMainSubfile auto-drill-down
     // (CPP/7zip/UI/Common/OpenArchive.cpp) opens straight into it instead
     // of stopping at the raw .tar.zst layer. Only meaningful in seekable
@@ -761,7 +761,7 @@ Z7_COM7F_IMF(CHandler::OpenSeq(ISequentialInStream *stream))
 Z7_COM7F_IMF(CHandler::Close())
 {
   _isArc = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M5 review -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M5 review -- re-arm GetStream() guard
   _needSeekToStart = false;
   // _dataAfterEnd = false;
   // _needMoreInput = false;
@@ -785,7 +785,7 @@ Z7_COM7F_IMF(CHandler::Close())
 }
 
 
-// 7-ZSTar: M5 -- opening a non-tar .zst costs one decoded 512-byte block
+// 7zSTAR: M5 -- opening a non-tar .zst costs one decoded 512-byte block
 // here (tar sniff) and nothing more; tar content pays the usual multi-pass
 // decode cost of the seekable view (GetSize pass + tar header pass + data).
 // Backs the kpidMainSubfile auto-drill-down (see
@@ -812,7 +812,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
   if (_subStreamHandedOut)
     return S_FALSE;
 
-  // 7-ZSTar: M6b -- decoder object + pull-interface setup now lives here
+  // 7zSTAR: M6b -- decoder object + pull-interface setup now lives here
   // (the generic CRewindableDecodedStream no longer hard-codes the zstd
   // decoder type; see RewindableDecodedStream.h).
   CMyComPtr2_Create<ISequentialInStream, NCompress::NZstd::CDecoder> decoder;
@@ -1215,7 +1215,7 @@ Z7_COM7F_IMF(CHandler::UpdateItems(ISequentialOutStream *outStream, UInt32 numIt
 #define CreateArcOut NULL
 #endif
 
-// 7-ZSTar: the "zstd2"/0xe+1 vs "zstd"/0xe split (previously selected via
+// 7zSTAR: the "zstd2"/0xe+1 vs "zstd"/0xe split (previously selected via
 // Z7_USE_ZSTD_COMPRESSION) is gone -- always register as "zstd"/0xe now, with
 // or without compression support, so LoadCodecs.h:Is_Zstd()'s name compare
 // (and any GUI special-casing keyed off it) keeps working either way.

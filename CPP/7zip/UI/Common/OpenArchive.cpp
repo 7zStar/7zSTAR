@@ -3636,7 +3636,7 @@ static bool ParseType(CCodecs &codecs, const UString &s, COpenType &type)
 bool ParseOpenTypes(CCodecs &codecs, const UString &s, CObjectVector<COpenType> &types)
 {
   types.Clear();
-  // 7-ZSTar: composite format names contain '.' (e.g. "tar.zst"). Try the
+  // 7zSTAR: composite format names contain '.' (e.g. "tar.zst"). Try the
   // whole string as one type first; fall back to upstream's dot-separated
   // type-chain syntax. No upstream behavior changes: a dotted string that
   // matches a whole format name never parsed as a chain before (its

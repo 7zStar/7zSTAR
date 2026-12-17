@@ -89,9 +89,9 @@ patches:  NOT pristine any more -- do not re-vendor this directory by
                                 lz4's loop shape.
                                 lz5/lizard -mt_decompress.c
 
-          (c) 7-ZSTar ONLY -- these will NOT arrive via any upstream merge.
-              Each carries a `7-ZSTar:` comment at the site, so
-              `git grep -n "7-ZSTar:" C/zstdmt/` lists them all:
+          (c) 7zSTAR ONLY -- these will NOT arrive via any upstream merge.
+              Each carries a `7zSTAR:` comment at the site, so
+              `git grep -n "7zSTAR:" C/zstdmt/` lists them all:
                 - free(wl) on the wl->out.buf OOM path in pt_compress(),
                   in all four *-mt_compress.c. Upstream left this out of
                   PR #539 on purpose to keep that diff narrow.
@@ -162,7 +162,7 @@ patches:  NOT pristine any more -- do not re-vendor this directory by
                   to size_t before the shift (the U16 promoted to int
                   overflowed from 0x8000). Out of range is data_error.
                   None of the formats limits a frame, so 256 MiB is a
-                  policy: 7-ZSTar and 7-Zip-zstd write <= 4 MiB (brotli
+                  policy: 7zSTAR and 7-Zip-zstd write <= 4 MiB (brotli
                   <= 11 MiB) per frame, and only zstdmt's CLI with
                   `-b` > 256 writes more. build/testdata/oversize-*
                   pin this (Test-Smoke.ps1). As of 2026-11-03 neither

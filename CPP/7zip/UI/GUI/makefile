@@ -3,7 +3,7 @@ CFLAGS = $(CFLAGS) \
   -DZ7_LANG \
   -DZ7_EXTERNAL_CODECS \
 
-# 7-ZSTar: M3 - CompressDialog.cpp (GUI_OBJS below) now calls the C-style
+# 7zSTAR: M3 - CompressDialog.cpp (GUI_OBJS below) now calls the C-style
 # ZstdEncProps_* functions directly (dictionary/order/thread/memory combo
 # population -- see ZstdEncoderProps.h) instead of going through the
 # Z7_EXTERNAL_CODECS dynamic-load path used for actual compression, so this
@@ -14,7 +14,7 @@ CFLAGS = $(CFLAGS) \
 # already carries the full zstd encoder from M2). See the detailed comment in
 # ../../Bundles/Format7zF/Arc.mak for what each -wd suppresses.
 #
-# 7-ZSTar: M8 -- -wd4668 added for x86. C/zstd/mem.h tests `#if _M_X64`, and
+# 7zSTAR: M8 -- -wd4668 added for x86. C/zstd/mem.h tests `#if _M_X64`, and
 # that macro simply does not exist on a 32-bit target, so C4668 ("not defined
 # as a preprocessor macro, replacing with 0") fires and -WX turns it into an
 # error. It never appeared while only x64 was being built. This list stays
@@ -162,7 +162,7 @@ C_OBJS = \
   $O\DllSecur.obj \
   $O\Threads.obj \
 
-# 7-ZSTar: M3 - vendored libzstd 1.6.0 (C/zstd/), compression side only,
+# 7zSTAR: M3 - vendored libzstd 1.6.0 (C/zstd/), compression side only,
 # needed to satisfy ZstdEncoderProps.obj (see CFLAGS comment above). Same
 # list as ../../Bundles/Alone/makefile / ../../Bundles/Format7zF/Arc.mak.
 ZSTD_ENC_OBJS = \

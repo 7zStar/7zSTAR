@@ -50,7 +50,7 @@ typedef enum {
   #define Z7_64BIT_INSTALLER 1
 #endif
 
-#define k_7zip_with_Ver_base L"7-ZSTar " LLL(MY_VERSION)
+#define k_7zip_with_Ver_base L"7zSTAR " LLL(MY_VERSION)
 
 #ifdef Z7_64BIT_INSTALLER
 
@@ -75,7 +75,7 @@ typedef enum {
 
 static LPCWSTR const k_7zip_with_Ver_Uninstall = k_7zip_with_Ver L" Uninstall";
 
-static LPCWSTR const k_Reg_Software_7zip = L"Software\\7-ZSTar";
+static LPCWSTR const k_Reg_Software_7zip = L"Software\\7zSTAR";
 
 static LPCWSTR const k_Reg_Path = L"Path";
  
@@ -394,7 +394,7 @@ static void SetShellProgramsGroup(HWND hwndOwner)
       continue;
 
     NormalizePrefix(link);
-    CatAscii(link, "7-ZSTar\\");
+    CatAscii(link, "7zSTAR\\");
     
     {
       const size_t baseLen = wcslen(link);
@@ -404,8 +404,8 @@ static void SetShellProgramsGroup(HWND hwndOwner)
       for (k = 0; k < 2; k++)
       {
         CpyAscii(link + baseLen, k == 0 ?
-            "7-ZSTar File Manager.lnk" :
-            "7-ZSTar Help.lnk");
+            "7zSTAR File Manager.lnk" :
+            "7zSTAR Help.lnk");
         wcscpy(destPath, path);
         CatAscii(destPath, k == 0 ?
             "7zFM.exe" :
@@ -443,7 +443,7 @@ static LPCWSTR const k_Shell_Approved = L"Software\\Microsoft\\Windows\\CurrentV
 
 static LPCWSTR const k_AppPaths_7zFm = L"Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\7zFM.exe";
 #define k_REG_Uninstall L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\"
-static LPCWSTR const k_Uninstall_7zip = k_REG_Uninstall L"7-ZSTar";
+static LPCWSTR const k_Uninstall_7zip = k_REG_Uninstall L"7zSTAR";
 
 
 static void RemoveQuotes(WCHAR *s)
@@ -484,7 +484,7 @@ static void WriteCLSID(void)
         {
           WCHAR destPath[MAX_PATH];
           CpyAscii(destPath, k_ShellEx_Items[i]);
-          CatAscii(destPath, "\\7-ZSTar");
+          CatAscii(destPath, "\\7zSTAR");
           
           MyRegistry_DeleteKey(HKEY_CLASSES_ROOT, destPath);
         }
@@ -521,7 +521,7 @@ static void WriteCLSID(void)
         {
           WCHAR destPath[MAX_PATH];
           CpyAscii(destPath, k_ShellEx_Items[i]);
-          CatAscii(destPath, "\\7-ZSTar");
+          CatAscii(destPath, "\\7zSTAR");
           
           MyRegistry_DeleteKey_32(HKEY_CLASSES_ROOT, destPath);
         }

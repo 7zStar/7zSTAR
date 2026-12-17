@@ -1,11 +1,11 @@
 #include "../../MyVersionInfo.rc"
 #include "resource2.rc"
 
-MY_VERSION_INFO_DLL("7-ZSTar Shell Extension", "7-zip")
+MY_VERSION_INFO_DLL("7zSTAR Shell Extension", "7-zip")
 
 #ifndef UNDER_CE
 1 24 MOVEABLE PURE "7-zip.dll.manifest"
 #endif
 
-// 7-ZSTar: own application icon; upstream's FM.ico is left untouched.
+// 7zSTAR: own application icon; upstream's FM.ico is left untouched.
 IDI_ICON ICON "../FileManager/7zstar.ico"

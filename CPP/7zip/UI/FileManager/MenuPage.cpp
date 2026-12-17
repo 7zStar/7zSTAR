@@ -57,7 +57,7 @@ static const CContextMenuItem kMenuItems[] =
   { IDS_CONTEXT_TEST, kTest },
 
   { IDS_CONTEXT_COMPRESS, kCompress },
-  { IDS_CONTEXT_COMPRESS_TO, kCompressToTarZst }, // 7-ZSTar: tar.zst item
+  { IDS_CONTEXT_COMPRESS_TO, kCompressToTarZst }, // 7zSTAR: tar.zst item
   { IDS_CONTEXT_COMPRESS_TO, kCompressTo7z },
   { IDS_CONTEXT_COMPRESS_TO, kCompressToZip },
 
@@ -243,7 +243,7 @@ bool CMenuPage::OnInit()
     if (menuItem.Flag == kCRC)
       s = "CRC SHA";
     else if (menuItem.Flag == kCRC_Cascaded)
-      s = "7-ZSTar > CRC SHA";
+      s = "7zSTAR > CRC SHA";
     if (menuItem.Flag == kOpenAs
         || menuItem.Flag == kCRC
         || menuItem.Flag == kCRC_Cascaded)
@@ -262,7 +262,7 @@ bool CMenuPage::OnInit()
         UString s2 = LangString(IDS_CONTEXT_ARCHIVE);
         switch (menuItem.Flag)
         {
-          case kCompressToTarZst: // 7-ZSTar: tar.zst item
+          case kCompressToTarZst: // 7zSTAR: tar.zst item
             s2 += (".tar.zst");
             break;
           case kCompressTo7z:
@@ -294,7 +294,7 @@ bool CMenuPage::OnInit()
 
 static void ShowMenuErrorMessage(const wchar_t *m, HWND hwnd)
 {
-  MessageBoxW(hwnd, m, L"7-ZSTar", MB_ICONERROR);
+  MessageBoxW(hwnd, m, L"7zSTAR", MB_ICONERROR);
 }
 
 #endif

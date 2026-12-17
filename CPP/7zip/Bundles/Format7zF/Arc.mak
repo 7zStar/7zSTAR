@@ -1,4 +1,4 @@
-# 7-ZSTar: required for zstd's own multithreaded compression (ZSTDMT, via
+# 7zSTAR: required for zstd's own multithreaded compression (ZSTDMT, via
 # ZSTD_c_nbWorkers); without it, ZSTD_CCtx_setParameter(..., ZSTD_c_nbWorkers, N>0)
 # fails outright instead of silently degrading. Placed here (not per-bundle)
 # because Arc.mak is shared by Format7zF, ../Alone2, and ../Fm (all three
@@ -15,7 +15,7 @@
 # pragmas. Confirmed exhaustive by probe-compiling every vendored .c under
 # -Wall (no -WX) directly: only these 6 codes ever fire, across all 21 files.
 #
-# 7-ZSTar: M6a -- extended for C/brotli, C/lz4, C/lz5, C/lizard,
+# 7zSTAR: M6a -- extended for C/brotli, C/lz4, C/lz5, C/lizard,
 # C/fast-lzma2, C/zstdmt (see each dir's UPSTREAM.txt): -wd4061 (switch on
 # enum not exhaustive; every such switch already has a default: case),
 # -wd4191 (function pointer type cast; radix match-finder/util dispatch
@@ -26,7 +26,7 @@
 # zstd, re-run across all 6 new library directories (110 .c files); the
 # probe script itself is not kept in this repository.
 #
-# 7-ZSTar: M8 -- -wd4777 (printf format vs argument type). Both probes above
+# 7zSTAR: M8 -- -wd4777 (printf format vs argument type). Both probes above
 # were run on x64 only, and this one fires exclusively on x86:
 # C/fast-lzma2/radix_engine.h passes (U32)pos to a "%X", which on x86 is a
 # no-op cast because size_t and unsigned int are the same 32-bit type. MSVC
@@ -214,7 +214,7 @@ TAR_OBJS = \
   $O\TarUpdate.obj \
   $O\TarRegister.obj \
 
-# 7-ZSTar: M4 -- TarChain (tar.zst one-step composite out-handler; pipes
+# 7zSTAR: M4 -- TarChain (tar.zst one-step composite out-handler; pipes
 # Tar's output through the zstd encoder via CStreamBinder). Depends on both
 # TAR_OBJS (above) and COMPRESS_OBJS' ZstdEncoder*.obj (below).
 TARCHAIN_OBJS = \
@@ -369,7 +369,7 @@ C_OBJS = \
   $O\XzIn.obj \
   $O\ZstdDec.obj \
 
-# 7-ZSTar: vendored libzstd 1.6.0 (C/zstd/, UPSTREAM.txt) -- compression side only.
+# 7zSTAR: vendored libzstd 1.6.0 (C/zstd/, UPSTREAM.txt) -- compression side only.
 # Decoding still goes entirely through ZstdDec.obj above (the official
 # from-scratch decoder); these objects are pulled in transitively by
 # ZstdEncoder.obj/ZstdEncoderProps.obj. Excludes decompress-only and legacy
@@ -401,7 +401,7 @@ ZSTD_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(ZSTD_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lz4 1.11.1 (C/lz4/, UPSTREAM.txt) + mcmilk's MT
+# 7zSTAR: M6a -- vendored lz4 1.11.1 (C/lz4/, UPSTREAM.txt) + mcmilk's MT
 # wrapper (C/zstdmt/lz4-mt_*.c, UPSTREAM.txt). zstd-mt_threading.obj is
 # zstdmt's shared Windows pthread_create/_pthread_join shim (threading.h) --
 # not zstd-specific despite the filename (zstd's own MT is self-contained in
@@ -419,7 +419,7 @@ LZ4_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LZ4_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lz5 1.5.0 (C/lz5/, UPSTREAM.txt) + mcmilk's MT
+# 7zSTAR: M6a -- vendored lz5 1.5.0 (C/lz5/, UPSTREAM.txt) + mcmilk's MT
 # wrapper (C/zstdmt/lz5-mt_*.c). zstd-mt_threading.obj already linked via
 # LZ4_ENC_OBJS above, not repeated here.
 LZ5_ENC_OBJS = \
@@ -432,7 +432,7 @@ LZ5_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LZ5_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lizard 2.2.0 (C/lizard/, UPSTREAM.txt: 8 objects,
+# 7zSTAR: M6a -- vendored lizard 2.2.0 (C/lizard/, UPSTREAM.txt: 8 objects,
 # core codec + its own vendored FSE/HUF entropy backend) + mcmilk's MT
 # wrapper (C/zstdmt/lizard-mt_*.c). zstd-mt_threading.obj already linked via
 # LZ4_ENC_OBJS above, not repeated here.
@@ -451,7 +451,7 @@ LIZARD_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LIZARD_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored brotli 1.2.1 (C/brotli/, UPSTREAM.txt: 35
+# 7zSTAR: M6a -- vendored brotli 1.2.1 (C/brotli/, UPSTREAM.txt: 35
 # br_*.obj -- flat, prefixed copy of upstream's common/dec/enc trees) +
 # mcmilk's MT wrapper (C/zstdmt/brotli-mt_*.c). zstd-mt_threading.obj
 # already linked via LZ4_ENC_OBJS above, not repeated here.
@@ -497,7 +497,7 @@ BROTLI_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(BROTLI_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored fast-lzma2 1.0.1 (C/fast-lzma2/, UPSTREAM.txt).
+# 7zSTAR: M6a -- vendored fast-lzma2 1.0.1 (C/fast-lzma2/, UPSTREAM.txt).
 # No zstdmt/*-mt wrapper (fast-lzma2 has its own built-in multithreading,
 # FL2_createCStreamMt) and no Handler.obj (no standalone archive format --
 # alternative .7z-internal LZMA2 encoder only, see FastLzma2Register.cpp).

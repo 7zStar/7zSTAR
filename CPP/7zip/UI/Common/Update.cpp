@@ -123,7 +123,7 @@ void CArchivePath::ParseFromPath(const UString &path, EArcNameMode mode)
   
   if (mode != k_ArcNameMode_Exact)
   {
-    // 7-ZSTar: multi-segment archive extensions (e.g. "tar.zst") contain an
+    // 7zSTAR: multi-segment archive extensions (e.g. "tar.zst") contain an
     // embedded dot, so the single-segment (last-dot-only) match below can
     // never recognize them, even when Name already ends with exactly the
     // right extension -- it would instead fall through to
@@ -1749,7 +1749,7 @@ Z7_DIAGNOSTIC_IGNORE_CAST_FUNCTION
     LPMAPISENDDOCUMENTS fnSend = (LPMAPISENDDOCUMENTS)mapiLib.GetProc("MAPISendDocuments");
     if (fnSend == 0)
     {
-      errorInfo.SetFromLastError)("7-ZSTar cannot find MAPISendDocuments function");
+      errorInfo.SetFromLastError)("7zSTAR cannot find MAPISendDocuments function");
       return errorInfo.Get_HRESULT_Error();
     }
     */
@@ -1815,7 +1815,7 @@ Z7_DIAGNOSTIC_IGNORE_CAST_FUNCTION
      "MAPISendMail");
     if (!sendMail)
     {
-      errorInfo.SetFromLastError("7-ZSTar cannot find MAPISendMail function");
+      errorInfo.SetFromLastError("7zSTAR cannot find MAPISendMail function");
       return errorInfo.Get_HRESULT_Error();
     }
 

@@ -81,7 +81,7 @@ public:
     kTest,
     kCompress,
     kCompressEmail,
-    kCompressToTarZst, // 7-ZSTar: same name as the flag, CMD_REC needs that
+    kCompressToTarZst, // 7zSTAR: same name as the flag, CMD_REC needs that
     kCompressTo7z,
     kCompressTo7zEmail,
     kCompressToZip,

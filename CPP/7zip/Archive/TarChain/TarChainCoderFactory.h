@@ -1,4 +1,4 @@
-// TarChainCoderFactory.h -- 7-ZSTar: new file (M6a)
+// TarChainCoderFactory.h -- 7zSTAR: new file (M6a)
 //
 // Factory functions letting TarChainHandler.cpp obtain an lz4/lz5/lizard/
 // brotli ICompressCoder without directly #including that codec's own

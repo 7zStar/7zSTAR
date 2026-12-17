@@ -1,4 +1,4 @@
-// ZstdEncoder.cpp -- 7-ZSTar: new file (M2)
+// ZstdEncoder.cpp -- 7zSTAR: new file (M2)
 
 #include "StdAfx.h"
 
@@ -197,7 +197,7 @@ HRESULT CEncoderProps::SetFromMethodProps(const CMethodProps &props)
 // deliberately non-exhaustive (many ZSTD_ErrorCode values have no better
 // HRESULT than the E_FAIL default; -Wall would otherwise flag every one of
 // them individually via C4061 even though a default: case is present).
-#ifdef _MSC_VER // 7-ZSTar: Linux port -- gcc -Werror=unknown-pragmas
+#ifdef _MSC_VER // 7zSTAR: Linux port -- gcc -Werror=unknown-pragmas
 #pragma warning(push)
 #pragma warning(disable : 4061)
 #endif
@@ -219,7 +219,7 @@ static HRESULT Zstd_GetErrorHRESULT(size_t zstdErrCode)
       return E_FAIL;
   }
 }
-#ifdef _MSC_VER // 7-ZSTar: Linux port
+#ifdef _MSC_VER // 7zSTAR: Linux port
 #pragma warning(pop)
 #endif
 

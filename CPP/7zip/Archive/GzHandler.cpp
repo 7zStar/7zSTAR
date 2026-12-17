@@ -24,7 +24,7 @@
 #include "Common/HandlerOut.h"
 #include "Common/InStreamWithCRC.h"
 #include "Common/OutStreamWithCRC.h"
-#include "Common/RewindableDecodedStream.h" // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+#include "Common/RewindableDecodedStream.h" // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 
 #define Get32(p) GetUi32(p)
 
@@ -451,7 +451,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
   IArchiveOpenSeq,
   IOutArchive,
   ISetProperties,
-  IInArchiveGetStream // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+  IInArchiveGetStream // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 )
   CItem _item;
 
@@ -463,7 +463,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
   bool _packSize_Defined;
   bool _unpackSize_Defined;
   bool _numStreams_Defined;
-  bool _subStreamHandedOut; // 7-ZSTar: M6b -- GetStream() single-use guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M6b -- GetStream() single-use guard, see there
 
   UInt64 _packSize;
   UInt64 _unpackSize; // real unpack size (NOT from footer)
@@ -479,7 +479,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
 public:
   CHandler():
       _isArc(false),
-      _subStreamHandedOut(false) // 7-ZSTar
+      _subStreamHandedOut(false) // 7zSTAR
       {}
   
   void CreateDecoder()
@@ -519,7 +519,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
     case kpidUnpackSize: if (_unpackSize_Defined) prop = _unpackSize; break;
     case kpidNumStreams: if (_numStreams_Defined) prop = _numStreams; break;
     case kpidHeadersSize: if (_headerSize != 0) prop = _headerSize; break;
-    // 7-ZSTar: M6b -- advertise the decoded tar-in-gzip view so
+    // 7zSTAR: M6b -- advertise the decoded tar-in-gzip view so
     // CArchiveLink::Open()'s kpidMainSubfile auto-drill-down
     // (CPP/7zip/UI/Common/OpenArchive.cpp) opens straight into it; see
     // ZstdHandler.cpp's own kpidMainSubfile case for the full rationale
@@ -673,7 +673,7 @@ Z7_COM7F_IMF(CHandler::Close())
   _packSize_Defined = false;
   _unpackSize_Defined = false;
   _numStreams_Defined = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard
 
   _packSize = 0;
   _headerSize = 0;
@@ -685,7 +685,7 @@ Z7_COM7F_IMF(CHandler::Close())
 }
 
 
-// 7-ZSTar: M6b fix (independent review Finding 1) -- multi-member
+// 7zSTAR: M6b fix (independent review Finding 1) -- multi-member
 // (concatenated) gzip continuation for the one-step kpidMainSubfile path
 // (GetStream() below). Mirrors, member-for-member, the loop body
 // CHandler::Extract() (further down) already runs for a second (and later)
@@ -743,7 +743,7 @@ public:
 };
 
 
-// 7-ZSTar: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
+// 7zSTAR: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
 // this is the same mechanism mounted on gzip. _headerSize (computed once by
 // OpenSeq(), which Open() always calls first) is the byte offset where the
 // *raw deflate* stream begins -- NDecoder::CCOMCoder has no knowledge of the
@@ -774,7 +774,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
 
   CMyComPtr2<IInStream, CRewindableDecodedStream> spec;
   spec.Create_if_Empty();
-  // 7-ZSTar: M6b fix (Finding 1) -- decoder.ClsPtr() stays valid for the
+  // 7zSTAR: M6b fix (Finding 1) -- decoder.ClsPtr() stays valid for the
   // continuation object's lifetime: it's kept alive by decoderRead (etc.)
   // sharing the same underlying refcounted object per this codebase's
   // CMyUnknownImp convention (see RewindableDecodedStream.h's _decoderRead

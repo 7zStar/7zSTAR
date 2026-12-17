@@ -18,7 +18,7 @@
 #include "../Compress/LzmaDecoder.h"
 
 #include "Common/DummyOutStream.h"
-#include "Common/RewindableDecodedStream.h" // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+#include "Common/RewindableDecodedStream.h" // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 
 using namespace NWindows;
 
@@ -165,7 +165,7 @@ HRESULT CDecoder::Code(const CHeader &header, ISequentialOutStream *outStream,
 
 Z7_CLASS_IMP_CHandler_IInArchive_2(
   IArchiveOpenSeq,
-  IInArchiveGetStream // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream()); plain "lzma" only, never lzma86
+  IInArchiveGetStream // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream()); plain "lzma" only, never lzma86
 )
   bool _lzma86;
   bool _isArc;
@@ -178,7 +178,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_2(
   bool _packSize_Defined;
   bool _unpackSize_Defined;
   bool _numStreams_Defined;
-  bool _subStreamHandedOut; // 7-ZSTar: M6b -- GetStream() single-use guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M6b -- GetStream() single-use guard, see there
 
   CHeader _header;
   CMyComPtr<IInStream> _stream;
@@ -207,7 +207,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
     case kpidNumStreams: if (_numStreams_Defined) prop = _numStreams; break;
     case kpidUnpackSize: if (_unpackSize_Defined) prop = _unpackSize; break;
     case kpidMethod: GetMethod(prop); break;
-    // 7-ZSTar: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
+    // 7zSTAR: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
     // full rationale (same mechanism, generalized in M6b). Plain "lzma"
     // only (_lzma86 false): the lzma86 variant is a 7-Zip-specific
     // BCJ-filtered extension of the alone format that GNU tar / suffix.c
@@ -420,7 +420,7 @@ Z7_COM7F_IMF(CHandler::Close())
   _packSize_Defined = false;
   _unpackSize_Defined = false;
   _numStreams_Defined = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard
 
   _packSize = 0;
 
@@ -430,7 +430,7 @@ Z7_COM7F_IMF(CHandler::Close())
 }
 
 
-// 7-ZSTar: M6b fix (independent review Finding 1) -- multi-member
+// 7zSTAR: M6b fix (independent review Finding 1) -- multi-member
 // (concatenated) lzma-alone continuation for the one-step kpidMainSubfile
 // path (GetStream() below). Mirrors, member-for-member, what
 // CHandler::Extract() (further up) already does for a second (and later)
@@ -478,7 +478,7 @@ public:
 };
 
 
-// 7-ZSTar: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
+// 7zSTAR: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
 // this is the same mechanism mounted on the plain lzma-alone format
 // (never lzma86 -- see the kpidMainSubfile case above). startPos is
 // GetHeaderSize() (13 bytes for the non-lzma86 variant: 5 props + 8 size):
@@ -512,7 +512,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
 
   CMyComPtr2<IInStream, CRewindableDecodedStream> spec;
   spec.Create_if_Empty();
-  // 7-ZSTar: M6b fix (Finding 1) -- decoder.ClsPtr() stays valid for the
+  // 7zSTAR: M6b fix (Finding 1) -- decoder.ClsPtr() stays valid for the
   // continuation object's lifetime; see GzHandler.cpp's twin comment.
   RINOK(spec->Init(_stream, GetHeaderSize(), decoderRead, decoderSetInStream, decoderSetOutSize,
       new CLzmaMemberContinuation(decoder.ClsPtr())))
@@ -699,7 +699,7 @@ namespace NLzmaAr {
 
 REGISTER_ARC_I_CLS_NO_SIG(
   CHandler(false),
-  "lzma", "lzma tlz", "* .tar", 0xA, // 7-ZSTar: M6b -- added "tlz" (GNU tar suffix.c: tlz = lzma) + ".tar" AddExt mapping
+  "lzma", "lzma tlz", "* .tar", 0xA, // 7zSTAR: M6b -- added "tlz" (GNU tar suffix.c: tlz = lzma) + ".tar" AddExt mapping
   0,
   NArcInfoFlags::kStartOpen |
   NArcInfoFlags::kKeepName,

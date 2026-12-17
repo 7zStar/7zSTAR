@@ -1,4 +1,4 @@
-// Lz5Encoder.cpp -- 7-ZSTar: new file (M6a)
+// Lz5Encoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2016 Tino Reichardt. Note the
 // _numThreads default: LZ5's encoder defaults to

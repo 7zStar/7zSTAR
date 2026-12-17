@@ -22,7 +22,7 @@
 #define IDG_COMPRESS_NTFS                115
 #define IDC_COMPRESS_PATH_MODE           116
 #define IDC_COMPRESS_MEM_USE             117
-#define IDC_COMPRESS_DICTIONARY2         118  // 7-ZSTar: M3 - zstd Chain dictionary combo
+#define IDC_COMPRESS_DICTIONARY2         118  // 7zSTAR: M3 - zstd Chain dictionary combo
 
 #define IDE_COMPRESS_PASSWORD1           120
 #define IDE_COMPRESS_PASSWORD2           121

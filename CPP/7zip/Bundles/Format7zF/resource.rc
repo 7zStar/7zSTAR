@@ -2,7 +2,7 @@
 
 MY_VERSION_INFO_DLL("7z Plugin" , "7z")
 
-// 7-ZSTar: every format icon now comes from Archive/Icons/7zstar/ instead of
+// 7zSTAR: every format icon now comes from Archive/Icons/7zstar/ instead of
 // Archive/Icons/. Upstream's own icon files are left byte-identical, so
 // merging a new 7-Zip release never produces a binary conflict here.
 // Indices 0-26 keep upstream's numbering; 27+ are ours.
@@ -34,13 +34,13 @@ MY_VERSION_INFO_DLL("7z Plugin" , "7z")
 25  ICON  "../../Archive/Icons/7zstar/apfs.ico"
 26  ICON  "../../Archive/Icons/7zstar/zst.ico"
 
-// 7-ZSTar: codecs added in M6a.
+// 7zSTAR: codecs added in M6a.
 27  ICON  "../../Archive/Icons/7zstar/br.ico"
 28  ICON  "../../Archive/Icons/7zstar/lz4.ico"
 29  ICON  "../../Archive/Icons/7zstar/lz5.ico"
 30  ICON  "../../Archive/Icons/7zstar/liz.ico"
 
-// 7-ZSTar: two-layer variants for the chained tar.* short extensions, so .tzst
+// 7zSTAR: two-layer variants for the chained tar.* short extensions, so .tzst
 // reads as "tar inside zstd" instead of looking identical to a plain .zst.
 // Windows associates only the last extension, so .tar.zst itself still
 // resolves to the .zst icon - the short forms are where the distinction lands.

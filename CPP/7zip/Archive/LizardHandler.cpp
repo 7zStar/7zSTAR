@@ -1,4 +1,4 @@
-// LizardHandler.cpp -- 7-ZSTar: new file (M6a)
+// LizardHandler.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd's LizardHandler.cpp; see Lz4Handler.cpp's
 // header comment (same standalone-format shape, AddExt "* .tar" pattern,
@@ -20,7 +20,7 @@
 
 #include "Common/DummyOutStream.h"
 #include "Common/HandlerOut.h"
-#include "Common/TempFileDecodedStream.h" // 7-ZSTar: M6b -- CDecoder has no pull mode, see GetStream()
+#include "Common/TempFileDecodedStream.h" // 7zSTAR: M6b -- CDecoder has no pull mode, see GetStream()
 
 using namespace NWindows;
 
@@ -31,7 +31,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
   IArchiveOpenSeq,
   IOutArchive,
   ISetProperties,
-  IInArchiveGetStream // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+  IInArchiveGetStream // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 )
   CMyComPtr<IInStream> _stream;
   CMyComPtr<ISequentialInStream> _seqStream;
@@ -42,7 +42,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
 
   bool _packSize_Defined;
   bool _unpackSize_Defined;
-  bool _subStreamHandedOut; // 7-ZSTar: M6b -- GetStream() single-use guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M6b -- GetStream() single-use guard, see there
 
   UInt64 _packSize;
   UInt64 _unpackSize;
@@ -70,7 +70,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
   NCOM::CPropVariant prop;
   switch (propID)
   {
-    // 7-ZSTar: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
+    // 7zSTAR: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
     // full rationale (same mechanism, generalized in M6b).
     case kpidMainSubfile:
       if (_stream)
@@ -158,7 +158,7 @@ Z7_COM7F_IMF(CHandler::Close())
 
   _packSize_Defined = false;
   _unpackSize_Defined = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard
 
   _packSize = 0;
 
@@ -168,7 +168,7 @@ Z7_COM7F_IMF(CHandler::Close())
 }
 
 
-// 7-ZSTar: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
+// 7zSTAR: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
 // this is the same mechanism mounted on lizard, via CTempFileDecodedStream
 // (TempFileDecodedStream.h) instead of CRewindableDecodedStream: lizard's
 // CDecoder has no pull mode (its CodeSpec() drives an internal zstdmt
@@ -190,7 +190,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
   if (_subStreamHandedOut)
     return S_FALSE;
 
-  // 7-ZSTar: M6b fix (independent review Finding 2) -- sniff first, with a
+  // 7zSTAR: M6b fix (independent review Finding 2) -- sniff first, with a
   // throwaway decoder, *before* paying for a full decode-to-temp-file (see
   // TempFileDecodedStream.h's TempFileDecodedStream_SniffTar() comment).
   bool isTar = false;
@@ -247,7 +247,7 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
 
   NCompress::NLIZARD::CDecoder *decoderSpec = new NCompress::NLIZARD::CDecoder;
   CMyComPtr<ICompressCoder> decoder = decoderSpec;
-  // 7-ZSTar: rewind first. _seqStream is the same object as _stream, and
+  // 7zSTAR: rewind first. _seqStream is the same object as _stream, and
   // GetStream() leaves it at EOF when its decode-to-temp-file fails (a
   // .tar.* cut off after its first compressed unit). The single-file extract
   // 7-Zip then falls back to used to start there, read nothing and
@@ -305,7 +305,7 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
       break;
   }
 
-  // 7-ZSTar: the decoder flags a stream that ended early (#564, see its
+  // 7zSTAR: the decoder flags a stream that ended early (#564, see its
   // NeedsMoreInput()). Until it did, nothing set _needMoreInput and the
   // kUnexpectedEnd branch below could not be taken.
   _needMoreInput = decoderSpec->NeedsMoreInput();
@@ -325,7 +325,7 @@ Z7_COM7F_IMF(CHandler::Extract(const UInt32 *indices, UInt32 numItems,
   } else
     return result;
 
-  // 7-ZSTar: release only now, after outStreamSpec->GetSize() above:
+  // 7zSTAR: release only now, after outStreamSpec->GetSize() above:
   // outStream holds the only reference, so releasing it first left that
   // call reading a freed object (mcmilk/7-Zip-zstd bb11f57, gh-562).
   decoderSpec->ReleaseInStream();
@@ -430,7 +430,7 @@ Z7_COM7F_IMF(CHandler::SetProperties(const wchar_t * const *names, const PROPVAR
   return _props.SetProperties(names, values, numProps);
 }
 
-// 7-ZSTar: see Lz4Handler.cpp's twin fix for the full rationale. Two
+// 7zSTAR: see Lz4Handler.cpp's twin fix for the full rationale. Two
 // defects: the value was the *string literal* "0x184D2206" rather than the
 // Lizard frame magic (LIZARDFMT_MAGICNUMBER, C/zstdmt/lizard-mt.h), and a
 // single signature cannot describe this format anyway -- like LZ5,

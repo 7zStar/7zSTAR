@@ -1,4 +1,4 @@
-// BrotliEncoder.cpp -- 7-ZSTar: new file (M6a)
+// BrotliEncoder.cpp -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2017 Tino Reichardt.
 
@@ -199,7 +199,7 @@ HRESULT CreateTarChainCoder_Brotli(const NArchive::CSingleMethodProps &props, CM
 {
   NCompress::NBROTLI::CEncoder *encoderSpec = new NCompress::NBROTLI::CEncoder;
   coder = encoderSpec;
-  // 7-ZSTar: M6a -- mirrors Archive/BrotliHandler.cpp's own UpdateArchive(),
+  // 7zSTAR: M6a -- mirrors Archive/BrotliHandler.cpp's own UpdateArchive(),
   // which forces single-threaded/plain framing here for the same reason:
   // CEncoder's constructor defaults _numThreads to all cores (unlike the
   // lz4/lz5/lizard cases in TarChainHandler.cpp, which don't need this --

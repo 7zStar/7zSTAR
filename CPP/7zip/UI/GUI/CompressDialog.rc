@@ -48,7 +48,7 @@
 #define GROUP_Y_SIZE_ENCRYPT 128
 #endif
 
-// 7-ZSTar: M3 - zstd Chain dictionary combo (IDC_COMPRESS_DICTIONARY2) layout
+// 7zSTAR: M3 - zstd Chain dictionary combo (IDC_COMPRESS_DICTIONARY2) layout
 #define DICT_SIZE_SPACE 8
 #define DICT_SIZE 54
 #define DICT_x (g1x + g1xs - DICT_SIZE)
@@ -73,7 +73,7 @@ BEGIN
   LTEXT     "Compression &method:", IDT_COMPRESS_METHOD,  m,  83, g0xs, 8
   COMBOBOX  IDC_COMPRESS_METHOD, g1x, 81, g1xs, 80, MY_COMBO
 
-  // 7-ZSTar: M3 - dictionary combo declared at its "narrow" (Chain-adjacent)
+  // 7zSTAR: M3 - dictionary combo declared at its "narrow" (Chain-adjacent)
   // position; CCompressDialog::SetDictionary2() widens it back out to the
   // full g1x..g1x+g1xs span at runtime for non-zstd formats (moves .left to
   // g1x, keeping the .right edge declared here fixed), and shows a second
@@ -236,8 +236,8 @@ BEGIN
     IDS_COMPRESS_SEC "sec"
     IDS_COMPRESS_NS "ns"
 
-    // 7-ZSTar: M1 branding residue.
-    IDS_MEM_OPERATION_BLOCKED  "The operation was blocked by 7-ZSTar."
+    // 7zSTAR: M1 branding residue.
+    IDS_MEM_OPERATION_BLOCKED  "The operation was blocked by 7zSTAR."
 END
 
 

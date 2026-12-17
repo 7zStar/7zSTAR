@@ -1,4 +1,4 @@
-// StdAfx.h -- 7-ZSTar: new file (M4)
+// StdAfx.h -- 7zSTAR: new file (M4)
 
 #ifndef ZIP7_INC_STDAFX_H
 #define ZIP7_INC_STDAFX_H

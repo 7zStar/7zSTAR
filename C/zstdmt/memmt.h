@@ -372,7 +372,7 @@ MEM_STATIC U32 MEM_readMINMATCH(const void* memPtr, U32 length)
     }
 }
 
-/* 7-ZSTar: upper bounds for the per-frame size fields the four
+/* 7zSTAR: upper bounds for the per-frame size fields the four
    *-mt_decompress.c read from a stream header and then allocate from.
    None of the formats limits a frame: the LZ4 frame format's content
    size is a plain 64-bit field (its BD byte only bounds the blocks
@@ -380,7 +380,7 @@ MEM_STATIC U32 MEM_readMINMATCH(const void* memPtr, U32 length)
    brotli's window and meta-blocks but not a stream, and the zstdmt
    container (README.md) only fixes the field widths -- LE32 compressed
    size, and for brotli an LE16 count of 64 KiB.  So the bound is a
-   policy, not a spec value: 7-ZSTar and 7-Zip-zstd write at most 4 MiB
+   policy, not a spec value: 7zSTAR and 7-Zip-zstd write at most 4 MiB
    per frame (lz4/lz5/lizard) or 11 MiB (brotli, 1 MiB per level) --
    the *-mt_compress.c inputsize defaults, since every
    CPP/7zip/Compress/*Encoder.cpp passes inputsize 0; an encoder option

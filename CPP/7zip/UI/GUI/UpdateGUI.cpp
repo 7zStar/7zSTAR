@@ -222,7 +222,7 @@ static void SetOutProperties(
       name += (di.OrderMode ? "mem" : "d");
       AddProp_Size(properties, name, di.Dict64);
     }
-    // 7-ZSTar: uncommented upstream stub -- emits the zstd chain-dictionary
+    // 7zSTAR: uncommented upstream stub -- emits the zstd chain-dictionary
     // ("dc") choice from the compress dialog; without this the second
     // dictionary dropdown was a dead control.
     if (di.Dict64_Chain != (UInt64)(Int64)-1)

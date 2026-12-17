@@ -1,4 +1,4 @@
-// ZstdEncoder.h -- 7-ZSTar: new file (M2)
+// ZstdEncoder.h -- 7zSTAR: new file (M2)
 //
 // zstd compression coder, implemented on top of vendored libzstd (C/zstd/,
 // compression side only -- decoding still goes through the official

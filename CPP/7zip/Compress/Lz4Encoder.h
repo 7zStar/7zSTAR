@@ -1,4 +1,4 @@
-// Lz4Encoder.h -- 7-ZSTar: new file (M6a)
+// Lz4Encoder.h -- 7zSTAR: new file (M6a)
 //
 // Ported from mcmilk/7-Zip-zstd (C) 2016 Tino Reichardt. Already used the
 // modern Z7_CLASS_IMP_COM_N macro style upstream (mcmilk periodically syncs

@@ -247,7 +247,7 @@ static void *pt_compress(void *arg)
 			wl->out.buf = malloc(wl->out.size);
 			if (!wl->out.buf) {
 				pthread_mutex_unlock(&ctx->write_mutex);
-				/* 7-ZSTar: wl is not on any list yet, so it
+				/* 7zSTAR: wl is not on any list yet, so it
 				   leaks too (upstream #539 left this
 				   OOM-only case out to keep its diff narrow) */
 				free(wl);

@@ -14,12 +14,12 @@
 #include "../Compress/ZDecoder.h"
 
 #include "Common/DummyOutStream.h"
-#include "Common/TempFileDecodedStream.h" // 7-ZSTar: M6b -- NZ::Decode() has no pull mode, see GetStream()
+#include "Common/TempFileDecodedStream.h" // 7zSTAR: M6b -- NZ::Decode() has no pull mode, see GetStream()
 
 namespace NArchive {
 namespace NZ {
 
-// 7-ZSTar: M6b -- the Z decoder (ZDecoder.h) is not a COM object: since
+// 7zSTAR: M6b -- the Z decoder (ZDecoder.h) is not a COM object: since
 // 26.05 it is the free function NCompress::NZ::Decode() (before that, the
 // plain class NZ::CDecoder), taking 3 args (no inSize/outSize) -- unlike
 // every other decoder this project mounts kpidMainSubfile on, it
@@ -41,16 +41,16 @@ Z7_COM7F_IMF(CZCoderAdapter::Code(ISequentialInStream *inStream, ISequentialOutS
 
 
 Z7_CLASS_IMP_CHandler_IInArchive_1(
-  IInArchiveGetStream // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+  IInArchiveGetStream // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 )
   CMyComPtr<IInStream> _stream;
   UInt64 _packSize;
   // UInt64 _unpackSize;
   // bool _unpackSize_Defined;
-  bool _subStreamHandedOut; // 7-ZSTar: M6b -- GetStream() single-use guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M6b -- GetStream() single-use guard, see there
 
 public:
-  CHandler(): _subStreamHandedOut(false) {} // 7-ZSTar: M6b -- Open() below does not call Close() first, unlike every other handler in this project, so this cannot rely solely on a Close()-time reset
+  CHandler(): _subStreamHandedOut(false) {} // 7zSTAR: M6b -- Open() below does not call Close() first, unlike every other handler in this project, so this cannot rely solely on a Close()-time reset
 };
 
 static const Byte kProps[] =
@@ -73,7 +73,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
   switch (propID)
   {
     case kpidPhySizeCantBeDetected: prop = true; break;
-    // 7-ZSTar: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
+    // 7zSTAR: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
     // full rationale (same mechanism, generalized in M6b).
     case kpidMainSubfile:
       if (_stream)
@@ -170,7 +170,7 @@ Z7_COM7F_IMF(CHandler::Open(IInStream *stream,
     }
 */
     _stream = stream;
-    _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard (see CHandler() ctor comment)
+    _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard (see CHandler() ctor comment)
   }
   return S_OK;
   COM_TRY_END
@@ -180,13 +180,13 @@ Z7_COM7F_IMF(CHandler::Close())
 {
   _packSize = 0;
   // _unpackSize_Defined = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard
   _stream.Release();
   return S_OK;
 }
 
 
-// 7-ZSTar: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
+// 7zSTAR: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
 // this is the same mechanism mounted on compress/.Z, via
 // CTempFileDecodedStream (TempFileDecodedStream.h) instead of
 // CRewindableDecodedStream: NZ::Decode() has no pull mode at all (see
@@ -207,7 +207,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
   if (_subStreamHandedOut)
     return S_FALSE;
 
-  // 7-ZSTar: M6b fix (independent review Finding 2) -- sniff first, with a
+  // 7zSTAR: M6b fix (independent review Finding 2) -- sniff first, with a
   // throwaway decoder, *before* paying for a full decode-to-temp-file (see
   // TempFileDecodedStream.h's TempFileDecodedStream_SniffTar() comment).
   // NZ::Decode() has no thread-count concept at all (see CZCoderAdapter's

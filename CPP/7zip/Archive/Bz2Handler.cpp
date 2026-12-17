@@ -14,7 +14,7 @@
 
 #include "Common/DummyOutStream.h"
 #include "Common/HandlerOut.h"
-#include "Common/RewindableDecodedStream.h" // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+#include "Common/RewindableDecodedStream.h" // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 
 using namespace NWindows;
 
@@ -25,7 +25,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
   IArchiveOpenSeq,
   IOutArchive,
   ISetProperties,
-  IInArchiveGetStream // 7-ZSTar: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
+  IInArchiveGetStream // 7zSTAR: M6b -- kpidMainSubfile auto-drill-down (see GetStream())
 )
   CMyComPtr<IInStream> _stream;
   CMyComPtr<ISequentialInStream> _seqStream;
@@ -39,7 +39,7 @@ Z7_CLASS_IMP_CHandler_IInArchive_4(
   bool _unpackSize_Defined;
   bool _numStreams_Defined;
   bool _numBlocks_Defined;
-  bool _subStreamHandedOut; // 7-ZSTar: M6b -- GetStream() single-use guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M6b -- GetStream() single-use guard, see there
 
   UInt64 _packSize;
   UInt64 _unpackSize;
@@ -73,7 +73,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
     case kpidUnpackSize: if (_unpackSize_Defined) prop = _unpackSize; break;
     case kpidNumStreams: if (_numStreams_Defined) prop = _numStreams; break;
     case kpidNumBlocks: if (_numBlocks_Defined) prop = _numBlocks; break;
-    // 7-ZSTar: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
+    // 7zSTAR: M6b -- see ZstdHandler.cpp's kpidMainSubfile case for the
     // full rationale (same mechanism, generalized in M6b). _stream is only
     // set by Open() (seekable), never OpenSeq().
     case kpidMainSubfile:
@@ -169,7 +169,7 @@ Z7_COM7F_IMF(CHandler::Close())
   _unpackSize_Defined = false;
   _numStreams_Defined = false;
   _numBlocks_Defined = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard
 
   _packSize = 0;
 
@@ -179,7 +179,7 @@ Z7_COM7F_IMF(CHandler::Close())
 }
 
 
-// 7-ZSTar: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
+// 7zSTAR: M6b -- see ZstdHandler.cpp's GetStream() for the full rationale;
 // this is the same mechanism mounted on bzip2. startPos is 0 (unlike
 // gzip): NCompress::NBZip2::CDecoder parses the "BZh" signature itself as
 // part of decoding, so it expects the raw file from the very first byte.
@@ -530,7 +530,7 @@ Z7_COM7F_IMF(CHandler::SetProperties(const wchar_t * const *names, const PROPVAR
 static const Byte k_Signature[] = { 'B', 'Z', 'h' };
 
 REGISTER_ARC_IO(
-  "bzip2", "bz2 bzip2 tbz2 tbz tz2", "* * .tar .tar .tar", 2, // 7-ZSTar: M6b -- added "tz2" (GNU tar suffix.c)
+  "bzip2", "bz2 bzip2 tbz2 tbz tz2", "* * .tar .tar .tar", 2, // 7zSTAR: M6b -- added "tz2" (GNU tar suffix.c)
   k_Signature,
   0,
   NArcInfoFlags::kKeepName

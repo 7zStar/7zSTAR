@@ -1,4 +1,4 @@
-// toolbar.rc -- 7-ZSTar: new file
+// toolbar.rc -- 7zSTAR: new file
 // ID = kToolbarArt_FirstId + button * number of sizes + size index, see Toolbar7zstar.h.
 
 1000 BITMAP "../../UI/FileManager/7zstar/Add-24.bmp"

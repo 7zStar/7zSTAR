@@ -1,6 +1,6 @@
 PROG = 7za.exe
 
-# 7-ZSTar: -DZSTD_MULTITHREAD enables zstd's own ZSTDMT compression; -wd flags
+# 7zSTAR: -DZSTD_MULTITHREAD enables zstd's own ZSTDMT compression; -wd flags
 # suppress non-correctness /Wall noise from vendored C/zstd + C/hashes (xxHash),
 # which don't share this project's own C/Compiler.h suppressions (see the
 # matching, more detailed comment in ../Format7zF/Arc.mak; this makefile
@@ -145,7 +145,7 @@ TAR_OBJS = \
   $O\TarUpdate.obj \
   $O\TarRegister.obj \
 
-# 7-ZSTar: M4 -- TarChain (tar.zst one-step composite out-handler). See the
+# 7zSTAR: M4 -- TarChain (tar.zst one-step composite out-handler). See the
 # matching, more detailed comment in ../Format7zF/Arc.mak. Depends on both
 # TAR_OBJS (above) and COMPRESS_OBJS' ZstdEncoder*.obj (below).
 TARCHAIN_OBJS = \
@@ -269,7 +269,7 @@ C_OBJS = \
   $O\XzIn.obj \
   $O\ZstdDec.obj \
 
-# 7-ZSTar: vendored libzstd 1.6.0 (C/zstd/) -- compression side only; see the
+# 7zSTAR: vendored libzstd 1.6.0 (C/zstd/) -- compression side only; see the
 # matching, more detailed comment in ../Format7zF/Arc.mak.
 ZSTD_ENC_OBJS = \
   $O\debug.obj \
@@ -297,7 +297,7 @@ ZSTD_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(ZSTD_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lz4 1.11.1 (C/lz4/) + mcmilk's MT wrapper
+# 7zSTAR: M6a -- vendored lz4 1.11.1 (C/lz4/) + mcmilk's MT wrapper
 # (C/zstdmt/lz4-mt_*.c); see the matching, more detailed comment in
 # ../Format7zF/Arc.mak. zstd-mt_threading.obj is zstdmt's shared Windows
 # pthread shim, not zstd-specific -- added here since lz4 is the first
@@ -313,7 +313,7 @@ LZ4_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LZ4_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lz5 1.5.0 (C/lz5/) + mcmilk's MT wrapper
+# 7zSTAR: M6a -- vendored lz5 1.5.0 (C/lz5/) + mcmilk's MT wrapper
 # (C/zstdmt/lz5-mt_*.c); see the matching, more detailed comment in
 # ../Format7zF/Arc.mak.
 LZ5_ENC_OBJS = \
@@ -326,7 +326,7 @@ LZ5_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LZ5_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lizard 2.2.0 (C/lizard/) + mcmilk's MT wrapper
+# 7zSTAR: M6a -- vendored lizard 2.2.0 (C/lizard/) + mcmilk's MT wrapper
 # (C/zstdmt/lizard-mt_*.c); see the matching, more detailed comment in
 # ../Format7zF/Arc.mak.
 LIZARD_ENC_OBJS = \
@@ -344,7 +344,7 @@ LIZARD_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(LIZARD_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored brotli 1.2.1 (C/brotli/) + mcmilk's MT wrapper
+# 7zSTAR: M6a -- vendored brotli 1.2.1 (C/brotli/) + mcmilk's MT wrapper
 # (C/zstdmt/brotli-mt_*.c); see the matching, more detailed comment in
 # ../Format7zF/Arc.mak.
 BROTLI_ENC_OBJS = \
@@ -389,7 +389,7 @@ BROTLI_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(BROTLI_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored fast-lzma2 1.0.1 (C/fast-lzma2/); see the
+# 7zSTAR: M6a -- vendored fast-lzma2 1.0.1 (C/fast-lzma2/); see the
 # matching, more detailed comment in ../Format7zF/Arc.mak.
 FASTLZMA2_ENC_OBJS = \
   $O\dict_buffer.obj \

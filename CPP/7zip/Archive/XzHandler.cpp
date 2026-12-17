@@ -25,7 +25,7 @@
 #include "IArchive.h"
 
 #include "Common/HandlerOut.h"
-#include "Common/RewindableDecodedStream.h" // 7-ZSTar: M6b -- RewindableDecodedStream_SniffTar() for GetStream()
+#include "Common/RewindableDecodedStream.h" // 7zSTAR: M6b -- RewindableDecodedStream_SniffTar() for GetStream()
 
 using namespace NWindows;
 
@@ -82,7 +82,7 @@ Z7_class_CHandler_final:
   bool _isArc;
   bool _needSeekToStart;
   bool _firstBlockWasRead;
-  bool _subStreamHandedOut; // 7-ZSTar: M6b -- GetStream() single-use guard, see there
+  bool _subStreamHandedOut; // 7zSTAR: M6b -- GetStream() single-use guard, see there
   SRes _stat2_decode_SRes;
 
   CXzStatInfo _stat;    // it's stat from backward parsing
@@ -382,7 +382,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
       break;
     }
 
-    // 7-ZSTar: M6b -- enable the auto-drill-down this property backs
+    // 7zSTAR: M6b -- enable the auto-drill-down this property backs
     // (CArchiveLink::Open()'s kpidMainSubfile handling, same mechanism as
     // every other format handler mounting it -- see ZstdHandler.cpp's own
     // kpidMainSubfile case for the full rationale). Upstream already wrote
@@ -718,7 +718,7 @@ Z7_COM7F_IMF(CHandler::Close())
   _isArc = false;
   _needSeekToStart = false;
   _firstBlockWasRead = false;
-  _subStreamHandedOut = false; // 7-ZSTar: M6b -- re-arm GetStream() guard
+  _subStreamHandedOut = false; // 7zSTAR: M6b -- re-arm GetStream() guard
 
    _methodsString.Empty();
   _stream.Release();
@@ -979,7 +979,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
   if (index != 0)
     return E_INVALIDARG;
 
-  // 7-ZSTar: M6b -- single-use guard, same reasoning as every other
+  // 7zSTAR: M6b -- single-use guard, same reasoning as every other
   // GetStream() mounting this mechanism: CInStream::Read() lazily Seek()s
   // the shared _stream to whatever block it needs (SeekToPackPos()), so two
   // live views would corrupt each other's reads. The only caller today
@@ -1001,7 +1001,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
       return S_FALSE;
   }
 
-  CMyComPtr2<IInStream, CInStream> spec; // 7-ZSTar: was ISequentialInStream; IInStream needed for the tar sniff's Seek
+  CMyComPtr2<IInStream, CInStream> spec; // 7zSTAR: was ISequentialInStream; IInStream needed for the tar sniff's Seek
   spec.Create_if_Empty();
   spec->_cache.Alloc((size_t)_maxBlocksSize);
   spec->_handlerSpec.SetFromCls(this);
@@ -1009,7 +1009,7 @@ Z7_COM7F_IMF(CHandler::GetStream(UInt32 index, ISequentialInStream **stream))
   spec->Size = _stat.OutSize;
   spec->InitAndSeek();
 
-  // 7-ZSTar: M6b -- cheap tar sniff before handing the stream to the
+  // 7zSTAR: M6b -- cheap tar sniff before handing the stream to the
   // drill-down machinery, same reasoning as ZstdHandler.cpp's GetStream()
   // (avoid the drill-down's own probe-everything cost for the common
   // "just a compressed file, not a tar" case). Cheaper here than for the

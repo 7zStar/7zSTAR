@@ -3,7 +3,7 @@
 
 MY_VERSION_INFO_APP("7z Setup SFX", "7zS.sfx")
 
-// 7-ZSTar: application icon (see SFXWin/resource.rc). Upstream's
+// 7zSTAR: application icon (see SFXWin/resource.rc). Upstream's
 // SFXSetup/setup.ico is left untouched.
 IDI_ICON  ICON "../../UI/FileManager/7zstar.ico"
 

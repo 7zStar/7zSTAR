@@ -84,7 +84,7 @@ namespace NCompression
   {
     UInt32 Level;
     UInt32 Dictionary;
-    UInt32 DictionaryChain;  // 7-ZSTar: M3 - zstd Chain dictionary (paired stub with Dictionary)
+    UInt32 DictionaryChain;  // 7zSTAR: M3 - zstd Chain dictionary (paired stub with Dictionary)
     UInt32 Order;
     UInt32 BlockLogSize;
     UInt32 NumThreads;

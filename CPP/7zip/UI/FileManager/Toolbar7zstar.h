@@ -1,4 +1,4 @@
-// Toolbar7zstar.h -- 7-ZSTar: new file
+// Toolbar7zstar.h -- 7zSTAR: new file
 // Own toolbar art. Square bitmaps in five sizes let a button follow the system DPI
 // without scaling at run time, which would blur them and, with the key-colour mask
 // ImageList uses, fringe their edges. Include after resource.h. The resource IDs

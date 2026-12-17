@@ -1,4 +1,4 @@
-# 7zstar_gcc.mak -- 7-ZSTar: new file (Linux gcc port).
+# 7zstar_gcc.mak -- 7zSTAR: new file (Linux gcc port).
 #
 # Adds the fork's own objects (new codecs, handlers, TarChain, vendored C
 # libraries) to the upstream gcc build WITHOUT touching any upstream makefile.

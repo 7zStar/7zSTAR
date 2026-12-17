@@ -56,9 +56,9 @@ typedef enum {
 #define Z7_7ZIP_CUR_VER ((MY_VER_MAJOR << 16) | MY_VER_MINOR)
 #define Z7_7ZIP_DLL_VER_COMPAT ((16 << 16) | 3)
 
-static LPCSTR const k_7zip = "7-ZSTar";
+static LPCSTR const k_7zip = "7zSTAR";
 
-static LPCWSTR const k_Reg_Software_7zip = L"Software\\7-ZSTar";
+static LPCWSTR const k_Reg_Software_7zip = L"Software\\7zSTAR";
 
 // #define Z7_64BIT_INSTALLER 1
 
@@ -66,7 +66,7 @@ static LPCWSTR const k_Reg_Software_7zip = L"Software\\7-ZSTar";
   #define Z7_64BIT_INSTALLER 1
 #endif
 
-#define k_7zip_with_Ver_base L"7-ZSTar " LLL(MY_VERSION)
+#define k_7zip_with_Ver_base L"7zSTAR " LLL(MY_VERSION)
 
 #ifdef Z7_64BIT_INSTALLER
 
@@ -618,9 +618,9 @@ static LPCWSTR FindSubString(LPCWSTR s1, const char *s2)
 static void Set7zipPostfix(WCHAR *s)
 {
   NormalizePrefix(s);
-  if (FindSubString(s, "7-ZSTar"))
+  if (FindSubString(s, "7zSTAR"))
     return;
-  CatAscii(s, "7-ZSTar\\");
+  CatAscii(s, "7zSTAR\\");
 }
     
 
@@ -825,8 +825,8 @@ static void SetShellProgramsGroup(HWND hwndOwner)
       for (k = 0; k < 2; k++)
       {
         CpyAscii(link + baseLen, k == 0 ?
-            "7-ZSTar File Manager.lnk" :
-            "7-ZSTar Help.lnk"
+            "7zSTAR File Manager.lnk" :
+            "7zSTAR Help.lnk"
            );
         wcscpy(destPath, path);
         CatAscii(destPath, k == 0 ?
@@ -848,7 +848,7 @@ static void SetShellProgramsGroup(HWND hwndOwner)
 }
 
 static LPCWSTR const k_Shell_Approved = L"Software\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Approved";
-static LPCWSTR const k_7zip_ShellExtension = L"7-ZSTar Shell Extension";
+static LPCWSTR const k_7zip_ShellExtension = L"7zSTAR Shell Extension";
 
 static void WriteCLSID(void)
 {
@@ -909,7 +909,7 @@ static void WriteShellEx(void)
   for (i = 0; i < Z7_ARRAY_SIZE(k_ShellEx_Items); i++)
   {
     CpyAscii(destPath, k_ShellEx_Items[i]);
-    CatAscii(destPath, "\\7-ZSTar");
+    CatAscii(destPath, "\\7zSTAR");
 
     #ifdef USE_7ZIP_32_DLL
     MyRegistry_CreateKeyAndVal_32(HKEY_CLASSES_ROOT, destPath, NULL, k_7zip_CLSID);
@@ -940,7 +940,7 @@ static void WriteShellEx(void)
   
   {
     HKEY destKey = 0;
-    LONG res = MyRegistry_CreateKey(HKEY_LOCAL_MACHINE, L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\7-ZSTar", &destKey);
+    LONG res = MyRegistry_CreateKey(HKEY_LOCAL_MACHINE, L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\7zSTAR", &destKey);
     if (res == ERROR_SUCCESS)
     {
       MyRegistry_SetString(destKey, L"DisplayName", k_7zip_with_Ver_str);

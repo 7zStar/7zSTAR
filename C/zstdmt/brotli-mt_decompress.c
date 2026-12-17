@@ -53,7 +53,7 @@ struct BROTLIMT_DCtx_s {
 	/* threads: 0, 1..BROTLIMT_THREAD_MAX */
 	int threads;
 
-	/* 7-ZSTar: non-zero when the caller pinned the decode mode instead of
+	/* 7zSTAR: non-zero when the caller pinned the decode mode instead of
 	 * hinting a worker count; with threads == 0 it forces the raw decoder
 	 * (the -mmt=0 escape hatch). See brotli-mt.h for why this needs its
 	 * own field here but not in sebres' b4e36ba7. */
@@ -68,7 +68,7 @@ struct BROTLIMT_DCtx_s {
 	size_t curframe;
 	size_t frames;
 
-	/* 7-ZSTar: the whole 16-byte first frame header, read and validated
+	/* 7zSTAR: the whole 16-byte first frame header, read and validated
 	 * by BROTLIMT_decompressDCtx()'s content probe; consumed by
 	 * pt_read()'s frames == 0 special case instead of a second read.
 	 * Written before any worker thread exists (pthread_create() is the
@@ -115,7 +115,7 @@ BROTLIMT_DCtx *BROTLIMT_createDCtx(int threads, int threadsset, int inputsize)
 
 	/* setup ctx */
 	ctx->threads = threads;
-	ctx->threadsset = threadsset;	/* 7-ZSTar: see brotli-mt.h */
+	ctx->threadsset = threadsset;	/* 7zSTAR: see brotli-mt.h */
 	ctx->insize = 0;
 	ctx->outsize = 0;
 	ctx->frames = 0;
@@ -155,7 +155,7 @@ BROTLIMT_DCtx *BROTLIMT_createDCtx(int threads, int threadsset, int inputsize)
 	return ctx;
 
  err_cwork:
-	/* 7-ZSTar: the two mutexes are now initialized unconditionally above,
+	/* 7zSTAR: the two mutexes are now initialized unconditionally above,
 	   so this path has to destroy them; before that change threads == 0
 	   never initialized them and a bare free(ctx) was correct. Not part of
 	   upstream #541, which only made the init unconditional. */
@@ -226,7 +226,7 @@ static size_t pt_read(BROTLIMT_DCtx * ctx, BROTLIMT_Buffer * in, size_t * frame,
 	/* special case: the whole 16-byte header was already read (and its
 	   fixed fields validated) by BROTLIMT_decompressDCtx()'s content
 	   probe -- consume the parked copy instead of reading again.
-	   7-ZSTar: the probe used to be 4 bytes wide, with the remaining 12
+	   7zSTAR: the probe used to be 4 bytes wide, with the remaining 12
 	   read here; see the detection comment in BROTLIMT_decompressDCtx(). */
 	if (ctx->frames == 0) {
 		memcpy(hdrbuf, ctx->frame0_hdr, 16);
@@ -270,7 +270,7 @@ static size_t pt_read(BROTLIMT_DCtx * ctx, BROTLIMT_Buffer * in, size_t * frame,
 	/* get uncompressed size for output buffer */
 	{
 		U16 hintsize = MEM_readLE16((unsigned char *)hdr.buf + 14);
-		/* 7-ZSTar: widen before shifting -- U16 promotes to int, so
+		/* 7zSTAR: widen before shifting -- U16 promotes to int, so
 		   a hint of 0x8000 or more overflowed it -- and bound the
 		   result before pt_decompress() allocates it, see
 		   MT_FRAME_SIZE_MAX in memmt.h. */
@@ -285,7 +285,7 @@ static size_t pt_read(BROTLIMT_DCtx * ctx, BROTLIMT_Buffer * in, size_t * frame,
 	/* read new inputsize */
 	{
 		size_t toRead = MEM_readLE32((unsigned char *)hdr.buf + 8);
-		/* 7-ZSTar: bound the compressed frame size before allocating
+		/* 7zSTAR: bound the compressed frame size before allocating
 		   it; see MT_FRAME_CSIZE_MAX in memmt.h. */
 		if (toRead > MT_FRAME_CSIZE_MAX) {
 			result = MT_ERROR(data_error);
@@ -293,7 +293,7 @@ static size_t pt_read(BROTLIMT_DCtx * ctx, BROTLIMT_Buffer * in, size_t * frame,
 		}
 		if (in->allocated < toRead) {
 			/* need bigger input buffer */
-			/* 7-ZSTar: realloc() leaves the old block allocated
+			/* 7zSTAR: realloc() leaves the old block allocated
 			   when it fails, so assigning its result straight back
 			   both loses that block and leaves in->allocated
 			   describing a buffer that is now NULL -- the next
@@ -389,7 +389,7 @@ static void *pt_decompress(void *arg)
 			break;
 
 		if (out->allocated < out->size) {
-			/* 7-ZSTar: same realloc() handling as in pt_read()
+			/* 7zSTAR: same realloc() handling as in pt_read()
 			   above, and here it is not only a leak -- this buffer
 			   belongs to a writelist entry that goes straight back
 			   on the free list via error_lock, so leaving
@@ -501,7 +501,7 @@ static size_t st_finish_decompress(BROTLIMT_DCtx *ctx, BROTLIMT_Buffer *out, uin
 }
 
 /*
- * 7-ZSTar: st_drain_output - the input ended before the stream did, so hand
+ * 7zSTAR: st_drain_output - the input ended before the stream did, so hand
  * over everything decoded so far; st_decompress() reports end_of_data after
  * this returns. Two places hold it: @out up to @next_out, and the decoder's
  * ring buffer. The second matters because, on NEEDS_MORE_INPUT, the decoder
@@ -564,7 +564,7 @@ static size_t st_decompress(BROTLIMT_DCtx *ctx, const unsigned char *prefix, siz
 
 	/* allocate space for input buffer; must be able to hold at least the
 	   already-consumed prefix bytes, in case ctx->inputsize was configured
-	   smaller than prefixSize (7-ZSTar: prefixSize is at most 16 today --
+	   smaller than prefixSize (7zSTAR: prefixSize is at most 16 today --
 	   the whole-header width of the widened container probe in
 	   BROTLIMT_decompressDCtx(); it was at most 4 upstream) */
 	if (allocSize < prefixSize)
@@ -607,7 +607,7 @@ static size_t st_decompress(BROTLIMT_DCtx *ctx, const unsigned char *prefix, siz
 			in->size = in->allocated;
 			rv = ctx->fn_read(ctx->arg_read, in);
 			if (in->size == 0) {
-				/* 7-ZSTar: keep what decoded before the cut; a
+				/* 7zSTAR: keep what decoded before the cut; a
 				   failed write outranks end_of_data, as it does
 				   on every other write in this loop. */
 				retval = st_drain_output(ctx, state, out, next_out);
@@ -644,7 +644,7 @@ static size_t st_decompress(BROTLIMT_DCtx *ctx, const unsigned char *prefix, siz
 
 size_t BROTLIMT_decompressDCtx(BROTLIMT_DCtx * ctx, BROTLIMT_RdWr_t * rdwr)
 {
-	/* 7-ZSTar: sized to the whole first frame header; the content probe
+	/* 7zSTAR: sized to the whole first frame header; the content probe
 	   below validates all of it, not just the 4-byte magic. */
 	unsigned char buf[16];
 	int t, rv;
@@ -652,7 +652,7 @@ size_t BROTLIMT_decompressDCtx(BROTLIMT_DCtx * ctx, BROTLIMT_RdWr_t * rdwr)
 	BROTLIMT_Buffer *in;
 	void *retval_of_thread = 0;
 
-	/* 7-ZSTar: the NULL check has to come before the initializers below,
+	/* 7zSTAR: the NULL check has to come before the initializers below,
 	   which read ctx->cwork and so dereference ctx -- a NULL ctx crashed
 	   here instead of returning the error this check exists to return.
 	   Not in any upstream PR yet; same shape in all four siblings. */
@@ -675,7 +675,7 @@ size_t BROTLIMT_decompressDCtx(BROTLIMT_DCtx * ctx, BROTLIMT_RdWr_t * rdwr)
 	 * This mirrors what e.g. LZ4MT_decompressDCtx() already does for
 	 * lz4/lz5/lizard in this same directory (see lz4-mt_decompress.c).
 	 *
-	 * 7-ZSTar: unless the caller pinned the mode. (threadsset != 0,
+	 * 7zSTAR: unless the caller pinned the mode. (threadsset != 0,
 	 * threads == 0) means "decode this as raw brotli, whatever it looks
 	 * like" and skips the probe below -- the escape hatch ported from
 	 * sebres' b4e36ba7, reached from an explicit -mmt=0 (see
@@ -688,7 +688,7 @@ size_t BROTLIMT_decompressDCtx(BROTLIMT_DCtx * ctx, BROTLIMT_RdWr_t * rdwr)
 	 * straight back to the raw decoder below, and a stream shorter than the
 	 * probe still round-trips.
 	 *
-	 * 7-ZSTar: the probe covers the whole 16-byte first frame header, not
+	 * 7zSTAR: the probe covers the whole 16-byte first frame header, not
 	 * just the 4 magic bytes, and requires *all* the fixed fields that
 	 * pt_read() would go on to check anyway (offset +0 == skippable
 	 * magic, +4 == 8, +12 == BROTLIMT_MAGICNUMBER) before committing to
@@ -715,7 +715,7 @@ size_t BROTLIMT_decompressDCtx(BROTLIMT_DCtx * ctx, BROTLIMT_RdWr_t * rdwr)
 	if (rv != 0)
 		return mt_error(rv);
 
-	if ((ctx->threadsset && ctx->threads == 0) /* 7-ZSTar: forced raw */
+	if ((ctx->threadsset && ctx->threads == 0) /* 7zSTAR: forced raw */
 	    || in->size != sizeof(buf)
 	    || MEM_readLE32(buf) != BROTLIMT_MAGIC_SKIPPABLE
 	    || MEM_readLE32(buf + 4) != 8
@@ -725,7 +725,7 @@ size_t BROTLIMT_decompressDCtx(BROTLIMT_DCtx * ctx, BROTLIMT_RdWr_t * rdwr)
 		return st_decompress(ctx, buf, in->size);
 	}
 
-	/* 7-ZSTar: park the validated header for pt_read()'s frames == 0
+	/* 7zSTAR: park the validated header for pt_read()'s frames == 0
 	   special case, which used to read its tail 12 bytes itself when the
 	   probe was only 4 bytes wide. */
 	memcpy(ctx->frame0_hdr, buf, sizeof(buf));

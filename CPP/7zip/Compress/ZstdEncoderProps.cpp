@@ -1,4 +1,4 @@
-// ZstdEncoderProps.cpp -- 7-ZSTar: new file (M2)
+// ZstdEncoderProps.cpp -- 7zSTAR: new file (M2)
 
 #include "StdAfx.h"
 
