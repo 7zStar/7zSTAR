@@ -102,7 +102,7 @@ Záložka
 Zmazať dočasné súbory...
 960
 Obsah &pomocníka...
-&O programe 7-ZSTar
+&O programe 7zSTAR
 962
 Prispieť
 963
@@ -213,10 +213,10 @@ Editor
 Vyhľadávač rozdielov (Diff):
 2200
 Systém
-Asociovať 7-ZSTar s vybranými typmi súborov:
+Asociovať 7zSTAR s vybranými typmi súborov:
 Všetci používatelia
 2301
-Integrovať 7-ZSTar do kontextovej ponuky
+Integrovať 7zSTAR do kontextovej ponuky
 Kaskádová kontextová ponuka
 Položky kontextovej ponuky:
 Ikony v kontextovej ponuke
@@ -251,8 +251,8 @@ Otvoriť položku jednoduchým kliknutím
 &Alternatívny režim výberu
 Použitie veľkých stránok pamäti
 2900
-O programe 7-ZSTar
-7-ZSTar je voľne šíriteľný softvér
+O programe 7zSTAR
+7zSTAR je voľne šíriteľný softvér
 3000
 Systém nemôže alokovať požadované množstvo pamäte
 V archíve sa nenašli žiadne chyby
@@ -524,11 +524,11 @@ Zmeňte povolený limit pre ďalšie operácie
 &Zopakujte vybratú akciu pre aktuálnu operáciu
 Akcia
 7810
-Operácia bola zablokovaná 7-ZSTarom.
+Operácia bola zablokovaná 7zSTARom.
 Operácia vyžaduje veľké množstvo pamäte (RAM).
 požadovaná veľkosť využitia pamäte
 povolený limit využitia pamäte
-limit využitia pamäte nastavený pomocou 7-ZSTar
+limit využitia pamäte nastavený pomocou 7zSTAR
 veľkosť RAM pamäte
 Maximálne množstvo pamäte RAM povolené na rozbaľovanie archívov:
 7820

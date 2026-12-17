@@ -97,7 +97,7 @@ Tùy chọn...
 Đo tốc độ
 960
 Nội dung...
-Về 7-ZSTar...
+Về 7zSTAR...
 962
 Ủng hộ
 963
@@ -171,9 +171,9 @@ Trình biên tập:
 Trình so sánh:
 2200
 Hệ thống
-Kết hợp 7-ZSTar với:
+Kết hợp 7zSTAR với:
 2301
-Tích hợp 7-ZSTar vào menu ngữ cảnh
+Tích hợp 7zSTAR vào menu ngữ cảnh
 Xếp tầng menu ngữ cảnh
 Menu ngữ cảnh:
 2320
@@ -207,8 +207,8 @@ Nhắp chuột để mở
 Chế độ chọn luân phiên
 Sử dụng bộ nhớ lớn
 2900
-Về 7-ZSTar
-7-ZSTar là một phần mềm miễn phí.
+Về 7zSTAR
+7zSTAR là một phần mềm miễn phí.
 3000
 Không thể cấp thêm dung lượng RAM yêu cầu
 Không xuất hiện lỗi

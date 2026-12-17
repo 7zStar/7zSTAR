@@ -100,7 +100,7 @@ Marcador
 &Rendemento
 960
 &Contidos...
-&Acerca do 7-ZSTar...
+&Acerca do 7zSTAR...
 962
 Doar
 963
@@ -211,10 +211,10 @@ Editor
 &Diferenza:
 2200
 Sistema
-Asociar 7-ZSTar con:
+Asociar 7zSTAR con:
 Todos os usuarios
 2301
-Integrar 7-ZSTar no menú de contexto
+Integrar 7zSTAR no menú de contexto
 Menú do contexto en cascada
 Elementos do menú do contexto:
 Iconas no menú de contexto
@@ -249,8 +249,8 @@ Clic simple para abrir un elemento
 Modo de selección &alternativo
 Usar memoria &longa de páxinas
 2900
-Acerca do 7-ZSTar
-7-ZSTar é un programa gratuíto
+Acerca do 7zSTAR
+7zSTAR é un programa gratuíto
 3000
 O sistema non puido atribuír a memoria requirida
 Non se produciron erros

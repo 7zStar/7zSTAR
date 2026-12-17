@@ -97,7 +97,7 @@ Belgi
 &O'nimlilikti tekseriw
 960
 &Mazmunı...
-&7-ZSTar haqqında...
+&7zSTAR haqqında...
 1003
 Jol
 Atı
@@ -167,9 +167,9 @@ Redaktor
 &Diff:
 2200
 Sistema
-To'mendegi fayllardı 7-ZSTar penen baylanıstırıw:
+To'mendegi fayllardı 7zSTAR penen baylanıstırıw:
 2301
-7-ZSTar ti qabıq kontekst menyuine qosıw
+7zSTAR dı qabıq kontekst menyuine qosıw
 Kaskadlı kontekst menyu
 Kontekst menyu elementleri:
 2320
@@ -203,8 +203,8 @@ Elementti bir basıwdan ashıw
 Saylawdın' &alternativ usılı
 U'lken &yad betlerin paydalanıw
 2900
-7-ZSTar haqqında
-7-ZSTar bul biypul bag'darlama
+7zSTAR haqqında
+7zSTAR bul biypul bag'darlama
 3000
 Sistema kerekli bolg'an yad mug'darın ajırata almadı
 Qa'te tabılmadı

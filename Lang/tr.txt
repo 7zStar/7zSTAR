@@ -45,7 +45,7 @@ Duraklatıldı
 &Yardım
 540
 &Aç
-7-ZSTar İçi&nde Aç
+7zSTAR İçi&nde Aç
 &Varsayılan Uygulamada Aç
 &Görüntüle
 &Düzenle
@@ -102,7 +102,7 @@ Yer İşareti
 Geçici Dosyaları Sil...
 960
 &İçerik...
-7-ZSTar &Hakkında...
+7zSTAR &Hakkında...
 962
 Bağış
 963
@@ -213,10 +213,10 @@ Düzenleyici
 &Fark:
 2200
 Sistem
-7-ZSTar ile ilişkilendir:
+7zSTAR ile ilişkilendir:
 Tüm kullanıcılar
 2301
-7-ZSTar'i sağ tık menüsüne ekle
+7zSTAR'ı sağ tık menüsüne ekle
 Gruplanmış sağ tık menüsü
 Sağ tık menüsü ögeleri
 Sağ tık menüsünde simgeleri göster
@@ -251,8 +251,8 @@ Sistem menüsünü göster
 &Diğer seçim kipi
 Büyük &bellek sayfaları kullan
 2900
-7-ZSTar Hakkında
-7-ZSTar özgür ve ücretsiz bir uygulamadır.
+7zSTAR Hakkında
+7zSTAR özgür ve ücretsiz bir uygulamadır.
 3000
 Sistem istenilen miktardaki belleği ayıramıyor
 Herhangi bir sorun yok
@@ -524,11 +524,11 @@ Sonraki işlemler için izin verilen limiti değiştir
 Geçerli işlem için seçili eylemi &tekrarla
 Eylem
 7810
-İşlem 7-ZSTar tarafından engellendi.
+İşlem 7zSTAR tarafından engellendi.
 İşlem büyük miktarda bellek (RAM) gerektirir.
 gerekli bellek kullanım boyutu
 izin verilen bellek kullanım sınırı
-7-ZSTar tarafından ayarlanan bellek kullanım sınırı
+7zSTAR tarafından ayarlanan bellek kullanım sınırı
 RAM boyutu
 Arşivleri açmak için izin verilen maksimum RAM bellek kullanımı miktarı:
 7820

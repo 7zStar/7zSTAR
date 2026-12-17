@@ -102,7 +102,7 @@ Spartos &bandymas
 Šalinti laikinuosius failus...
 960
 &Turinys...
-&Apie „7-ZSTar“...
+&Apie „7zSTAR“...
 962
 Paremti
 963
@@ -213,10 +213,10 @@ R&edaguoti:
 &Sulyginti:
 2200
 Sistema
-Susieti „7-ZSTar“ su:
+Susieti „7zSTAR“ su:
 Visi vartotojai
 2301
-Integruoti „7-ZSTar“ į kontekstinį meniu
+Integruoti „7zSTAR“ į kontekstinį meniu
 Pakopinis kontekstinis meniu
 Kontekstinio meniu įrašai:
 Piktogramos kontekstiniame meniu
@@ -251,8 +251,8 @@ Atverti elementus vienu spustelėjimu
 &Kitoks žymėjimo būdas
 Naudoti didžiu&lius atminties puslapius
 2900
-Apie „7-ZSTar“
-„7-ZSTar“ yra nemokama programa.
+Apie „7zSTAR“
+„7zSTAR“ yra nemokama programa.
 3000
 Sistema begali skirti reikalingo atminties kiekio
 Klaidų nerasta
@@ -524,11 +524,11 @@ Keisti leidžiamą limitą kitoms operacijoms
 Paka&rtoti pasirinktą veiksmą dabartinei operacijai
 Veiksmas
 7810
-Operaciją užblokavo „7-ZSTar“.
+Operaciją užblokavo „7zSTAR“.
 Šiai operacijai reikia daug atminties (RAM).
 reikalaujamas atminties panaudojimo kiekis
 leistinas atminties panaudojimo limitas
-„7-ZSTar“ nustatytas atminties panaudojimo limitas
+„7zSTAR“ nustatytas atminties panaudojimo limitas
 RAM kiekis
 Maksimalus atminties kiekis, kurį leidžiama naudoti išpakuojant archyvus:
 7820

@@ -97,7 +97,7 @@ Marca
 &Bancu de Pruebes
 960
 &Conteníos...
-&Al rodiu 7-ZSTar...
+&Al rodiu 7zSTAR...
 962
 Donar
 963
@@ -171,9 +171,9 @@ Remanaor
 
 2200
 Sistema
-Asociar 7-ZSTar con:
+Asociar 7zSTAR con:
 2301
-Integrar 7-ZSTar nel menú contestual
+Integrar 7zSTAR nel menú contestual
 Menú contestual en ´cascada´
 Artículos del menú contestual:
 2320
@@ -207,8 +207,8 @@ Amosar les llinies de la &cuadrícula
 
 
 2900
-Al rodiu 7-ZSTar
-7-ZSTar ye software llibre.
+Al rodiu 7zSTAR
+7zSTAR ye software llibre.
 3000
 
 Ensín errores

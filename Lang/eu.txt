@@ -100,7 +100,7 @@ A&ukerak...
 &Benchmark
 960
 &Edukiak...
-&7-ZSTar Buruz...
+&7zSTAR Buruz...
 962
 Dohaintza
 963
@@ -206,10 +206,10 @@ Editatzailea
 E&zberdintasunak:
 2200
 Sistema
-Elkartu 7-ZSTar hauekin:
+Elkartu 7zSTAR hauekin:
 Erabiltzaile guztiak
 2301
-&Bateratu 7-ZSTar shell hitzinguru menura
+&Bateratu 7zSTAR shell hitzinguru menura
 &Urjauzi hitzinguru menua
 Hitzinguru menuko gaiak:
 &Ikurrak hitzinguru menuan
@@ -244,8 +244,8 @@ Erakutsi &saretxo lerroak
 A&ukerazko hautapen modua
 Erabili &oroimen handiko orrialdeak
 2900
-7-ZSTar buruz
-7-ZSTar software askea da
+7zSTAR buruz
+7zSTAR software askea da
 3000
 Sistemak ezin du beharrezko oroimen kopurua esleitu
 Ez dago akatsik

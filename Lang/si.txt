@@ -100,7 +100,7 @@ Sinhala
 &මිනුම් ලකුණ
 960
 &අන්තර්ගත...
-&7-ZSTar පිළිබඳව...
+&7zSTAR පිළිබඳව...
 962
 පරිත්‍යාග
 963
@@ -206,10 +206,10 @@ iNode
 වෙනස:
 2200
 පද්ධතිය
-7-ZSTar සමඟ ආශ්‍රිත:
+7zSTAR සමඟ ආශ්‍රිත:
 සියළුම පරිශීලකයින්
 2301
-Integrate 7-ZSTar to shell context menu
+Integrate 7zSTAR to shell context menu
 Cascaded context menu
 Context menu items:
 සන්දර්භ වට්ටෝරුවෙහි නිරූපක
@@ -244,8 +244,8 @@ Context menu items:
 &වෛකල්පිත තේරීම් ආකාරය
 &විශාල මතක පිටු භාවිතා කරන්න
 2900
-7-ZSTar පිළිබඳව
-7-ZSTar නිදහස් මෘදුකාංගයකි.
+7zSTAR පිළිබඳව
+7zSTAR නිදහස් මෘදුකාංගයකි.
 3000
 ඇවැසි මතක ප්‍රමාණය පද්ධතියට වෙන් කර ගත නොහැකිය
 දෝෂ නැත

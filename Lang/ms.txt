@@ -97,7 +97,7 @@ Penanda Buku
 &Tanda Aras
 960
 &Kandungan...
-&Perihal 7-ZSTar...
+&Perihal 7zSTAR...
 962
 Derma
 963
@@ -171,9 +171,9 @@ Editor
 
 2200
 Sistem
-Kongsikan 7-ZSTar dengan:
+Kongsikan 7zSTAR dengan:
 2301
-Integrasikan 7-ZSTar ke shell konteks menu
+Integrasikan 7zSTAR ke shell konteks menu
 Cascaded konteks menu
 Item pada konteks menu:
 2320
@@ -207,8 +207,8 @@ Perlihatkan garisan grid
 &Mod Pilihan Alternatif
 Gunakan muka surat memori yang &besar
 2900
-Perihal 7-ZSTar
-7-ZSTar adalah perisian percuma.
+Perihal 7zSTAR
+7zSTAR adalah perisian percuma.
 3000
 
 Tidak ada ralat

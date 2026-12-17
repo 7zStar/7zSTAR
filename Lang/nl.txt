@@ -102,7 +102,7 @@ Bladwijzer toevoegen
 Verwijder tijdelijke bestanden...
 960
 &Inhoud...
-&Over 7-ZSTar...
+&Over 7zSTAR...
 962
 Doneer
 963
@@ -213,10 +213,10 @@ Applicaties
 &Vergelijken:
 2200
 Systeem
-7-ZSTar associëren met:
+7zSTAR associëren met:
 Alle gebruikers
 2301
-7-ZSTar integreren in het contextmenu
+7zSTAR integreren in het contextmenu
 Trapsgewijs contextmenu
 Contextmenu-items:
 Pictogrammen in contextmenu
@@ -251,8 +251,8 @@ Enkele klik om een item te openen
 &Alternatieve selectiemodus
 &Gebruik grote geheugenpagina's
 2900
-Over 7-ZSTar
-7-ZSTar is gratis software
+Over 7zSTAR
+7zSTAR is gratis software
 3000
 Het systeem kan de benodigde hoeveelheid geheugen niet toewijzen
 Er zijn geen fouten
@@ -524,11 +524,11 @@ Wijzigen toegestane limiet voor volgende operaties
 &Herhaal geselecteerde actie voor huidige operatie
 Actie
 7810
-De operatie is geblokkeerd door 7-ZSTar.
+De operatie is geblokkeerd door 7zSTAR.
 De operatie vereist een grote hoeveelheid geheugen (RAM).
 vereiste grootte geheugengebruik
 toegestane limiet geheugengebruik
-limiet geheugengebruik  ingesteld door 7-ZSTar
+limiet geheugengebruik  ingesteld door 7zSTAR
 RAM grootte
 Maximale hoeveelheid RAM geheugen toegestaan voor het uitpakken van archieven:
 7820

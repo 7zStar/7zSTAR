@@ -100,7 +100,7 @@ Bookmark
 &Skazal Timellit
 960
 &Igburen...
-&Γef 7-ZSTar...
+&Γef 7zSTAR...
 1003
 Abrid
 Isem
@@ -202,10 +202,10 @@ Amaẓrag
 &Iceṛṛiq:
 2200
 Anagraw
-Associate 7-ZSTar with:
+Associate 7zSTAR with:
 Iseqdacen Meṛṛa
 2301
-Integrate 7-ZSTar to shell context menu
+Integrate 7zSTAR to shell context menu
 Cascaded context menu
 Context menu items:
 Icons in context menu
@@ -240,8 +240,8 @@ Single-click to open an item
 &Askar n Ufran Amellay
 Use &large memory pages
 2900
-Ɣef 7-ZSTar
-7-ZSTar d aseɣẓan n baṭṭel
+Ɣef 7zSTAR
+7zSTAR d aseɣẓan n baṭṭel
 3000
 The system cannot allocate the required amount of memory
 Ulac Tuccḍiwin

@@ -100,7 +100,7 @@ Bokmärke
 &Prestandamått
 960
 &Hjälp...
-&Om 7-ZSTar...
+&Om 7zSTAR...
 962
 Donera
 963
@@ -211,11 +211,11 @@ Redigerare
 &Differens:
 2200
 System
-Associera 7-ZSTar med följande filtyper:
+Associera 7zSTAR med följande filtyper:
 Alla användare
 2301
-Lägg till i 7-ZSTar som alternativ i Utforskarens snabbmeny
-Placera 7-ZSTar som en undermeny
+Lägg till i 7zSTAR som alternativ i Utforskarens snabbmeny
+Placera 7zSTAR som en undermeny
 Objekt i snabbmenyn:
 Visa ikoner i snabbmenyn
 2320
@@ -249,8 +249,8 @@ Enkelklick för att öppna objekt
 &Alternativt markeringsläge
 Använd &stora minnessidor
 2900
-Om 7-ZSTar
-7-ZSTar är fri och gratis programvara.
+Om 7zSTAR
+7zSTAR är fri och gratis programvara.
 3000
 Systemet kan inte allokera den begärda minnesmängden
 Inga fel påträffades

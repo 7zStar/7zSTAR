@@ -102,7 +102,7 @@ Bookmark
 Delete Temporary Files...
 960
 &Contents...
-&About 7-ZSTar...
+&About 7zSTAR...
 962
 Donate
 963
@@ -213,10 +213,10 @@ Editor
 &Diff:
 2200
 System
-Associate 7-ZSTar with:
+Associate 7zSTAR with:
 All users
 2301
-Integrate 7-ZSTar to shell context menu
+Integrate 7zSTAR to shell context menu
 Cascaded context menu
 Context menu items:
 Icons in context menu
@@ -251,8 +251,8 @@ Single-click to open an item
 &Alternative selection mode
 Use &large memory pages
 2900
-About 7-ZSTar
-7-ZSTar is free software
+About 7zSTAR
+7zSTAR is free software
 3000
 The system cannot allocate the required amount of memory
 There are no errors
@@ -524,11 +524,11 @@ Change allowed limit for next operations
 &Repeat selected action for current operation
 Action
 7810
-The operation was blocked by 7-ZSTar.
+The operation was blocked by 7zSTAR.
 The operation requires big amount of memory (RAM).
 required memory usage size
 allowed memory usage limit
-memory usage limit set by 7-ZSTar
+memory usage limit set by 7zSTAR
 RAM size
 Maximum amount of RAM memory usage allowed to unpack archives:
 7820

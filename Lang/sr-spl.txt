@@ -45,7 +45,7 @@ Alati
 Pomoć
 540
 Pogledaj
-Otvori sa 7-ZSTar-om
+Otvori sa 7zSTAR-om
 Otvori sa pridruženom programom
 Pregledaj
 Promeni
@@ -171,9 +171,9 @@ Program:
 Razlika:
 2200
 Sistem
-7-ZSTar otvara sledeće tipove datoteka:
+7zSTAR otvara sledeće tipove datoteka:
 2301
-Ubaci 7-ZSTar u sistemski meni
+Ubaci 7zSTAR u sistemski meni
 Kaskadni sistemski meni
 Stavke sistemskog menija:
 2320
@@ -208,7 +208,7 @@ Alternativni način za biranje
 Koristi velike memorijske blokove
 2900
 O programu
-7-ZSTar je besplatan program.
+7zSTAR je besplatan program.
 3000
 Sistem ne može da izdvoji potrebnu količinu memorije
 Nije bilo nikakvih grešaka

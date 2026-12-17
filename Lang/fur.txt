@@ -46,7 +46,7 @@ Sêstu sigûr di volê scancelâ?
 540
 &Viarç
 Viarç dentri 7-&Zip
-V&iarç fûr di 7-ZSTar
+V&iarç fûr di 7zSTAR
 &Mostre
 M&odifiche
 Gambie &non
@@ -97,7 +97,7 @@ Preferît
 &Banc di prove
 960
 &Argoments...
-&Informazions su 7-ZSTar...
+&Informazions su 7zSTAR...
 1003
 Percors
 Non
@@ -167,9 +167,9 @@ Editôr
 
 2200
 Sisteme
-Associe 7-ZSTar cun:
+Associe 7zSTAR cun:
 2301
-Integre 7-ZSTar intal menù contestuâl de shell
+Integre 7zSTAR intal menù contestuâl de shell
 Menù contestuâl in discjadude
 Elements dal menù contestuâl:
 2320
@@ -203,8 +203,8 @@ Mostre les liniis de &gridele sot
 Mût di selezion &alternatîf
 Dopre pagjinis di memorie &largjis
 2900
-Informazions su 7-ZSTar
-7-ZSTar al è un program libar.
+Informazions su 7zSTAR
+7zSTAR al è un program libar.
 3000
 Il sisteme nol rive a cjoli la cuantitât di memorie che e covente
 Nissun erôr cjatât

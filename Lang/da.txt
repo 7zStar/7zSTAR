@@ -100,7 +100,7 @@ Bogmærke
 &Benchmark
 960
 &Indhold...
-&Om 7-ZSTar...
+&Om 7zSTAR...
 962
 Donér
 963
@@ -206,7 +206,7 @@ Redigering
 &Sammenlign:
 2200
 System
-Knyt 7-ZSTar til:
+Knyt 7zSTAR til:
 Alle brugere
 2301
 Vis i Windows genvejsmenu
@@ -244,8 +244,8 @@ Vis &gitter
 &Alternativ markeringsmetode
 Brug &store hukommelsessider
 2900
-Om 7-ZSTar
-7-ZSTar er fri software
+Om 7zSTAR
+7zSTAR er fri software
 3000
 Systemet kan ikke tildele den nødvendige mængde hukommelse
 Der er ingen fejl

@@ -100,7 +100,7 @@ Bellik
 &Barlag nokady
 960
 Ma&zmunlar...
-7-ZSTar H&akynda
+7zSTAR H&akynda
 1003
 Ýol
 Ad
@@ -202,10 +202,10 @@ R&edaktor:
 &Diff(Parh)
 2200
 Sistema
-7-ZSTar bilen şärik et:
+7zSTAR bilen şärik et:
 Ähli Ulanyjylar
 2301
-7-ZSTari kontekst/baglam menýu bilen birleşdir
+7zSTARy kontekst/baglam menýu bilen birleşdir
 Basgançaklaşdyrylan kontekst/baglam menýu
 Kontekst menýu maddalary:
 Kontekst menýudaky şekiljikler
@@ -240,8 +240,8 @@ Gözenek çyzyklaryny görkez
 Başgaça seçiş mody
 Uly hakyda sahypasyny u&lan
 2900
-7-ZSTar Hakynda
-7-ZSTar erkin bir programma üpçünçiligidir
+7zSTAR Hakynda
+7zSTAR erkin bir programma üpçünçiligidir
 3000
 Sistema gerekli hakyda mukdaryny bölüp alyp bilmedi
 Ýalňyşlyk ýok

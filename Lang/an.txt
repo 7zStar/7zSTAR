@@ -97,7 +97,7 @@ Adhibir a favoritos
 &Prebas de referencia (benchmark)
 960
 &Conteniu...
-A&rredol de 7-ZSTar...
+A&rredol de 7zSTAR...
 1003
 Rota
 Nombre
@@ -167,9 +167,9 @@ Editor
 &Diff:
 2200
 Sistema
-Asociar 7-ZSTar con:
+Asociar 7zSTAR con:
 2301
-Integrar 7-ZSTar en o menú contextual de Windows
+Integrar 7zSTAR en o menú contextual de Windows
 Menú contextual en cascada
 Elementos d'o menú contextual:
 2320
@@ -203,8 +203,8 @@ Clicar una vegada ta ubrir elemento
 Modo de selección &alternativo
 Emplegar pachinas de memoria &grans
 2900
-Arredol de 7-ZSTar
-7-ZSTar ye un programa libre y gratuito.
+Arredol de 7zSTAR
+7zSTAR ye un programa libre y gratuito.
 3000
 O sistema no ha puesto asignar a cantidat necesaria de memoria
 No i hai errors

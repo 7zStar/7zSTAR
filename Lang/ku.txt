@@ -97,7 +97,7 @@ Cih
 &Pîvana Çalakbûnê
 960
 &Naverok...
-D&er barê 7-ZSTar de...
+D&er barê 7zSTAR de...
 1003
 Rê
 Nav
@@ -167,9 +167,9 @@ Pergalkerê De&qê:
 
 2200
 Pergal
-Bi 7-ZSTar re têkildar bike:
+Bi 7zSTAR re têkildar bike:
 2301
-Bila di pêşekên naverokê de 7-ZSTar bixuye
+Bila di pêşekên naverokê de 7zSTAR bixuye
 Pêşeka naverokê ya sûlavî
 Hêmanên peşeka naverokê:
 2320
@@ -203,8 +203,8 @@ Bila &xêzên tabloyê xuya bike
 &Kipa hilbijartina alternatîf
 bîra berfireh bikar bîne
 2900
-Der barê 7-ZSTar de
-7-ZSTar nivîsbariyeke azad e.
+Der barê 7zSTAR de
+7zSTAR nivîsbariyeke azad e.
 3000
 
 Çewtî nîn e.

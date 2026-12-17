@@ -97,7 +97,7 @@ Iecienītās
 &Darbspējas pārbaude
 960
 &Rokasgrāmatas saturs...
-&Par 7-ZSTar...
+&Par 7zSTAR...
 962
 Ziedot
 963
@@ -171,9 +171,9 @@ Labošana
 
 2200
 Sistēma
-Piesaistīt 7-ZSTar pie:
+Piesaistīt 7zSTAR pie:
 2301
-&Integrēt 7-ZSTar Windows vides kontekstizvēlē
+&Integrēt 7zSTAR Windows vides kontekstizvēlē
 &Kaskādveida kontekstizvēle
 Kontekstizvēles elementi:
 2320
@@ -207,8 +207,8 @@ Parādīt at&dalošās līnijas
 
 
 2900
-Par 7-ZSTar
-7-ZSTar ir bezmaksas programma.
+Par 7zSTAR
+7zSTAR ir bezmaksas programma.
 3000
 
 Kļūdu nav.

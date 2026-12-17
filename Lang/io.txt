@@ -97,7 +97,7 @@ Lektomerkajo
 &Experienco dil rapideso
 960
 &Konteno...
-&Pri 7-ZSTar...
+&Pri 7zSTAR...
 1003
 Dosiervoyo
 Nomo
@@ -167,9 +167,9 @@ Redaktilo
 
 2200
 Sistemo
-Asociar 7-ZSTar-o kun dosieru:
+Asociar 7zSTAR-o kun dosieru:
 2301
-Pozar 7-ZSTar'o en kuntexta menuo di shelo
+Pozar 7zSTAR'o en kuntexta menuo di shelo
 Kaskada kuntexta menuo
 Elementi di kuntexta menuo:
 2320
@@ -204,7 +204,7 @@ Montrar &streki separanta
 
 2900
 Pri progamo...
-7-ZSTar esas gratuita programo.
+7zSTAR esas gratuita programo.
 3000
 
 Erori ne es trovita

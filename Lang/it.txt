@@ -45,7 +45,7 @@ Sei sicuro di voler annullare?
 &Aiuto
 540
 &Apri
-Apri in &7-ZSTar File Manager
+Apri in &7zSTAR File Manager
 Apri in E&xplorer
 &Visualizza
 Modifica con l'&editor predefinito
@@ -102,7 +102,7 @@ Segnalibro
 Elimina file temporanei...
 960
 &Guida...
-&Informazioni su 7-ZSTar...
+&Informazioni su 7zSTAR...
 962
 Dona
 963
@@ -213,10 +213,10 @@ Editor
 Comparatore &differenze (Diff):
 2200
 Sistema
-Associa 7-ZSTar a:
+Associa 7zSTAR a:
 Tutti gli utenti
 2301
-Integra 7-ZSTar nel menù contestuale della shell
+Integra 7zSTAR nel menù contestuale della shell
 Menù contestuale a cascata
 Elementi del menù contestuale:
 Icone nel menù contestuale
@@ -251,8 +251,8 @@ Click singolo per aprire un elemento
 Modalità di selezione &alternativa
 Utilizza pagine &larghe di memoria
 2900
-Informazioni su 7-ZSTar
-7-ZSTar è un software libero.
+Informazioni su 7zSTAR
+7zSTAR è un software libero.
 3000
 Non è possibile allocare la quantità di memoria richiesta
 Nessun errore.
@@ -524,11 +524,11 @@ Modifica il limite consentito per le prossime operazioni
 &Ripete l'azione selezionata per l'operazione corrente
 Azione
 7810
-L'operazione è stata bloccata da 7-ZSTar.
+L'operazione è stata bloccata da 7zSTAR.
 L'operazione richiede una grande quantità di RAM.
 dimensione di utilizzo della memoria necessaria
 limite di utilizzo della memoria consentito
-limite di utilizzo della memoria impostato da 7-ZSTar
+limite di utilizzo della memoria impostato da 7zSTAR
 Dimensione RAM
 Quantità massima di utilizzo della memoria RAM consentita per decomprimere gli archivi:
 7820

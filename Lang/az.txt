@@ -102,7 +102,7 @@ Səmərə Sınağı
 Müvəqqəti Faylların Silinməsi...
 960
 &Başlıq...
-7-ZSTar &Haqqında...
+7zSTAR &Haqqında...
 962
 İanə
 963
@@ -213,10 +213,10 @@ Düzəliş
 &Müqayisə:
 2200
 Quruluş
-7-ZSTar Fayllarla Əlaqələnsin
+7zSTAR Fayllarla Əlaqələnsin
 Bütün İstifadəçilər
 2301
-7-ZSTar əhatə təklifinə tətbiq edilsin
+7zSTAR əhatə təklifinə tətbiq edilsin
 Zəncirvari əhatə təklifi
 Ünsürlü əhatə təklifi:
 Əhatə təklifində nişanlar
@@ -251,8 +251,8 @@ Bir Toxunuşla Açmaq
 Əvəzedici vəziyyət işarələnməsi
 Böyük yaddaş səhifələri istifadəsi
 2900
-7-ZSTar Haqqında
-7-ZSTar Sərbəst Yayılan Proqramdır
+7zSTAR Haqqında
+7zSTAR Sərbəst Yayılan Proqramdır
 3000
 Kifayət qədər boş yaddaş yoxdur
 Xətalar tapılmadı
@@ -524,11 +524,11 @@ Növbəti əməliyyatlar üçün icazə verilən limiti dəyişdirmək
 Cari əməliyyat üçün seçilmiş fəaliyyəti təkrarlamaq
 Fəaliyyət
 7810
-7-ZSTar əməliyyatı blokladı.
+7zSTAR əməliyyatı blokladı.
 Əməliyyat böyük həcmdə operativ yaddaş (RAM) tələb edir.
 tələb olunan operativ yaddaş həcmi
 operativ yaddaş istifadəsinə icazə verilən limit
-7-ZSTar tərəfindən təyin olunan yaddaş istifadəsi limiti
+7zSTAR tərəfindən təyin olunan yaddaş istifadəsi limiti
 operativ yaddaş həcmi (RAM)
 Açmaq\Çeşidləmək üçün icazə verilən operativ yaddaş (RAM) istifadə limiti:
 7820

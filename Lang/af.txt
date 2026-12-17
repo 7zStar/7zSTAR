@@ -97,7 +97,7 @@ Boekmerk
 &Normtoetsing
 960
 &Inhoud...
-&Aangaande 7-ZSTar...
+&Aangaande 7zSTAR...
 962
 Skenk
 963
@@ -171,9 +171,9 @@ R&edigeerder:
 
 2200
 Stelsel
-Assosieer 7-ZSTar met:
+Assosieer 7zSTAR met:
 2301
-Integreer 7-ZSTar in kontekskeuselys.
+Integreer 7zSTAR in kontekskeuselys.
 Trapsgewyse kontekskeuselys
 Kontekskeuselysitems:
 2320
@@ -207,8 +207,8 @@ Wys &roosterlyne
 
 
 2900
-Aangaande 7-ZSTar
-7-ZSTar is gratis programmatuur.
+Aangaande 7zSTAR
+7zSTAR is gratis programmatuur.
 3000
 
 Daar is geen foute nie

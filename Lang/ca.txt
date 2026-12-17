@@ -102,7 +102,7 @@ Opcions...
 Suprimeix els fitxers temporals...
 960
 &Contingut...
-Quant al 7-ZSTar...
+Quant al 7zSTAR...
 962
 Donatiu
 963
@@ -213,10 +213,10 @@ Editor
 &Compara:
 2200
 Sistema
-Associa el 7-ZSTar amb:
+Associa el 7zSTAR amb:
 Tots els usuaris
 2301
-Integra el 7-ZSTar al menú contextual del Windows
+Integra el 7zSTAR al menú contextual del Windows
 Menú contextual en cascada
 Objectes del menú contextual:
 Icones al menú contextual
@@ -251,8 +251,8 @@ Obre amb un sol clic els elements
 Mode de selecció &alternatiu
 Utilitza pàgines de memòria &grans
 2900
-Quant al 7-ZSTar
-El 7-ZSTar és programari lliure.
+Quant al 7zSTAR
+El 7zSTAR és programari lliure.
 3000
 El sistema no pot assignar la quantitat de memòria requerida
 Cap error
@@ -524,11 +524,11 @@ Canvia el límit permès per a les properes operacions
 &Repeteix l'acció seleccionada per a l'operació actual
 Acció
 7810
-El 7-ZSTar ha blocat l'operació.
+El 7zSTAR ha blocat l'operació.
 L'operació requereix molta capacitat de memòria (RAM).
 mida de memòria requerida
 límit d'ús de memòria permesa
-límit d'ús de memòria establert pel 7-ZSTar
+límit d'ús de memòria establert pel 7zSTAR
 Memòria RAM
 Mida màxima d'ús de memòria RAM permesa per a desempaquetar arxius:
 7820

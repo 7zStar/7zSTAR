@@ -102,7 +102,7 @@ Marcador
 Borrar archivos temporales...
 960
 &Contenidos...
-&Acerca de 7-ZSTar...
+&Acerca de 7zSTAR...
 962
 Donar
 963
@@ -213,10 +213,10 @@ Editor
 &Diferencia:
 2200
 Sistema
-Asociar 7-ZSTar con:
+Asociar 7zSTAR con:
 Todos los usuarios
 2301
-Integrar 7-ZSTar al menú contextual del shell
+Integrar 7zSTAR al menú contextual del shell
 Menú contextual en cascada
 Elementos del menú contextual:
 Iconos en el menú contextual
@@ -251,8 +251,8 @@ Un solo clic para abrir un elemento
 Modo de selección &alternativo
 Usar páginas &grandes de memoria
 2900
-Acerca de 7-ZSTar
-7-ZSTar es software libre.
+Acerca de 7zSTAR
+7zSTAR es software libre.
 3000
 El sistema no puede asignar la cantidad requerida de memoria
 No hay errores
@@ -524,11 +524,11 @@ Cambiar el límite permitido para las próximas operaciones
 &Repetir la acción seleccionada para la operación actual
 Acción
 7810
-La operación fue bloqueada por 7-ZSTar.
+La operación fue bloqueada por 7zSTAR.
 La operación requiere una gran cantidad de memoria (RAM).
 tamaño de uso de memoria requerido
 límite de uso de memoria permitido
-límite de uso de memoria establecido por 7-ZSTar
+límite de uso de memoria establecido por 7zSTAR
 Tamaño de RAM
 Cantidad máxima de memoria RAM permitida para descomprimir archivos comprimidos:
 7820

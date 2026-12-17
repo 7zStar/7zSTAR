@@ -97,7 +97,7 @@ Sined
 &Amprouiñ
 960
 &Roll ar pennadoù...
-A-&zivout 7-ZSTar...
+A-&zivout 7zSTAR...
 962
 Donezon
 963
@@ -171,9 +171,9 @@ Embanner
 
 2200
 Reizhiad
-Kenstagañ 7-ZSTar ouzh :
+Kenstagañ 7zSTAR ouzh :
 2301
-Lakaat 7-ZSTar el lañser kemperzhel
+Lakaat 7zSTAR el lañser kemperzhel
 Lañser kemperzhel a-steud
 Elfennoù al lañser kemperzhel :
 2320
@@ -208,7 +208,7 @@ Diskouez al &linennoù kael
 
 2900
 Keloù
-Digoust eo ar meziant 7-ZSTar.
+Digoust eo ar meziant 7zSTAR.
 3000
 
 N'eus fazi ebet

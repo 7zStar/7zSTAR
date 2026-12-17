@@ -97,7 +97,7 @@ Atihu
 &Prebas ('benchmark')
 960
 &Contenius...
-&Al tentu 7-ZSTar...
+&Al tentu 7zSTAR...
 1003
 Ruta
 Nombri
@@ -167,9 +167,9 @@ Eitol
 &Diff:
 2200
 Sistema
-Asocial 7-ZSTar a hormatus:
+Asocial 7zSTAR a hormatus:
 2301
-Integral 7-ZSTar nel menú contestual
+Integral 7zSTAR nel menú contestual
 Menú contestual en cascá
 Elementus del menú contestual:
 2320
@@ -203,8 +203,8 @@ Muestral línias e la &cuairícula
 Móu e seleción &alternativu
 Usa&l páhinas de memoria grandis
 2900
-About 7-ZSTar
-7-ZSTar es una apricación libri i a gastus pagus.
+About 7zSTAR
+7zSTAR es una apricación libri i a gastus pagus.
 3000
 El sistema nu á síu escapás d'asinal la cantiá prehisa de memoria
 Sin yerrus

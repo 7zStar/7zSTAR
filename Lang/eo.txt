@@ -97,7 +97,7 @@ Legosigno
 &Etalono
 960
 &Enhavo...
-&Pri 7-ZSTar...
+&Pri 7zSTAR...
 962
 Donaci
 963
@@ -171,9 +171,9 @@ Redaktilo
 
 2200
 Sistemo
-Asociu 7-ZSTar-on kun dosieroj:
+Asociu 7zSTAR-on kun dosieroj:
 2301
-Metu 7-ZSTar'on en kuntekstan menuon de ŝelo
+Metu 7zSTAR'on en kuntekstan menuon de ŝelo
 Kaskada kunteksta menuo
 Punktoj de kunteksta menuo:
 2320
@@ -208,7 +208,7 @@ Montru &kradliniojn
 Uzu &grandajn memorpaĝojn
 2900
 Informo
-7-ZSTar estas senpaga programo.
+7zSTAR estas senpaga programo.
 3000
 
 Eraroj ne trovitaj

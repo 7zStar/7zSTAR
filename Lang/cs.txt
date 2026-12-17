@@ -102,7 +102,7 @@ Záložka
 Vymazat dočasné soubory
 960
 &Obsah...
-O progr&amu 7-ZSTar...
+O progr&amu 7zSTAR...
 962
 Podpořit
 963
@@ -213,10 +213,10 @@ Editor
 Program pro &porovnání souborů:
 2200
 Systém
-Asociovat 7-ZSTar s:
+Asociovat 7zSTAR s:
 Všichni uživatelé
 2301
-&Integrovat 7-ZSTar do kontextového menu
+&Integrovat 7zSTAR do kontextového menu
 S&tupňovité kontextové menu
 &Položky kontextového menu:
 Ikony v kontextovém menu
@@ -251,8 +251,8 @@ Otevřít položku jedním kliknutím
 &Alternativní způsob výběru
 &Používat velké stránky paměti
 2900
-O programu 7-ZSTar
-7-ZSTar je svobodný software
+O programu 7zSTAR
+7zSTAR je svobodný software
 3000
 Systém nemůže přidělit požadovanou velikost paměti
 Nedošlo k žádným chybám
@@ -524,11 +524,11 @@ Změna povoleného limitu pro další operace
 &Zopakování vybrané akce pro aktuální operaci
 Akce
 7810
-Operace byla zablokována programem 7-ZSTar.
+Operace byla zablokována programem 7zSTAR.
 Operace vyžaduje velké množství paměti (RAM).
 požadovaná velikost využití paměti
 povolený limit využití paměti
-limit využití paměti nastavený systémem 7-ZSTar
+limit využití paměti nastavený systémem 7zSTAR
 velikost paměti RAM
 Maximální povolené využití paměti RAM pro rozbalování archivů:
 7820

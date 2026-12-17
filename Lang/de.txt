@@ -102,7 +102,7 @@ Favorit
 Temporäre Dateien löschen...
 960
 &Hilfethemen
-Ü&ber 7-ZSTar...
+Ü&ber 7zSTAR...
 962
 Spenden
 963
@@ -213,10 +213,10 @@ Editor
 Programm zum &Vergleichen:
 2200
 System
-7-ZSTar verknüpfen mit:
+7zSTAR verknüpfen mit:
 alle Benutzer
 2301
-7-ZSTar in Kontextmenü integrieren
+7zSTAR in Kontextmenü integrieren
 Kontextmenü kaskadieren
 Einträge im Kontextmenü:
 Symbole im Kontextmenü
@@ -251,8 +251,8 @@ Einfacher &Klick zum Öffnen
 &Alternativer Dateiauswahl-Modus
 Große &Speicherseiten verwenden
 2900
-Info über 7-ZSTar
-7-ZSTar ist freie Software.
+Info über 7zSTAR
+7zSTAR ist freie Software.
 3000
 Das System kann die benötigte Speichermenge nicht bereitstellen.
 Es sind keine Fehler aufgetreten.
@@ -524,11 +524,11 @@ Erlaubtes Limit für nachfolgende Operationen ändern
 Ausgewählte Aktion für die aktuelle Operation w&iederholen
 Aktion
 7810
-Die Operation wurde von 7-ZSTar blockiert
+Die Operation wurde von 7zSTAR blockiert
 Die Operation erfordert eine große Menge an Speicher (RAM).
 Erforderliche Speichernutzungsgröße
 Erlaubtes Speichernutzungslimit
-Von 7-ZSTar festgelegtes Speichernutzungslimit
+Von 7zSTAR festgelegtes Speichernutzungslimit
 RAM-Größe
 Maximal erlaubte RAM-Nutzung zum Entpacken von Archiven:
 7820

@@ -45,7 +45,7 @@ Fa&voris
 &Aide
 540
 &Ouvrir
-Ouvrir dans le gestionnaire &7-ZSTar
+Ouvrir dans le gestionnaire &7zSTAR
 Ouvrir dans l'Explorateur Windows
 &Voir (hexa)
 &Édition
@@ -102,7 +102,7 @@ Signet
 Supprimer les fichiers temporaires...
 960
 &Contenu...
-À &propos de 7-ZSTar...
+À &propos de 7zSTAR...
 962
 Don
 963
@@ -213,10 +213,10 @@ Langue :
 Résultat de comparaison (&Diff) :
 2200
 Système
-Associer avec 7-ZSTar :
+Associer avec 7zSTAR :
 Tous les utilisateurs
 2301
-Intégrer 7-ZSTar au menu contextuel
+Intégrer 7zSTAR au menu contextuel
 Menu contextuel en cascade
 Éléments du menu contextuel :
 Icônes dans le menu contextuel
@@ -251,8 +251,8 @@ Ouvrir les items par simple clic
 Utiliser la sélection &alternative
 Utilise de grandes pages mémoire
 2900
-À propos de 7-ZSTar
-7-ZSTar est un logiciel libre
+À propos de 7zSTAR
+7zSTAR est un logiciel libre
 3000
 Le système ne peut allouer la quantité de mémoire nécessaire
 Il n'y a pas d'erreurs
@@ -524,11 +524,11 @@ Modifier la limite autorisée pour les prochaines opérations
 &Répéter l'action sélectionnée pour l'opération en cours
 Action
 7810
-L'opération a été bloquée par 7-ZSTar.
+L'opération a été bloquée par 7zSTAR.
 L'opération nécessite une grande quantité de mémoire (RAM).
 taille d'utilisation de la mémoire requise
 limite d'utilisation de la mémoire autorisée
-limite d'utilisation de la mémoire définie par 7-ZSTar
+limite d'utilisation de la mémoire définie par 7zSTAR
 Taille de la RAM
 Quantité maximale d'utilisation de la mémoire RAM autorisée pour décompresser les archives :
 7820

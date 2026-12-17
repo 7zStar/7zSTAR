@@ -102,7 +102,7 @@ Arată text sub butoane
 Șterge fișierele temporare...
 960
 &Conţinut...
-&Despre 7-ZSTar...
+&Despre 7zSTAR...
 962
 Donează
 963
@@ -213,10 +213,10 @@ Editor
 &Diferente:
 2200
 Sistem
-Asociază 7-ZSTar cu:
+Asociază 7zSTAR cu:
 Toți utilizatorii
 2301
-Integrează 7-ZSTar în meniul contextual
+Integrează 7zSTAR în meniul contextual
 Meniu contextual în cascadă
 Înregistrări în meniu contextual:
 Pictograme in meniu contextual
@@ -251,8 +251,8 @@ Click simplu pentru a deschide un obiect
 Mod de selecție &alternativ
 Utilizează pagini &mari de memorie
 2900
-Despre 7-ZSTar
-7-ZSTar este software gratuit.
+Despre 7zSTAR
+7zSTAR este software gratuit.
 3000
 Sistemul nu poate aloca memoria necesară
 Nu sunt erori
@@ -524,11 +524,11 @@ Schimbă limita permisă pentru următoarele operații
 &Repetă acțiunea selectată pentru operația curentă
 Acțiune
 7810
-Această operațiune a fost blocată de 7-ZSTar.
+Această operațiune a fost blocată de 7zSTAR.
 Această operațiune necesită o cantitate mare de memorie (RAM).
 dimensiunea necesară de utilizare a memoriei
 limita permisă de utilizare a memoriei
-limita permisă de utilizare setată de 7-ZSTar
+limita permisă de utilizare setată de 7zSTAR
 Mărimea RAM
 Cantitatea maximă de utilizare a memoriei RAM permisă pentru despachetarea arhivelor:
 7820

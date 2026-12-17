@@ -100,7 +100,7 @@ Zaznamek
 Me&ritev
 960
 Vse&bina pomoči...
-&Vizitka 7-ZSTar...
+&Vizitka 7zSTAR...
 962
 Doniraj
 963
@@ -211,10 +211,10 @@ Urejevalnik
 &Razlika:
 2200
 Sistem
-Poveži 7-ZSTar z:
+Poveži 7zSTAR z:
 Vsi uporabniki
 2301
-Vključi 7-ZSTar v priročni meni lupine
+Vključi 7zSTAR v priročni meni lupine
 Stopničasti priročni meni
 Vnosi priročnega menija:
 Ikone priročnega menija
@@ -250,7 +250,7 @@ Na&domestni način izbire
 Uporabi &velike pomnilniške strani
 2900
 Vizitka
-7-ZSTar je brezplačen program
+7zSTAR je brezplačen program
 3000
 Sistem ne more dodeliti potrebne količine pomnilnika
 Ni napak

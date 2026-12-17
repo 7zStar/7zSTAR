@@ -97,7 +97,7 @@ Shënuesi
 &Etapa
 960
 &Përmbajtjet...
-&Për 7-ZSTar...
+&Për 7zSTAR...
 1003
 Shtegu
 Emri
@@ -167,9 +167,9 @@ Redaktuesi
 
 2200
 Sistemi
-Lidh 7-ZSTar me:
+Lidh 7zSTAR me:
 2301
-Integro 7-ZSTar në kontekst meny
+Integro 7zSTAR në kontekst meny
 Kaskado kontekst menynë
 Elementë të kontekst menysë:
 2320
@@ -203,8 +203,8 @@ Shfaq &vijat e rrjetit
 Mënyrë alternative &selektimi
 Përdor &faqe të mëdha të memories
 2900
-Për 7-ZSTar
-7-ZSTar është softuer falas.
+Për 7zSTAR
+7zSTAR është softuer falas.
 3000
 
 S'ka gabime

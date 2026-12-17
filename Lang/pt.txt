@@ -102,7 +102,7 @@ Marcador
 Eliminar ficheiros temporários...
 960
 &Conteúdo...
-&Acerca do 7-ZSTar...
+&Acerca do 7zSTAR...
 962
 Doar
 963
@@ -213,10 +213,10 @@ Editor
 &Diff:
 2200
 Sistema
-Associar o 7-ZSTar com:
+Associar o 7zSTAR com:
 Todos os utilizadores
 2301
-Integrar o 7-ZSTar no menu de contexto
+Integrar o 7zSTAR no menu de contexto
 Menu de contexto em cascata
 Itens do menu de contexto:
 Ícones no menu de contexto
@@ -251,8 +251,8 @@ Clique uma vez para abrir um item
 Modo de seleçção &alternativo
 Utilizar páginas de &memória grandes
 2900
-Acerca do 7-ZSTar
-O 7-ZSTar é um programa gratuito.
+Acerca do 7zSTAR
+O 7zSTAR é um programa gratuito.
 3000
 O sistema não consegue atribuir a memória necessária
 Não existem erros
@@ -524,11 +524,11 @@ Alterar o limite permitido para as operações seguintes
 &Repetir a ação selecionada para a operação atual
 Action
 7810
-A operação foi bloqueada pelo 7-ZSTar.
+A operação foi bloqueada pelo 7zSTAR.
 A operação requer uma grande quantidade de memória (RAM).
 tamanho de utilização de memória necessário
 limite de utilização de memória permitido
-limite de utilização de memória definido pelo 7-ZSTar
+limite de utilização de memória definido pelo 7zSTAR
 Tamanho da RAM
 Quantidade máxima de utilização de memória RAM permitida para descompactar arquivos:
 7820

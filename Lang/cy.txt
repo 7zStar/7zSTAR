@@ -97,7 +97,7 @@ Llyfrnod
 &Meincnod
 960
 &Cynnwys...
-&Manylion 7-ZSTar...
+&Manylion 7zSTAR...
 962
 Cyfrannu
 963
@@ -171,9 +171,9 @@ Golygydd
 
 2200
 System
-Cysylltu 7-ZSTar gyda:
+Cysylltu 7zSTAR gyda:
 2301
-Cyfuno 7-ZSTar mewn i dewislen cyd-destun y cribyn
+Cyfuno 7zSTAR mewn i dewislen cyd-destun y cribyn
 Dewislen cyd-destun wedi'i rhaeadru
 Eitemau dewislen cyd-destun:
 2320
@@ -207,8 +207,8 @@ Dangos llinellau &grid
 Modd dethol &arallddewisiol
 Defnyddiwch tudalenau cof &mawr
 2900
-Manylion 7-ZSTar
-Mae 7-ZSTar yn meddalwedd am ddim.
+Manylion 7zSTAR
+Mae 7zSTAR yn meddalwedd am ddim.
 3000
 
 Mae na ddim wallau

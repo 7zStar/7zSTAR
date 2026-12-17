@@ -97,7 +97,7 @@ Bokmerke
 &Yteprøve …
 960
 &Innhold
-&Om 7-ZSTar
+&Om 7zSTAR
 962
 Doner
 963
@@ -171,9 +171,9 @@ Redigering
 
 2200
 System
-Assosier 7-ZSTar med:
+Assosier 7zSTAR med:
 2301
-Integrer 7-ZSTar i programmenyen
+Integrer 7zSTAR i programmenyen
 Forgrenet programmeny
 Valg i programmenyen:
 2320
@@ -207,8 +207,8 @@ Vis &rutenett
 &Alternativ merking
 Bruk &store minnesider
 2900
-Om 7-ZSTar
-7-ZSTar er gratis programvare.
+Om 7zSTAR
+7zSTAR er gratis programvare.
 3000
 
 Fant ingen feil.

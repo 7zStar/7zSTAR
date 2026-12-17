@@ -4,7 +4,7 @@
 # dependencies = []
 # ///
 """
-Vendor upstream 7-Zip's translations into 7-ZSTar's Lang/ folder.
+Vendor upstream 7-Zip's translations into 7zSTAR's Lang/ folder.
 
     uv run Lang/rebrand.py <upstream-Lang-dir>          # rewrite Lang/ in place
     uv run Lang/rebrand.py <upstream-Lang-dir> --check  # verify, change nothing
@@ -21,7 +21,7 @@ LangUtils.cpp:28 opens each one with CLang::Open(path, "7-Zip"), which compares
 that string literally (Common/Lang.cpp:158). Rewrite id 0 and the file stops
 loading altogether - the language silently disappears from the picker rather
 than failing loudly. So id 0 has to survive verbatim while every *other*
-mention of the product becomes 7-ZSTar.
+mention of the product becomes 7zSTAR.
 
 Finding id 0 needs the real grammar, not "the first line that looks right".
 From CLang::OpenFromString (Common/Lang.cpp:22-120), with all CR bytes already
@@ -32,7 +32,7 @@ stripped and the ";!@Lang2@!UTF-8!" signature consumed:
   * a line that is entirely digits *sets* the id (and must not move backwards)
   * anything else is the string for the current id, which then advances
 
-7-ZSTar: strings 962 and 963 (the About dialog's "Donate" and "Website"
+7zSTAR: strings 962 and 963 (the About dialog's "Donate" and "Website"
 buttons) exist in no upstream file. donate.json holds one word pair per
 language (key = file stem, "_en" = en.ttt) and inject_donate() writes them into
 every file, between string 961 and the explicit "1003" line, after the
@@ -49,14 +49,44 @@ import sys
 from pathlib import Path
 
 SIGNATURE = ";!@Lang2@!UTF-8!"
-OLD, NEW = "7-Zip", "7-ZSTar"
+OLD, NEW = "7-Zip", "7zSTAR"
 HERE = Path(__file__).resolve().parent
 
-# 7-ZSTar: About-dialog button strings that upstream does not have. The ids are
+# 7zSTAR: About-dialog button strings that upstream does not have. The ids are
 # unused in all 92 upstream files and in every .h/.rc; AboutDialogRes.h binds
 # the buttons to them (a control id IS a language id, so they cannot move).
 DONATE_FILE = HERE / "donate.json"
 ID_DONATE, ID_WEBSITE = 962, 963
+
+# 7zSTAR: per-string suffix/particle fixes applied after the generic 7-Zip ->
+# 7zSTAR replacement. Upstream translations attached suffixes fitting "7-Zip"
+# (consonant p, front vowel i); "7zSTAR" ends in -ar (vowel-final in Korean
+# "스타", back vowel + r elsewhere). Keyed by (string_id, after_generic, fixed).
+SUFFIX_FIXES: dict[str, list[tuple[int, str, str]]] = {
+    "ko.txt": [
+        (2201, "7zSTAR 으로 연결", "7zSTAR로 연결"),
+        (2901, "7zSTAR 은 무료", "7zSTAR는 무료"),
+        (7814, "7zSTAR으로 설정된", "7zSTAR로 설정된"),
+    ],
+    "tr.txt": [
+        (2301, "7zSTAR'i sağ", "7zSTAR'ı sağ"),
+    ],
+    "ky.txt": [
+        (2301, "7zSTARти", "7zSTARды"),
+    ],
+    "ba.txt": [
+        (2301, "7zSTAR-ты", "7zSTAR-ҙы"),
+    ],
+    "mn.txt": [
+        (2900, "7zSTAR-ийн", "7zSTAR-ын"),
+    ],
+    "tk.txt": [
+        (2301, "7zSTARi kontekst", "7zSTARy kontekst"),
+    ],
+    "kaa.txt": [
+        (2301, "7zSTAR ti qabıq", "7zSTAR dı qabıq"),
+    ],
+}
 
 # Several translators typed the product name lower case (bg, bn, ca, co, tk in
 # the 26.02 set), so matching only the canonical spelling would leave those UIs
@@ -269,10 +299,39 @@ def rebrand(path: Path) -> tuple[str, int, str, list[str]]:
     return ("﻿" + text if bom else text), changed, lines[id0_line].strip(), skipped
 
 
-def verify(text: str, pair: dict[str, str] | None = None, before: str | None = None) -> None:
+def apply_suffix_fixes(filename: str, text: str) -> tuple[str, int]:
+    """Apply language-specific suffix fixes keyed by (file, string_id)."""
+    fixes = SUFFIX_FIXES.get(filename)
+    if not fixes:
+        return text, 0
+    bom = text.startswith("\ufeff")
+    lines = (text[1:] if bom else text).splitlines(keepends=True)
+    by_id = {v: k for k, v in string_line_ids([ln.replace("\r", "") for ln in lines]).items()}
+    applied = 0
+    for sid, old_sub, new_sub in fixes:
+        if sid not in by_id:
+            raise ValueError(f"suffix fix: string id {sid} not found")
+        idx = by_id[sid]
+        hits = lines[idx].count(old_sub)
+        if hits != 1:
+            raise ValueError(
+                f"suffix fix id {sid}: expected 1 hit of {old_sub!r}, found {hits} in {lines[idx].strip()!r}"
+            )
+        lines[idx] = lines[idx].replace(old_sub, new_sub, 1)
+        applied += 1
+    out = "".join(lines)
+    return (("\ufeff" + out) if bom else out), applied
+
+
+def verify(
+    text: str,
+    pair: dict[str, str] | None = None,
+    before: str | None = None,
+    filename: str | None = None,
+) -> None:
     """Re-parse the output the way the application will and assert on it.
 
-    7-ZSTar: `pair` is the language's donate.json entry (None = no words). When
+    7zSTAR: `pair` is the language's donate.json entry (None = no words). When
     given, 962/963 must equal it; when None, 962/963 must not exist. `before`,
     if supplied, is the text prior to injection: strings 961 and 1003 must be
     identical to it, so the insertion cannot have shifted its neighbours.
@@ -311,6 +370,17 @@ def verify(text: str, pair: dict[str, str] | None = None, before: str | None = N
         for k in (961, 1003):
             if bby.get(k) != got[k]:
                 raise ValueError(f"string {k} changed by the injection: {bby.get(k)!r} -> {got[k]!r}")
+    if filename and filename in SUFFIX_FIXES:
+        for sid, old_sub, new_sub in SUFFIX_FIXES[filename]:
+            if sid not in by_id:
+                raise ValueError(f"suffix fix: string id {sid} is missing")
+            line_text = lines[by_id[sid]]
+            if old_sub in line_text:
+                raise ValueError(f"suffix fix id {sid}: unfixed {old_sub!r} still present")
+            if line_text.count(new_sub) != 1:
+                raise ValueError(
+                    f"suffix fix id {sid}: expected {new_sub!r} once, found in {line_text.strip()!r}"
+                )
 
 
 def stem_key(p: Path) -> str:
@@ -344,10 +414,10 @@ def inject_only(check: bool) -> int:
         text = p.read_bytes().decode("utf-8")  # a BOM, if any, survives as U+FEFF
         try:
             if check:
-                verify(text, pair)
+                verify(text, pair, filename=p.name)
             else:
                 new = sync_donate(text, pair)
-                verify(new, pair, before=strip_donate(text))
+                verify(new, pair, before=strip_donate(text), filename=p.name)
                 if new != text:
                     pending.append((p, new))
                     had = "\n962\n" in text.replace("\r", "")
@@ -422,8 +492,13 @@ def main(argv: list[str]) -> int:
         print(f"  ! donate.json has keys with no upstream file: {', '.join(unknown)} "
               f"(language dropped upstream? remove it)", file=sys.stderr)
         return 1
+    unknown_suffix = sorted(set(SUFFIX_FIXES) - {p.name for p in files})
+    if unknown_suffix:
+        print(f"  ! SUFFIX_FIXES has files with no upstream file: {', '.join(unknown_suffix)}",
+              file=sys.stderr)
+        return 1
 
-    total_lines = total_files = drift = 0
+    total_lines = total_files = total_suffix = suffix_files = drift = 0
     all_skipped: list[str] = []
     # Two phases, as in inject_only(): generate and verify every file first and
     # write only if all of them pass. Writing inside this loop left Lang/ half
@@ -433,11 +508,12 @@ def main(argv: list[str]) -> int:
     for p in files:
         try:
             text, changed, id0, skipped = rebrand(p)
-            # 7-ZSTar: the Donate/Website words go in after the rebranding.
+            text, suffix_applied = apply_suffix_fixes(p.name, text)
+            # 7zSTAR: the Donate/Website words go in after the rebranding.
             branded = text
             pair = donate.get(stem_key(p))
             text = inject_donate(text, pair)
-            verify(text, pair, before=branded)
+            verify(text, pair, before=branded, filename=p.name)
         except (ValueError, UnicodeDecodeError) as exc:
             print(f"  ! {p.name}: {exc}", file=sys.stderr)
             return 1
@@ -452,6 +528,9 @@ def main(argv: list[str]) -> int:
         if changed:
             total_files += 1
             total_lines += changed
+        if suffix_applied:
+            suffix_files += 1
+            total_suffix += suffix_applied
         all_skipped += skipped
         assert id0 == OLD
 
@@ -470,7 +549,8 @@ def main(argv: list[str]) -> int:
 
     verb = "checked" if check else "wrote"
     print(f"{verb} {len(files)} files; {OLD} -> {NEW} on {total_lines} lines "
-          f"across {total_files} files; id 0 left as {OLD!r} in all of them")
+          f"across {total_files} files ({total_suffix} suffix fixes across {suffix_files} files); "
+          f"id 0 left as {OLD!r} in all of them")
     if orphans:
         print(f"  ! {len(orphans)} file(s) in Lang/ are not in this upstream set - "
               f"stale, from an older release. Delete them:")

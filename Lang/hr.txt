@@ -99,7 +99,7 @@ Zabilješka
 &Mogućnosti...
 M&jerenje
 960
-&7-ZSTar pomoć...
+&7zSTAR pomoć...
 &O programu...
 962
 Doniraj
@@ -206,10 +206,10 @@ Uređivač
 Program za uspoređivanje:
 2200
 Sustav
-Poveži 7-ZSTar sa:
+Poveži 7zSTAR sa:
 Svi korisnici
 2301
-Integriraj 7-ZSTar u padajući kontekstni izbornik
+Integriraj 7zSTAR u padajući kontekstni izbornik
 Padajući kontekstni izbornik
 Stavke kontekstnog izbornika:
 Ikone kontekstnog izbornika
@@ -244,8 +244,8 @@ Jedan klik za otvaranje stavke
 Drugi n&ačin označavanja
 Koristi raspo&loživu memoriju
 2900
-O 7-ZSTar-u
-7-ZSTar je besplatan softver.
+O 7zSTAR-u
+7zSTAR je besplatan softver.
 3000
 Sustav ne može pripremiti potrebnu količinu memorije
 Nema grešaka

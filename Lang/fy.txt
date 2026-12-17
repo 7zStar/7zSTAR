@@ -97,7 +97,7 @@ Blêdwizer meitsje
 &Ykpunt
 960
 &Ynhâld...
-&7-ZSTar it hoe en het...
+&7zSTAR it hoe en het...
 962
 Donearje
 963
@@ -171,9 +171,9 @@ Bewurker
 
 2200
 Systeem
-Ferbyn 7-ZSTar Mei:
+Ferbyn 7zSTAR Mei:
 2301
-Yntegraasje fan 7-ZSTar yn ferbânmenu
+Yntegraasje fan 7zSTAR yn ferbânmenu
 Ferbânmenu yn trepfoarm
 Ferbânmenu-items:
 2320
@@ -207,8 +207,8 @@ Systeemmenu sjen litte
 &Alternative seleksje modus
 Brûk &grut ûnthâld siden
 2900
-7-ZSTar it hoe en het
-7-ZSTar is fergees.
+7zSTAR it hoe en het
+7zSTAR is fergees.
 3000
 
 Der binne gjin flaters

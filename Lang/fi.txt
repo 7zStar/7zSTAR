@@ -211,10 +211,10 @@ Editori
 &Ero:
 2200
 Järjestelmä
-Kytke 7-ZSTar seuraaviin tiedostotyypeihin:
+Kytke 7zSTAR seuraaviin tiedostotyypeihin:
 Kaikki käyttäjät
 2301
-Kytke 7-ZSTar järjestelmän valikoihin.
+Kytke 7zSTAR järjestelmän valikoihin.
 Ryhmitetty kontekstivalikko
 Kontekstivalikon sisältö:
 Näytä kontekstivalikon kuvakkeet
@@ -250,7 +250,7 @@ Vaihtoehtoinen valintojen &esitystapa
 Käytä &suuria muistisivuja
 2900
 Tietoja
-7-ZSTar on vapaa ohjelmisto.
+7zSTAR on vapaa ohjelmisto.
 3000
 Järjestelmä ei pysty varaamaan tarvittavaa muistimäärää.
 Ei virheitä.

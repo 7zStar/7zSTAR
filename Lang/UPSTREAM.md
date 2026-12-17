@@ -1,6 +1,6 @@
 # Lang/ provenance
 
-Upstream 7-Zip's translations, rebranded for 7-ZSTar. **Not written here** -
+Upstream 7-Zip's translations, rebranded for 7zSTAR. **Not written here** -
 every string except the ones naming the product comes from upstream verbatim.
 
 Named `UPSTREAM.md` rather than `UPSTREAM.txt` like `C/zstdmt/UPSTREAM.txt`
@@ -30,12 +30,16 @@ than built.
 
 `rebrand.py` rewrites the product name and nothing else:
 
-* `7-Zip` -> `7-ZSTar` on every line **except the string with id 0**.
-* `7-zip` -> `7-ZSTar` too. Five translators (bg, bn, ca, co, tk) typed it
+* `7-Zip` -> `7zSTAR` on every line **except the string with id 0**.
+* `7-zip` -> `7zSTAR` too. Five translators (bg, bn, ca, co, tk) typed it
   lower case; matching only the canonical spelling would leave those UIs
   half-rebranded.
 * Anything that looks like a URL or filename (`7-zip.org`, `7-zip.chm`, ...)
   is reported and left alone - renaming those makes a dead link, not a brand.
+* Nine suffix/particle fixes across seven languages (`ba`, `kaa`, `ko`, `ky`,
+  `mn`, `tk`, `tr`), keyed by file and string id (`SUFFIX_FIXES`), where
+  upstream's suffix followed `7-Zip`'s consonant/front-vowel ending instead of
+  `7zSTAR`'s `-ar`.
 
 **Id 0 must stay exactly `7-Zip`.** `LangUtils.cpp:28` opens every language
 file with `CLang::Open(path, "7-Zip")` and `Common/Lang.cpp:158` compares that
@@ -44,8 +48,9 @@ from the picker with no error anywhere. `rebrand.py` locates id 0 by
 implementing upstream's actual line grammar (`Common/Lang.cpp:22-120`), not by
 pattern-matching, and re-parses its own output before writing.
 
-Result on this set: **469 lines rewritten across 85 files**; the remaining 93
-occurrences are exactly one id-0 line per file.
+Result on this set: **469 lines rewritten across 85 files** (including 9 suffix
+fixes across 7 files); the remaining 93 occurrences of `7-Zip` are exactly one
+id-0 line per file.
 
 ## What was added: strings 962 and 963
 
@@ -53,7 +58,7 @@ The About dialog has a **Donate** and a **Website** button. Neither word exists
 in any upstream file, so `rebrand.py` adds them, from `donate.json`:
 
 * `donate.json` - one `{"donate": ..., "website": ...}` pair per language, keyed
-  by file stem; `_en` is `en.ttt`. Written by 7-ZSTar, not by upstream. A
+  by file stem; `_en` is `en.ttt`. Written by 7zSTAR, not by upstream. A
   language with no entry gets nothing inserted and shows the English resource
   text ("Donate" / "Website") - that is the intended fallback, and it is how a
   translation that could not be checked was dropped.
@@ -137,7 +142,7 @@ repo root along with the other vendored components.
 
 ## Known limitation
 
-Strings that 7-ZSTar added itself - the zstd level/dictionary fields in the
+Strings that 7zSTAR added itself - the zstd level/dictionary fields in the
 compression dialog, the new archive format names - have no upstream
 translation and stay English in every language. The one exception is the
 About dialog's Donate and Website buttons (962/963 above), whose words are

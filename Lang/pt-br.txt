@@ -102,7 +102,7 @@ Favorito
 Apagar Arquivos Temporários...
 960
 &Conteúdo...
-&Sobre o 7-ZSTar...
+&Sobre o 7zSTAR...
 962
 Doar
 963
@@ -213,10 +213,10 @@ Editor
 &Diff:
 2200
 Sistema
-Associar o 7-ZSTar com:
+Associar o 7zSTAR com:
 Todos os usuários
 2301
-Integrar o 7-ZSTar ao menu de contexto do shell
+Integrar o 7zSTAR ao menu de contexto do shell
 Menu de contexto em cascata
 Itens do menu de contexto:
 Ícones no menu de contexto
@@ -251,8 +251,8 @@ Clique único pra abrir um item
 &Modo de seleção alternativo
 Usar &grandes páginas de memória
 2900
-Sobre o 7-ZSTar
-O 7-ZSTar é um software grátis
+Sobre o 7zSTAR
+O 7zSTAR é um software grátis
 3000
 O sistema não pôde alocar a quantia requerida de memória
 Não há erros
@@ -524,11 +524,11 @@ Mudar o limite permitido pras operações seguintes
 &Repetir a ação selecionada pra operação atual
 Ação
 7810
-A operação foi bloqueada pelo 7-ZSTar.
+A operação foi bloqueada pelo 7zSTAR.
 A operação requer grande quantidade de memória (RAM).
 Tamanho do uso de memória requerida
 Limite de uso da memória permitida
-Limite de uso da memória definido pelo 7-ZSTar
+Limite de uso da memória definido pelo 7zSTAR
 Tamanho da RAM
 Quantidade máxima do uso de memória RAM permitido pra desempacotar os arquivos compactados:
 7820

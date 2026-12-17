@@ -45,7 +45,7 @@ Ti ê seguo de voei anulâ?
 A&giutto
 540
 &Arvi
-Arvi into Manezatô d'archivi 7-ZSTar
+Arvi into Manezatô d'archivi 7zSTAR
 Arvi inte Explorer
 &Vixoalizza
 &Modifica
@@ -97,7 +97,7 @@ Colegamento
 &Ponto de riferimento
 960
 &Goidda...
-&Informaçioin in sce de 7-ZSTar...
+&Informaçioin in sce de 7zSTAR...
 1003
 Percorso
 Nomme
@@ -167,9 +167,9 @@ Editô
 &Dif:
 2200
 Scistemma
-Asòccia 7-ZSTar a:
+Asòccia 7zSTAR a:
 2301
-Integra 7-ZSTar into menù contestoale
+Integra 7zSTAR into menù contestoale
 Menù contestoale a cascaa
 Elementi do menù contestoale:
 2320
@@ -204,7 +204,7 @@ Sciacâ unna vòtta sola pe arvî un elemento
 Deuvia grende &pagine de memöia
 2900
 Dæti
-7-ZSTar o l'é un programa libero e de badda.
+7zSTAR o l'é un programa libero e de badda.
 3000
 O scistemma o no peu separâ a quantitæ de memöia necesaia
 Nisciun erô

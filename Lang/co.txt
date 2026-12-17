@@ -45,7 +45,7 @@ A&ttrezzi
 Ai&utu
 540
 &Apre
-Apre in &7-ZSTar
+Apre in &7zSTAR
 Apre in l’espluratore Windows
 &Fighjà (esad.)
 &Mudificà
@@ -102,7 +102,7 @@ Indetta
 Squassà i schedarii timpurarii…
 960
 &Cuntenutu (in inglese)…
-&Apprupositu di 7-ZSTar…
+&Apprupositu di 7zSTAR…
 1003
 Chjassu
 Nome
@@ -209,10 +209,10 @@ Editore
 &Paragunà e sfarenze :
 2200
 Sistema
-Assucià 7-ZSTar cù :
+Assucià 7zSTAR cù :
 Tutti l’utilizatori
 2301
-Integrà 7-ZSTar à u listinu cuntestuale
+Integrà 7zSTAR à u listinu cuntestuale
 Listinu cuntestuale in cascata
 Elementi di u listinu cuntestuale :
 Icone in u listinu cuntestuale
@@ -247,8 +247,8 @@ Apre un elementu cù un cliccu simplice
 Modu di selezzione &alternativa
 Impiegà pagine &maiò di memoria
 2900
-Apprupositu di 7-ZSTar
-7-ZSTar hè un prugramma liberu.
+Apprupositu di 7zSTAR
+7zSTAR hè un prugramma liberu.
 3000
 U sistema ùn pò micca attribuisce a quantità richiesta di memoria
 Ùn ci hè micca sbagliu
@@ -520,11 +520,11 @@ Cambià a cunfina permessa per e prossime operazioni
 &Ripete l’azzione selezziunata per l’operazione currente
 Azzione
 7810
-L’operazione hè stata bluccata da 7-ZSTar.
+L’operazione hè stata bluccata da 7zSTAR.
 L’operazione richiede una quantità tamanta di memoria (RAM).
 dimensione richiesta per l’aghjovu di memoria
 cunfina permessa per l’aghjovu di memoria
-cunfina definita da 7-ZSTar per l’aghjovu di memoria
+cunfina definita da 7zSTAR per l’aghjovu di memoria
 dimensione RAM
 Quantità massima di memoria RAM chì hè permessa per scumprime l’archivii :
 7820

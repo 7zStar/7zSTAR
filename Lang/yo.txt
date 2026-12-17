@@ -100,7 +100,7 @@ Fi àpò faíli si àpò faíli ayanfẹ
 &Ala
 960
 &Àkóónú...
-&Nípa 7-ZSTar...
+&Nípa 7zSTAR...
 1003
 Ọnà
 Orukọ
@@ -202,10 +202,10 @@ Aṣàtúnṣe
 &íyàtọ̀:
 2200
 Ìlànà ètò
-Da fáìlì pọ-mọ 7-ZSTar:
+Da fáìlì pọ-mọ 7zSTAR:
 Gbogbo onilò
 2301
-Sọ 7-ZSTar pọ̀ mọ mẹ́nù ọ̀gàngán ipò ṣẹ́ẹ̀lì
+Sọ 7zSTAR pọ̀ mọ mẹ́nù ọ̀gàngán ipò ṣẹ́ẹ̀lì
 Mẹ́nù ọ̀gàngán ipò pérété
 Ijẹri ninu mẹ́nù ọ̀gàngán ipò:
 Àmì ninu mẹ́nù ọ̀gàngán ipò
@@ -240,8 +240,8 @@ Fihàn &àwọn ìlà gírìdì
 &Yiyan móòdù àṣàyàn
 Lò &ojú-ìwé ti o nlò ibi ìpamọ́  ńlá
 2900
-Nípa 7-ZSTar
-Ẹ̀yà àìrídìmú ṣ'ofo ni 7-ZSTar
+Nípa 7zSTAR
+Ẹ̀yà àìrídìmú ṣ'ofo ni 7zSTAR
 3000
 Ìlànà ètò ò le pín ibi ìpamọ́  ti o tó
 Kò si iṣiṣe kankan

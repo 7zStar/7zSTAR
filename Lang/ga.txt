@@ -97,7 +97,7 @@ Leabharmharc
 Tástáil fheidhmíochta
 960
 &Inneachair...
-Maidir le 7-ZSTar...
+Maidir le 7zSTAR...
 962
 Síntiús
 963
@@ -171,9 +171,9 @@ Eagarthóir
 &Diff:
 2200
 Córas
-Comhthiomsaigh 7-ZSTar le:
+Comhthiomsaigh 7zSTAR le:
 2301
-Comhtháthaigh 7-ZSTar sa roghchlár comhthéacs
+Comhtháthaigh 7zSTAR sa roghchlár comhthéacs
 Roghchlár comhthéacs ag titim
 Nithe an roghchláir chomhthéacs:
 2320
@@ -207,8 +207,8 @@ Brúigh uair amháin chun ní a oscailt
 Bain feidhm as modh roghnaithe malartach
 Bain feidhm as leathanaigh chuimhne mhóra
 2900
-Maidir le 7-ZSTar
-Is saorearra é 7-ZSTar.
+Maidir le 7zSTAR
+Is saorearra é 7zSTAR.
 3000
 Ní féidir leis an gcóras an méid cuimhne atá de dhíth a leathdháileadh dó
 Níl aon bhotún ann

@@ -100,7 +100,7 @@ Bókamerki
 &Afkastaprófa
 960
 &Efnisyfirlit...
-&Um 7-ZSTar...
+&Um 7zSTAR...
 962
 Styrkja
 963
@@ -206,10 +206,10 @@ Ritill
 &Mismunur:
 2200
 Kerfi
-Tengja 7-ZSTar við:
+Tengja 7zSTAR við:
 Allir notendur
 2301
-Innleiða 7-ZSTar í samhengisvalmynd skeljar
+Innleiða 7zSTAR í samhengisvalmynd skeljar
 Þrepaskipt samhengisvalmynd
 Samhengisvalmyndaratriði:
 Táknmyndir í samhengisvalmynd
@@ -244,8 +244,8 @@ Einsmella til að opna atriði
 &Annars konar valhamur
 &Nota stórar minnissíður
 2900
-Um 7-ZSTar
-7-ZSTar er frjáls hugbúnaður
+Um 7zSTAR
+7zSTAR er frjáls hugbúnaður
 3000
 Kerfið getur ekki ráðstafað nauðsynlega magninu af minninu
 Það eru engar villur

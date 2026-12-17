@@ -102,7 +102,7 @@ Zakładka
 Usuń pliki tymczasowe…
 960
 &Zawartość
-7-ZSTar - i&nformacje
+7zSTAR - i&nformacje
 962
 Wesprzyj
 963
@@ -213,10 +213,10 @@ Edytor
 &Program do porównywania:
 2200
 System
-Skojarz program 7-ZSTar z:
+Skojarz program 7zSTAR z:
 Wszyscy użytkownicy
 2301
-Zintegruj program 7-ZSTar z menu kontekstowym powłoki
+Zintegruj program 7zSTAR z menu kontekstowym powłoki
 Kaskadowe menu kontekstowe
 Elementy menu kontekstowego:
 Ikony w menu kontekstowym
@@ -251,8 +251,8 @@ Pojedyncze kliknięcie otwiera element
 &Alternatywny tryb zaznaczania
 &Użyj dużych stron pamięci
 2900
-7-ZSTar - informacje
-7-ZSTar jest programem darmowym.
+7zSTAR - informacje
+7zSTAR jest programem darmowym.
 3000
 System nie może przydzielić wymaganej ilości pamięci
 Nie wykryto błędów
@@ -524,11 +524,11 @@ Zmień dozwolony limit dla kolejnych operacji
 &Powtórz wybraną akcję dla bieżącej operacji
 Akcja
 7810
-Operacja została zablokowana przez 7-ZSTar.
+Operacja została zablokowana przez 7zSTAR.
 Operacja wymaga dużej ilości pamięci RAM.
 wymagany rozmiar pamięci do użycia
 dozwolony limit pamięci do użycia
-limit pamięci do użycia ustawiony przez 7-ZSTar
+limit pamięci do użycia ustawiony przez 7zSTAR
 rozmiar pamięci RAM
 Maksymalna ilość pamięci RAM dozwolona do rozpakowywania archiwów:
 7820

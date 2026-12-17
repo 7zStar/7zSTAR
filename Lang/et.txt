@@ -97,7 +97,7 @@ Järjehoidja
 &Jõudlustest
 960
 &Sisukord...
-&Teave 7-ZSTari kohta...
+&Teave 7zSTARi kohta...
 962
 Anneta
 963
@@ -171,9 +171,9 @@ Redaktor
 &Võrdlusprogramm:
 2200
 Süsteem
-Seosta 7-ZSTar laienditega:
+Seosta 7zSTAR laienditega:
 2301
-Integreeri 7-ZSTar kesta hüpikmenüüsse
+Integreeri 7zSTAR kesta hüpikmenüüsse
 Kaskaad-hüpikmenüü
 Hüpikmenüü käsud:
 2320
@@ -207,8 +207,8 @@ Ava üksus ühe klõpsuga
 &Alternatiivne valikurežiim
 Kasuta &suuri mälulehekülgi
 2900
-Teave 7-ZSTari kohta
-7-ZSTar on vaba tarkvara.
+Teave 7zSTARi kohta
+7zSTAR on vaba tarkvara.
 3000
 Süsteem ei saa eraldada nõutavat mälumahtu.
 Vigu ei leitud.

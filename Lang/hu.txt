@@ -102,7 +102,7 @@ Könyvjelző
 Ideiglenes fájlok törlése...
 960
 &Tartalomjegyzék...
-7-ZSTar &névjegye...
+7zSTAR &névjegye...
 962
 Adomány
 963
@@ -213,10 +213,10 @@ Szerkesztő
 &Különbség:
 2200
 Rendszer
-7-ZSTar társítása:
+7zSTAR társítása:
 Minden felhasználónak
 2301
-7-ZSTar hozzáadása a parancsértelmező helyi menüjéhez
+7zSTAR hozzáadása a parancsértelmező helyi menüjéhez
 Lépcsőzetes helyi menü
 Helyi menü elemek:
 Ikonok a helyi menüben
@@ -251,8 +251,8 @@ Elem megnyitása egyszeres kattintással
 &Alternativ kiválasztási mód
 &Nagy memória használata
 2900
-A 7-ZSTar névjegye
-A 7-ZSTar ingyenes szoftver.
+A 7zSTAR névjegye
+A 7zSTAR ingyenes szoftver.
 3000
 A rendszer nem tudja lefoglalni a szükséges memóriát!
 Az archívum hibamentes
@@ -524,11 +524,11 @@ A következő műveletek megengedett határértékének módosítása
 A &kiválasztott művelet megismétlése az aktuális művelethez
 Művelet
 7810
-A műveletet a 7-ZSTar blokkolta.
+A műveletet a 7zSTAR blokkolta.
 A művelet nagy mennyiségű memóriát (RAM) igényel.
 szükséges memóriahasználat mérete
 engedélyezett memóriahasználati korlát
-a 7-ZSTar által beállított memóriahasználati korlát
+a 7zSTAR által beállított memóriahasználati korlát
 RAM méret
 Az archívumok kicsomagolásához megengedett maximális RAM-használat:
 7820

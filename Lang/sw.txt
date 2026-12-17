@@ -100,7 +100,7 @@ Alamisho
 &Kanuni ya mwongozo
 960
 &Yaliyomo...
-&Kuhusu 7-ZSTar...
+&Kuhusu 7zSTAR...
 962
 Changia
 963
@@ -206,10 +206,10 @@ Kihariri
 &Tofauti:
 2200
 Mfumo
-Husisha 7-ZSTar na:
+Husisha 7zSTAR na:
 Watumiaji wote
 2301
-Jumlisha 7-ZSTar kwenya menyu muktadha ya sheli
+Jumlisha 7zSTAR kwenya menyu muktadha ya sheli
 Menyu muktadha iliyoporomoka
 Vipengee vya menyu muktadha:
 Ikoni katika menyu muktadha
@@ -244,8 +244,8 @@ Bofya mara moja kufungua kipengee
 &Mtindo mbadala wa uteuzi
 Tumia kurasa &kubwa za kumbukumbu
 2900
-Kuhusu 7-ZSTar
-7-ZSTar ni programu huria
+Kuhusu 7zSTAR
+7zSTAR ni programu huria
 3000
 Mfumo hauwezi kutenga kumbukumbu inayohitajika
 Hakuna matatizo yoyote
