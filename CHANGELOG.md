@@ -1,7 +1,15 @@
-# 7-ZSTar Changelog
+# 7zSTAR Changelog
 
 ## 26.06.1 (unreleased)
 
+- **Renamed to 7zSTAR** (formerly 7-ZSTar). The install folder and registry
+  keys have moved to `7zSTAR` as well. Existing settings are migrated
+  automatically on first launch; file associations must be re-selected under
+  **Tools > Options > System** in the file manager.
+- The Windows 11 first-level right-click entry no longer disappears on the
+  redesigned context menu that Windows 11 is rolling out (from build
+  26200.9807 / 26300.9807). In the classic menu (Show more options), the
+  account that installed the all-users MSI now sees the entry twice.
 - **Now based on 7-Zip 26.06** (commit
   [d3296e3](https://github.com/ip7z/7zip/commit/d3296e39e1f1f92c7b41c0c3848e65640428d42d)
   in ip7z/7zip, 2026-11-06). Brings upstream's improved support for files

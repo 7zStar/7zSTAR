@@ -1,4 +1,4 @@
-# 7-ZSTar: every rule down to the "Upstream's own rules" line below is this
+# 7zSTAR: every rule down to the "Upstream's own rules" line below is this
 # project's. Upstream added a .gitattributes of its own in 26.03; its rules
 # are kept, unchanged, at the end.
 
@@ -35,10 +35,10 @@ Lang/*.ttt -text
 # Assembly and gcc makefiles keep LF where upstream uses LF.
 *.S text eol=lf
 makefile.gcc text eol=lf
-# 7-ZSTar: Linux gcc port -- the fork's own makefiles, same LF treatment.
+# 7zSTAR: Linux gcc port -- the fork's own makefiles, same LF treatment.
 makefile.7zstar.gcc text eol=lf
 7zstar_gcc.mak text eol=lf
-# 7-ZSTar: shell scripts must stay LF - with CRLF the shebang line becomes
+# 7zSTAR: shell scripts must stay LF - with CRLF the shebang line becomes
 # "bash\r" and the script dies with "bad interpreter" on Linux.
 *.sh text eol=lf
 

@@ -43,6 +43,6 @@ installer/obj/
 # live in Asm/ and must stay tracked.
 CPP/**/*.asm
 
-# 7-ZSTar: Linux gcc port build output (makefile.gcc -> _o/, var_gcc.mak -> b/g/).
+# 7zSTAR: Linux gcc port build output (makefile.gcc -> _o/, var_gcc.mak -> b/g/).
 CPP/**/_o/
 CPP/**/b/

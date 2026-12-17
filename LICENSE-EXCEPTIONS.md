@@ -1,6 +1,6 @@
-# 7-ZSTar License Exceptions
+# 7zSTAR License Exceptions
 
-7-ZSTar as a whole is distributed under the **GNU Lesser General Public License
+7zSTAR as a whole is distributed under the **GNU Lesser General Public License
 version 3** (see `LICENSE`; the GPLv3 text it references is in `COPYING`).
 
 The upstream 7-Zip code base is licensed "LGPL 2.1 or (at your option) any later
@@ -35,7 +35,7 @@ with no unRAR-derived code in it - and is listed because it exists only to
 register those decoders, so treating it as part of the same unit is the
 conservative reading.
 
-Because of this restriction, a binary distribution of 7-ZSTar that includes RAR
+Because of this restriction, a binary distribution of 7zSTAR that includes RAR
 extraction support is not purely LGPL v3.
 
 ## BSD-licensed files (from upstream 7-Zip)
@@ -138,7 +138,7 @@ leave the v3 option open to anyone downstream. Nothing in the vendored
 libraries or the ported code prevents it - they are BSD, MIT and
 LGPL 2.1-or-later respectively.
 
-**Decided 2026-08-06: 7-ZSTar stays on LGPL v3.** The lever is recorded, not
+**Decided 2026-08-06: 7zSTAR stays on LGPL v3.** The lever is recorded, not
 taken. Nothing here needs revisiting unless the project chooses otherwise;
 what follows is what that choice would cost if it is ever made.
 
@@ -153,7 +153,7 @@ What cannot be lowered: anything derived from 7-Zip stays under the LGPL,
 because that is the licence Igor Pavlov offers it under, and the RAR
 decompression restriction stays because it is Alexander Roshal's condition.
 
-## Third-party libraries vendored by 7-ZSTar
+## Third-party libraries vendored by 7zSTAR
 
 Each vendored library keeps its original license file in its own directory.
 `NOTICE` quotes each copyright line verbatim from those files; this table is
@@ -176,7 +176,7 @@ auditing a tree like this:
 * **Only library sources are vendored.** lz4, lizard and others put GPL terms
   on their `programs/` and `tests/` trees; none of those directories exists
   here, and every object the makefiles build resolves to a file in the flat
-  library directories above. No GPL-licensed file is compiled into 7-ZSTar.
+  library directories above. No GPL-licensed file is compiled into 7zSTAR.
 * **`C/lizard/` has a dangling reference.** Seven of its files (`fse.h`,
   `huf.h`, `liz_fse_*.c`, `liz_huf_*.c`, `liz_entropy_common.c`) carry the
   zstd-style header offering "BSD or GPLv2 (found in the COPYING file)" - but
@@ -190,7 +190,7 @@ The bitmaps in `CPP/7zip/UI/FileManager/7zstar/` were cut from an image made wit
 an AI image generator. Purely AI-generated material may not be protected by
 copyright at all, so this project claims no exclusive right in the generated
 image. Anything protected in these files, such as the selection and processing
-done here, is under the LGPL with the rest of 7-ZSTar.
+done here, is under the LGPL with the rest of 7zSTAR.
 
 ## Upstream assets taken from 7-Zip's binary release
 
@@ -216,7 +216,7 @@ document then requires, of anyone redistributing binaries:
 > Redistributions in binary form must reproduce related license information
 > from this file.
 
-That is why `LICENSE-7-Zip.txt` is installed with 7-ZSTar rather than merely
+That is why `LICENSE-7-Zip.txt` is installed with 7zSTAR rather than merely
 referenced: reproducing it is an obligation we inherit by shipping binaries
 built from that code and assets taken from that package. (`DOC/License.txt`,
 the source tree's own licence file, stays where upstream put it and is a

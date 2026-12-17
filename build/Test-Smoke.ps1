@@ -1,4 +1,4 @@
-# 7-ZSTar functional smoke tests.
+# 7zSTAR functional smoke tests.
 #
 #   pwsh build\Test-Smoke.ps1                 # test the x64 build output
 #   pwsh build\Test-Smoke.ps1 -Platform x86
@@ -100,15 +100,15 @@ function Sz {
 
 function Sha($path) { (Get-FileHash $path -Algorithm SHA256).Hash }
 
-Write-Host "7-ZSTar smoke tests  ($Platform)"
+Write-Host "7zSTAR smoke tests  ($Platform)"
 Write-Host "  binary: $SevenZip"
 Write-Host ""
 
 # --- identity --------------------------------------------------------------
 
-Check "banner identifies 7-ZSTar (not another archiver via PATH alias)" {
+Check "banner identifies 7zSTAR (not another archiver via PATH alias)" {
     $r = Sz @('i')
-    if ($r.Out -notmatch '7-ZSTar') { return "banner was: " + ($r.Out -split "`n")[0] }
+    if ($r.Out -notmatch '7zSTAR') { return "banner was: " + ($r.Out -split "`n")[0] }
 }
 
 # The date is stamped at build time. nmake tracks no header dependencies, so a
@@ -133,7 +133,7 @@ if (-not $PSBoundParameters.ContainsKey('BinDir') -and (Test-Path $dateHeader)) 
 # The banner above only covers the console build. The GUI carries its own
 # strings in its resources, and the rebrand really did leave "About 7-Zip" and
 # an upstream link label sitting in the About dialog long after every other
-# surface said 7-ZSTar - with a green build and a green test suite. Dialog
+# surface said 7zSTAR - with a green build and a green test suite. Dialog
 # strings live in the PE as UTF-16LE, so probe the bytes at both alignments.
 $fmExe = Join-Path $BinDir '7zFM.exe'
 if (-not (Test-Path $fmExe)) {
@@ -150,8 +150,8 @@ if (Test-Path $fmExe) {
         return $false
     }
 
-    Check "file manager resources name 7-ZSTar, not 7-Zip" {
-        if (-not (InFm 'About 7-ZSTar')) { return "'About 7-ZSTar' missing from $fmExe" }
+    Check "file manager resources name 7zSTAR, not 7-Zip" {
+        if (-not (InFm 'About 7zSTAR')) { return "'About 7zSTAR' missing from $fmExe" }
         if (InFm 'About 7-Zip') { return "upstream caption 'About 7-Zip' is still in the binary" }
         if (InFm 'www.7-zip.org') { return "upstream home-page label is still in the binary" }
     }
@@ -169,7 +169,7 @@ if (Test-Path $fmExe) {
         $upstream = [regex]::Match((Sz @('i')).Out, 'Copyright \(c\) \d{4}-\d{4} Igor Pavlov').Value
         if (-not $upstream) { return "upstream copyright missing from the banner" }
         if (-not (InFm "$upstream`0")) { return "dialog does not show the banner's line: $upstream" }
-        if (-not ($fmText -match 'Copyright \(c\) \d{4}(-\d{4})? 7-ZSTar contributors')) { return "fork copyright line missing from $fmExe" }
+        if (-not ($fmText -match 'Copyright \(c\) \d{4}(-\d{4})? 7zSTAR contributors')) { return "fork copyright line missing from $fmExe" }
     }
 
     Check "About dialog links to the website" {
@@ -177,7 +177,7 @@ if (Test-Path $fmExe) {
         if (InFm 'Project Page') { return "old button label is still in the binary" }
     }
 
-    # 7-ZSTar: the third button. The label must say Donate (Support reads as
+    # 7zSTAR: the third button. The label must say Donate (Support reads as
     # technical support), and it opens the root page's #donate section.
     Check "About dialog has the Donate button and its link" {
         if (-not (InFm 'Donate')) { return "'Donate' missing from $fmExe" }
@@ -196,12 +196,12 @@ if (Test-Path $fmExe) {
         }
     }
 
-    # The "Integrate 7-ZSTar to shell context menu" option writes these keys.
+    # The "Integrate 7zSTAR to shell context menu" option writes these keys.
     # Upstream's "\7-Zip" made it overwrite official 7-Zip's handler keys. They
     # are narrow (char) literals, so they sit in the PE as single bytes.
     $fmNarrow = [System.Text.Encoding]::GetEncoding(28591).GetString($fmBytes)
-    Check "file manager uses 7-ZSTar's handler key names, not 7-Zip's" {
-        if (-not $fmNarrow.Contains('\shellex\ContextMenuHandlers\7-ZSTar')) { return "7-ZSTar handler key name missing from $fmExe" }
+    Check "file manager uses 7zSTAR's handler key names, not 7-Zip's" {
+        if (-not $fmNarrow.Contains('\shellex\ContextMenuHandlers\7zSTAR')) { return "7zSTAR handler key name missing from $fmExe" }
         # Registry key names are case-insensitive, so any spelling of upstream's would clash.
         if ($fmNarrow.IndexOf('Handlers\7-Zip', [StringComparison]::OrdinalIgnoreCase) -ge 0) { return "official 7-Zip's handler key name is still in the binary" }
     }
@@ -217,7 +217,7 @@ if (Test-Path $fmExe) {
             return $fmNarrow.IndexOf($dib, [StringComparison]::Ordinal) -ge 0
         }
         $artCount = 7 * 5   # buttons x sizes
-        Check "file manager embeds 7-ZSTar's toolbar art, not upstream's" {
+        Check "file manager embeds 7zSTAR's toolbar art, not upstream's" {
             $own = @(Get-ChildItem $artDir -Filter *.bmp)
             if ($own.Count -ne $artCount) { return "expected $artCount bitmaps in $artDir, found $($own.Count)" }
             $missing = @($own | Where-Object { -not (InFmDib $_.FullName) })
@@ -353,7 +353,7 @@ function Get-LinkTargets([System.IO.FileInfo]$File, [string]$Text, [string]$Leaf
     foreach ($m in [regex]::Matches($Text, '(?:\]\(|src=")([^)"\s#]+)(?:#[^)"\s]*)?')) {
         $target = $m.Groups[1].Value
         if (($target -split '/')[-1] -notmatch $LeafPattern) { continue }
-        $gh = [regex]::Match($target, '^https://github\.com/7zStar/7-ZSTar/blob/[^/]+/(.+)$')
+        $gh = [regex]::Match($target, '^https://github\.com/7zStar/7zSTAR/blob/[^/]+/(.+)$')
         if ($gh.Success) {
             $out += [System.IO.Path]::GetFullPath((Join-Path $RepoRoot ($gh.Groups[1].Value -replace '/', '\')))
             continue
@@ -681,7 +681,7 @@ if ($haveSources) {
         if ($bad) { return ($bad -join "; ") }
     }
 
-    # The claim "no GPL-licensed file is compiled into 7-ZSTar" rests on the
+    # The claim "no GPL-licensed file is compiled into 7zSTAR" rests on the
     # vendored trees being library-only. lz4 and lizard put GPL terms on their
     # programs/ and tests/ trees upstream, so a re-vendor that copied more than
     # the library would break that claim without any other symptom.
@@ -744,7 +744,7 @@ $formatInfo = (Sz @('i')).Out
 # "tlz4", which is the distinction that matters here.
 $formatsBlock = ($formatInfo -split "(?m)^Formats:")[-1] -split "(?m)^[A-Za-z]" | Select-Object -First 1
 
-Check "codecs 7-ZSTar adds are all registered" {
+Check "codecs 7zSTAR adds are all registered" {
     $missing = @()
     foreach ($f in 'zstd', 'brotli', 'lz4', 'lz5', 'lizard') {
         if ($formatsBlock -notmatch "\b$f\b") { $missing += $f }
@@ -926,7 +926,7 @@ Check "non-tar .zst still lists as a single item (drill-down does not misfire)" 
 # The mcmilk wire format wraps multi-threaded brotli output in a private
 # skippable-frame container; raw brotli has no signature at all. The decoder
 # tells them apart by reading the container's whole 16-byte first frame
-# header (7-ZSTar hardening of the upstream issue #538 fix). All inputs are
+# header (7zSTAR hardening of the upstream issue #538 fix). All inputs are
 # committed vectors from build\testdata\ (see the README there) -
 # deliberately no byte-writing here: a script that drops binary blobs and
 # immediately runs a tool on them is exactly the shape AV heuristics
@@ -983,7 +983,7 @@ if (Test-Path (Join-Path $brData 'mt-brotli.br')) {
     # decoder anyway; requiring the container to *stop* decoding is what
     # shows the flag really overrides detection.
     $brSrc = Join-Path $Work 'hatch-src.txt'
-    Set-Content -LiteralPath $brSrc -Value (('7-ZSTar brotli escape hatch. ' * 400)) -NoNewline
+    Set-Content -LiteralPath $brSrc -Value (('7zSTAR brotli escape hatch. ' * 400)) -NoNewline
     $brSrcSha = Sha $brSrc
     $brRaw = Join-Path $Work 'hatch.br'
     $mkRaw = Sz @('a', '-tbrotli', $brRaw, $brSrc)

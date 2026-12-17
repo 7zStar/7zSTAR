@@ -1,4 +1,4 @@
-# Maintaining 7-ZSTar
+# Maintaining 7zSTAR
 
 This file is for whoever has to pull new code in from either upstream. It is
 in the repository on purpose: anything a future maintainer must not get
@@ -7,7 +7,7 @@ wrong belongs here.
 **Every command below runs from the root of this repository** - the directory
 holding this file.
 
-7-ZSTar has **two** upstreams:
+7zSTAR has **two** upstreams:
 
 | | Repository | What comes from it | Playbook |
 |---|---|---|---|
@@ -47,7 +47,7 @@ kept for this and are not pushed.
 
 The fork's discipline is what keeps that patch applying with few conflicts:
 new functionality lives in new files and upstream files get the smallest
-possible wiring, each edit tagged `// 7-ZSTar:` so `git grep` can audit it.
+possible wiring, each edit tagged `// 7zSTAR:` so `git grep` can audit it.
 Elsewhere in this file, "merge" and "mainline merge" mean this upgrade,
 applied and then committed.
 
@@ -77,7 +77,7 @@ git status                                     # unmerged paths are the conflict
 
 Note: write the patch to a file instead of piping through PowerShell 5.1,
 whose pipeline re-encodes binary diffs and corrupts them; exclude
-`.github/workflows/build.yml` because 7-ZSTar maintains its own workflow
+`.github/workflows/build.yml` because 7zSTAR maintains its own workflow
 under that path.
 
 `--binary` puts upstream's binary files in the patch; without it they come
@@ -98,7 +98,7 @@ so it keeps pointing at the baseline `main` is on.
 
 ### Step 1 — the categories of divergence
 
-**A. Branding literals — many, and mostly unmarked.** `"7-Zip"` → `"7-ZSTar"`
+**A. Branding literals — many, and mostly unmarked.** `"7-Zip"` → `"7zSTAR"`
 in message-box titles, window captions, dialog labels, manifests. A textual
 conflict announces itself; the danger is the opposite case: a new upstream
 release that *adds* a new `"7-Zip"` literal somewhere merges cleanly and ships
@@ -109,11 +109,11 @@ git grep -n '"7-Zip"' -- CPP/ C/ | grep -v LangUtils   # see Part 3.1
 ```
 
 **B. Registry paths — functional, and unmarked.** `Software\7-Zip` →
-`Software\7-ZSTar` in `CPP/7zip/UI/FileManager/RegistryUtils.cpp`,
+`Software\7zSTAR` in `CPP/7zip/UI/FileManager/RegistryUtils.cpp`,
 `ViewSettings.cpp` and `CPP/7zip/UI/Common/ZipRegistry.cpp`. These are not
-display strings: getting them wrong makes 7-ZSTar read and write official
+display strings: getting them wrong makes 7zSTAR read and write official
 7-Zip's settings, breaking the side-by-side promise silently. One more, and
-the first of two exceptions that carry a `// 7-ZSTar:` marker: `kRegistryPath` in
+the first of two exceptions that carry a `// 7zSTAR:` marker: `kRegistryPath` in
 `CPP/7zip/UI/Common/LoadCodecs.cpp`, where the executables look up the install
 `Path`/`Path64` value when no `7z.dll`, `Codecs\` or `Formats\` sits next to
 them. Upstream's key there would load official 7-Zip's `7z.dll` on a machine
@@ -121,7 +121,7 @@ with both installed. That one was missed for months because upstream spells
 it `"7-zip"`, lower case, which the case-sensitive grep in A does not match.
 Upstream's own installer sources, `C/Util/7zipInstall/7zipInstall.c` and
 `C/Util/7zipUninstall/7zipUninstall.c`, carry the key too and were changed the
-same way, although 7-ZSTar neither builds nor ships them. After every merge
+same way, although 7zSTAR neither builds nor ships them. After every merge
 this must print nothing - it covers both spellings upstream uses for the key,
 `TEXT("7-zip")` and `"Software\\7-Zip"`, in all of those files:
 
@@ -131,8 +131,8 @@ git grep -n -i -E 'TEXT\("7-zip"\)|"Software\\\\+7-zip' -- CPP/ C/
 
 The second marked exception is the shell-extension handler key names:
 `k_KeyPostfix_ContextMenu` and `k_KeyPostfix_DragDrop` in
-`CPP/7zip/UI/Explorer/RegistryContextMenu.cpp` end in `\7-ZSTar`, the name
-`installer/7-ZSTar.wxs` registers. 7zFM's "Integrate 7-ZSTar to shell
+`CPP/7zip/UI/Explorer/RegistryContextMenu.cpp` end in `\7zSTAR`, the name
+`installer/7zSTAR.wxs` registers. 7zFM's "Integrate 7zSTAR to shell
 context menu" option writes and deletes them. Upstream's `\7-Zip` there meant
 ticking the option overwrote all five of official 7-Zip's handler keys with
 our CLSID, and the option never saw the keys our installer wrote, so the box
@@ -146,12 +146,12 @@ git grep -n -i -E 'Handlers\\\\+7-Zip' -- CPP/ C/
 ```
 
 It does not see upstream's installer sources, which append the name
-separately (`CatAscii(destPath, "\\7-ZSTar")` in `7zipInstall.c` and
+separately (`CatAscii(destPath, "\\7zSTAR")` in `7zipInstall.c` and
 `7zipUninstall.c`); they are neither built nor shipped, so that is accepted.
 `build/Test-Smoke.ps1` also checks the built `7zFM.exe` for the key names,
 which catches what a source grep cannot, such as a name assembled at run time.
 
-**C. Identity — window class, CLSID, manifests.** `7-Zip::FM` → `7-ZSTar::FM`
+**C. Identity — window class, CLSID, manifests.** `7-Zip::FM` → `7zSTAR::FM`
 (`FM.cpp`), the shell-extension CLSID (see Part 3.3), the context-menu verb
 prefix `SevenZip` → `SevenZSTar` (`ContextMenu.cpp`, see Part 3.11), and the
 `assemblyIdentity` in the three `.manifest` files.
@@ -271,14 +271,14 @@ three-bucket ledger:
   back for free, drop our copy of the patch.
 - **(b) sent, still open** - keep applying while the PR is open; drop each one
   when its PR merges.
-- **(c) 7-ZSTar-only** - never coming from upstream; must be re-applied every
+- **(c) 7zSTAR-only** - never coming from upstream; must be re-applied every
   time, forever.
 
-Every deviation carries a `7-ZSTar:` marker in the C source, so this
+Every deviation carries a `7zSTAR:` marker in the C source, so this
 enumerates what must survive:
 
 ```bash
-git grep -n "7-ZSTar:" -- C/zstdmt/
+git grep -n "7zSTAR:" -- C/zstdmt/
 ```
 
 Re-vendor, diff, re-apply buckets (b) and (c), update the ledger.
@@ -311,7 +311,7 @@ against that checkout). If you re-sync these files, record the new baseline
 here and in the file headers so the next maintainer does not have to guess again.
 
 **These files differ from mcmilk on purpose, and a re-sync must keep it.**
-The `// 7-ZSTar:` comments mark every site; `git grep -n "7-ZSTar:" --
+The `// 7zSTAR:` comments mark every site; `git grep -n "7zSTAR:" --
 CPP/7zip/Compress/{Brotli,Lz4,Lz5,Lizard}* CPP/7zip/Archive/{Brotli,Lz4,Lz5,Lizard}Handler.cpp`
 lists them. The ones a straight copy of mcmilk's master would undo, all
 from 2026-10:
@@ -372,7 +372,7 @@ file explicitly.**
 
 Upstream's own handler ids (unchanged from 26.02 through 26.05) stop at `0E`
 (zstd) and jump to `BF` (LVM).
-7-ZSTar inserted `0F`, `10`, `11`, `1F` and reserved `20-2F` in that gap. If a
+7zSTAR inserted `0F`, `10`, `11`, `1F` and reserved `20-2F` in that gap. If a
 new release claims any of those for its own handler, the merge is textually
 clean, the build is green, the smoke suite is green, and one of the two
 formats stops resolving. **After any merge, diff `CPP/7zip/Guid.txt` against
@@ -383,7 +383,7 @@ upstream's and check the gap by hand.**
 `GUIDS.md` names four places for `{E9471EF7-A2B2-46B9-95AB-E4421B50C777}`.
 The full set is nine, from `git grep -il "E9471EF7"`:
 
-- `installer/7-ZSTar.wxs` (the `ShellExtId` define)
+- `installer/7zSTAR.wxs` (the `ShellExtId` define)
 - **`installer/sparse/AppxManifest.xml`** — twice, once in
   `desktop5:Verb/@Clsid` and once in `com:Class/@Id`, and **both are written
   without braces**, so a search for the braced form misses them. This is the
@@ -423,7 +423,7 @@ the tree notices. Refresh it with `Lang/` and `Help/` (Part 1 Step 2).
 `C/7zVersion.h`, and `release.yml` fires on a `v*` tag. A merge that bumps the
 header but not the docs leaves `README.md`/`CHANGELOG.md` asserting the old
 version; a `v26.06` tag whose header bump was forgotten still produces files
-named `7-ZSTar-26.05.1-*.msi`, and the release job publishes them with
+named `7-ZSTar-26.05.1-*.msi` (the former name), and the release job publishes them with
 matching checksums. Check all four together: the header, the two documents,
 and the tag.
 
@@ -435,31 +435,31 @@ hardcoded array that repeats the copyright lines the smoke suite pins in
 check red and leaves **the installer's licence page** - the one licence text an
 end user is actually shown - quietly wrong. Update both.
 
-### 3.8 No single grep enumerates the `7-ZSTar:` markers
+### 3.8 No single grep enumerates the `7zSTAR:` markers
 
-The convention is the string `7-ZSTar:` inside a comment, and it exists in
+The convention is the string `7zSTAR:` inside a comment, and it exists in
 four shapes, because the tree has four comment syntaxes (counts as of
 2026-08-06, and they move):
 
 | Form | Where | Then |
 |---|---|---|
-| `// Foo.cpp -- 7-ZSTar: new file (Mn)` | header line of a file we added | 41 files |
-| `// 7-ZSTar: …` | inline in C++ | 257 lines / 63 files |
-| `/* 7-ZSTar: …` and ` * 7-ZSTar: …` | C block comments, mostly `C/zstdmt/` | 30 lines / 10 files |
-| `# 7-ZSTar: …` | makefiles (and, since 26.03 gave upstream one too, `.gitattributes`) | 28 lines / 5 files |
+| `// Foo.cpp -- 7zSTAR: new file (Mn)` | header line of a file we added | 41 files |
+| `// 7zSTAR: …` | inline in C++ | 257 lines / 63 files |
+| `/* 7zSTAR: …` and ` * 7zSTAR: …` | C block comments, mostly `C/zstdmt/` | 30 lines / 10 files |
+| `# 7zSTAR: …` | makefiles (and, since 26.03 gave upstream one too, `.gitattributes`) | 28 lines / 5 files |
 
 So both obvious commands are wrong in opposite directions:
 
-- `git grep -l '// 7-ZSTar:' -- CPP/ C/` **misses** every C block comment and
+- `git grep -l '// 7zSTAR:' -- CPP/ C/` **misses** every C block comment and
   every makefile.
-- `git grep -l '7-ZSTar:' -- CPP/ C/` catches all four shapes but **includes
+- `git grep -l '7zSTAR:' -- CPP/ C/` catches all four shapes but **includes
   six** files where the string is product identity rather than a marker:
-  `FM.cpp` (`L"7-ZSTar::FM"`), `Panel.cpp` (`L"7-ZSTar::Panel"`),
-  `PanelDrag.cpp` (clipboard format), and the `CAPTION "7-ZSTar: …"` lines in
+  `FM.cpp` (`L"7zSTAR::FM"`), `Panel.cpp` (`L"7zSTAR::Panel"`),
+  `PanelDrag.cpp` (clipboard format), and the `CAPTION "7zSTAR: …"` lines in
   `BrowseDialog.rc`, `BrowseDialog2.rc` and `MessagesDialog.rc`.
 
 Use the second and skip those six knowingly. Do not "clean up" the six: they
-are the coexistence identity that keeps 7-ZSTar and official 7-Zip apart.
+are the coexistence identity that keeps 7zSTAR and official 7-Zip apart.
 Neither command looks at the repository root, so the one marker there - the
 header of `.gitattributes` - needs its own look: add `.gitattributes` to the
 pathspec.
@@ -504,7 +504,7 @@ does the same byte search for them.
 `ext:iconIndex` pairs - had two consumers: the shell extension at run time and
 `docs/logo/icongen.py --install`'s drift check. `installer/Build-Package.ps1`
 is now a third: it parses that string to generate the Default Programs
-registration (a `7-ZSTar.<ext>` ProgID per format, each with
+registration (a `7zSTAR.<ext>` ProgID per format, each with
 `DefaultIcon = 7z.dll,<index>`).
 
 Adding a format therefore means adding it there, or the installer will not
@@ -553,7 +553,7 @@ constants - `kMainVerb`, `kOpenCascadedVerb`, `kCheckSumCascadedVerb` - and
 ours start with `SevenZSTar` where upstream's start with `SevenZip`. With both
 products installed and the verbs equal, Explorer's classic menu showed only one
 of the two submenus: the handler whose `*\shellex\ContextMenuHandlers` key
-sorts first, which is official 7-Zip's (`7-Zip` < `7-ZSTar` compared
+sorts first, which is official 7-Zip's (`7-Zip` < `7zSTAR` compared
 case-insensitively, as registry keys are). Each extension
 alone, and both driven directly into one `HMENU`, were fine, so nothing short
 of a machine with official 7-Zip installed shows it. A merge that takes
@@ -567,7 +567,7 @@ Windows 11 lists a packaged `IExplorerCommand` verb in the classic menu as well
 as the first-level one. The per-machine MSI registers both the sparse package
 and the shellex handler, so in the classic menu (**Show more options**, or the
 whole menu for a user with the "restore the old context menu" registry tweak)
-the account that installed sees two identical `7-ZSTar` submenus. The one with
+the account that installed sees two identical `7zSTAR` submenus. The one with
 the DLL icon, under *Open with*, is the packaged one; the one with
 `MenuLogo.bmp`, under *Extract All*, is shellex. **This duplicate is accepted**
 (2026-12-17): two entries in the classic menu are a nuisance, no entry in the
@@ -576,7 +576,7 @@ first-level menu is a broken product. Nobody else sees it - not Windows 10 or
 the package is not registered for.
 
 `CZipExplorerCommand::GetState` in `CPP/7zip/UI/Explorer/ContextMenu.cpp` is
-upstream's: every item is `ECS_ENABLED`, and the function carries no 7-ZSTar
+upstream's: every item is `ECS_ENABLED`, and the function carries no 7zSTAR
 change.
 
 **Why 26.05.1 hid it, and why that stopped.** 26.05.1 hid the root, in a 64-bit
@@ -665,7 +665,7 @@ commented-out lines in `CContextMenuInfo::Load` (Part 1 Step 1 F), with the
 them shows which state they are in; `build/Test-Smoke.ps1` strips the comments
 first. The default is `Flags` before the registry is read: someone with a saved
 `ContextMenu` value keeps it, and the new item stays off for them until they
-tick it under **Tools > Options > 7-ZSTar**.
+tick it under **Tools > Options > 7zSTAR**.
 
 ### 3.14 A button's control id is its language-string id (Donate / Website)
 
@@ -788,7 +788,7 @@ an edit to a packed document back to step 9.
 5. `git grep -n '"7-Zip"' -- CPP/ C/` - every hit is either
    `LangUtils.cpp:30` (correct, leave it) or something the merge missed.
    Then `git grep -n '"SevenZip' -- CPP/7zip/UI/Explorer/` - the only hit may
-   be the `// 7-ZSTar:` comment in `ContextMenu.cpp` that names upstream's
+   be the `// 7zSTAR:` comment in `ContextMenu.cpp` that names upstream's
    value: the context-menu verbs keep our own prefix (Part 3.11), and
    upstream's value coming back is invisible to the build and the smoke test.
    Then `git grep -n 'ECS_HIDDEN :' -- CPP/7zip/UI/Explorer/ContextMenu.cpp` -
@@ -800,7 +800,7 @@ an edit to a packed document back to step 9.
    shares a checkbox with ours and no grep shows it.
    Then the two registry-key greps in Part 1 Step 1 B - both must print
    nothing.
-6. `git grep -n '7-ZSTar:' -- CPP/ C/` - spot-check that the markers you expect
+6. `git grep -n '7zSTAR:' -- CPP/ C/` - spot-check that the markers you expect
    are still attached to the code they describe (Part 3.8 explains the six
    false positives).
 7. Diff `CPP/7zip/Guid.txt` against upstream's for id collisions (Part 3.2).

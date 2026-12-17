@@ -1,8 +1,8 @@
-7-ZSTar
+7zSTAR
 Copyright (c) 1999-2026 Igor Pavlov (upstream 7-Zip)
-Copyright (c) 2026 7-ZSTar contributors
+Copyright (c) 2026 7zSTAR contributors
 
-7-ZSTar is a fork of 7-Zip (https://www.7-zip.org/, https://github.com/ip7z/7zip)
+7zSTAR is a fork of 7-Zip (https://www.7-zip.org/, https://github.com/ip7z/7zip)
 by Igor Pavlov, based on upstream version 26.06.
 
 Licensed as a whole under the GNU Lesser General Public License v3 (LICENSE).
@@ -80,7 +80,7 @@ this list and the $licenceQuotes table there:
 
 Only library sources are vendored: none of these directories contains the
 programs/ or tests/ trees that carry GPL terms in some of the upstream
-projects, so no GPL-licensed file is compiled into 7-ZSTar.
+projects, so no GPL-licensed file is compiled into 7zSTAR.
 
 Assets taken from 7-Zip's binary release, which is the only place upstream
 publishes them - they are not in its source tree. Their terms are the ones
@@ -88,7 +88,7 @@ stated in that package's own licence file, reproduced here as LICENSE-7-Zip.txt:
 "All other files: the GNU LGPL".
 
 - Lang/ - 7-Zip's translations. Every string is upstream's work apart from the
-  product name, which is rewritten to 7-ZSTar (Lang/UPSTREAM.md).
+  product name, which is rewritten to 7zSTAR (Lang/UPSTREAM.md).
 - Help/7-zip.chm - 7-Zip's compiled help file, byte-identical to upstream's
   (Help/UPSTREAM.md).
 - LICENSE-7-Zip.txt - upstream's licence statement itself, byte-identical.
