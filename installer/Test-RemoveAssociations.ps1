@@ -122,6 +122,17 @@ New-Key '.lport' '7-ZSTar.lport' | Out-Null
 #          exists (26.05.1's own, removed by
 #          its uninstall)                    -> must go
 New-Key '.ldang' '7-ZSTar.ldang' | Out-Null
+# With -KeepUnreachable (what -Machine turns on, running as SYSTEM):
+# .lnet    old ProgID, program on a UNC path  -> must stay, never probed
+# .ldrv    old ProgID, program on a drive this
+#          account does not have             -> must stay; without the switch,
+#                                                 like any missing program, it goes
+$noDrive = @('Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z') | Where-Object { -not (Test-Path -LiteralPath "${_}:\") } | Select-Object -First 1
+if (-not $noDrive) { throw 'no unused drive letter between Q and Z for the .ldrv case' }
+New-Key '.lnet' '7-ZSTar.lnet' | Out-Null
+New-Key '.ldrv' '7-ZSTar.ldrv' | Out-Null
+New-LegacyProgId '7-ZSTar.lnet' '\\7zstar-test-nonexistent\share\7-ZSTar\7zFM.exe'
+New-LegacyProgId '7-ZSTar.ldrv' "${noDrive}:\Tools\7-ZSTar\7zFM.exe"
 New-LegacyProgId '7-ZSTar.lgone' (Join-Path $tmpBase 'missing-old\7zFM.exe')
 New-LegacyProgId '7-ZSTar.lold' (Join-Path $oldInst '7zFM.exe')
 New-LegacyProgId '7-ZSTar.lport' (Join-Path $port '7zFM.exe')
@@ -152,7 +163,21 @@ $owpNames = if ($owp) { @($owp.PSObject.Properties |
 Write-Host "    .other\OpenWithProgids = $($owpNames -join ', ')"
 $afterNew = $after.Clone()
 
-Write-Host '--- running Setup-ShellIntegration.ps1 -RemoveLegacyAssociations'
+Write-Host '--- running Setup-ShellIntegration.ps1 -RemoveLegacyAssociations -KeepUnreachable'
+$t0 = Get-Date
+& powershell.exe -NoProfile -ExecutionPolicy Bypass `
+    -Command "`$env:LOCALAPPDATA = '$lad'; & '$script' -RemoveLegacyAssociations -KeepUnreachable -ClassesRoot '$root' -InstallFolder '$inst'" |
+    ForEach-Object { Write-Host "    $_" }
+$keepSecs = ((Get-Date) - $t0).TotalSeconds
+$after = @{}
+Get-ChildItem $rootPs | ForEach-Object { $after[$_.PSChildName] = (Get-ItemProperty -LiteralPath $_.PSPath).'(default)' }
+$afterKeep = $after.Clone()
+
+# The same without the switch, minus the UNC entry (probing a server that
+# does not exist waits for a network timeout): the missing drive is now just a
+# missing program.
+Remove-Item -LiteralPath "$rootPs\.lnet", "$rootPs\7-ZSTar.lnet" -Recurse -Force
+Write-Host '--- running -RemoveLegacyAssociations without -KeepUnreachable'
 & powershell.exe -NoProfile -ExecutionPolicy Bypass `
     -Command "`$env:LOCALAPPDATA = '$lad'; & '$script' -RemoveLegacyAssociations -ClassesRoot '$root' -InstallFolder '$inst'" |
     ForEach-Object { Write-Host "    $_" }
@@ -180,6 +205,11 @@ $checks = [ordered]@{
     'legacy: 7-ZSTar.lport kept (portable exists)'  = $after.ContainsKey('7-ZSTar.lport')
     'legacy: .lport default kept'                   = ($after['.lport'] -eq '7-ZSTar.lport')
     'legacy: .ldang (ProgID already gone) cleared'  = (-not $after.ContainsKey('.ldang'))
+    'keep-unreachable: UNC program kept (.lnet)'    = ($afterKeep.ContainsKey('7-ZSTar.lnet') -and $afterKeep['.lnet'] -eq '7-ZSTar.lnet')
+    'keep-unreachable: unseen drive kept (.ldrv)'   = ($afterKeep.ContainsKey('7-ZSTar.ldrv') -and $afterKeep['.ldrv'] -eq '7-ZSTar.ldrv')
+    'keep-unreachable: UNC path never probed (<15 s)' = ($keepSecs -lt 15)
+    'keep-unreachable: still removed the rest (.lgone)' = (-not $afterKeep.ContainsKey('7-ZSTar.lgone'))
+    'without the switch the unseen drive goes (.ldrv)' = (-not $after.ContainsKey('7-ZSTar.ldrv') -and -not $after.ContainsKey('.ldrv'))
     'new-prefix run left .ldang alone'              = ($afterNew['.ldang'] -eq '7-ZSTar.ldang')
     "legacy: .other's OpenWithProgids lost 7-ZSTar.lgone" = ($owpLegacy -notcontains '7-ZSTar.lgone')
     'legacy run left 7zSTAR.port alone'            = ($after['.port'] -eq '7zSTAR.port' -and $after.ContainsKey('7zSTAR.port'))

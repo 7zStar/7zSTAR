@@ -775,7 +775,9 @@ of code keep that promise, all of them temporary.
   `HKCU\Software\7zSTAR` once per account: when the old key exists and the new
   one has no `MigratedFrom` value. It never overwrites, skips the MSI's own
   `Path`, `Path32`, `Path64` and `Capabilities`, writes
-  `MigratedFrom = "7-ZSTar"` and leaves the old key alone. Not "when the new
+  `MigratedFrom = "7-ZSTar"` only once everything was copied (a failure
+  leaves no marker, so the next program run tries again) and leaves the old
+  key alone. Not "when the new
   key is missing": the per-user MSI writes `Path` there before anything runs.
   Copying `Path` would make the per-machine package think a per-user install
   is present. It is called from four marked lines: `GetKeyPath` in
@@ -792,7 +794,10 @@ of code keep that promise, all of them temporary.
 - **File associations.** `Setup-ShellIntegration.ps1 -RemoveLegacyAssociations`
   clears the old `7-ZSTar.*` ProgIDs that point at the removed program, run at
   every install and repair for the installing user and, in the per-machine
-  package, once more elevated with `-Machine` for HKLM. 26.05.1's own uninstall
+  package, once more elevated with `-Machine` for HKLM. That pass runs as
+  SYSTEM, which sees neither the user's mapped or `subst` drives nor shares
+  needing the user's credentials, so it keeps any ProgID whose program is on
+  a network path or on a drive it cannot see. 26.05.1's own uninstall
   keeps associations on an upgrade on purpose, and after the rename nothing
   else would ever remove them. `installer/Test-RemoveAssociations.ps1` covers
   it.

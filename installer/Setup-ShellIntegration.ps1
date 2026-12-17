@@ -105,6 +105,10 @@ param(
     [switch]$RemoveAssociations,
     [switch]$RemoveLegacyAssociations,
     [switch]$Machine,
+    # On with -Machine: keep a ProgID whose program is on a network path or a
+    # drive this account cannot see (Test-OtherCopyProgId). Settable alone so
+    # that Test-RemoveAssociations.ps1 can exercise it against HKCU.
+    [switch]$KeepUnreachable,
     [switch]$Status,
 
     # Where the program is installed - becomes the package's external location.
@@ -154,6 +158,7 @@ $LegacyFolders = @(
     $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\7-ZSTar' })
 ) | Where-Object { $_ }
 $Hive         = if ($Machine) { 'HKEY_LOCAL_MACHINE' } else { 'HKEY_CURRENT_USER' }
+if ($Machine) { $KeepUnreachable = $true }
 $UserClasses  = "Registry::$Hive\$ClassesRoot"
 $MinBuild    = 22000
 
@@ -425,6 +430,23 @@ function Test-OtherCopyProgId($Key) {
     # to the install this one replaced, even if a locked file survived it.
     foreach ($f in $LegacyFolders) {
         if ($full.StartsWith($f.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { return $false }
+    }
+    # -Machine runs as SYSTEM, which does not see the user's mapped network
+    # drives or subst drives, nor shares that need the user's credentials: a
+    # copy there would look gone and lose its all-users associations. Kept
+    # instead, unchecked.
+    if ($KeepUnreachable) {
+        $why = $null
+        if ($full.StartsWith('\\')) {
+            $why = 'a network path'
+        } else {
+            $root = [IO.Path]::GetPathRoot($full)
+            if (-not $root -or -not (Test-Path -LiteralPath $root)) { $why = "drive $root, which this account cannot see" }
+        }
+        if ($why) {
+            Write-Step "kept $($Key.PSChildName): $full is on $why, so whether it still exists cannot be told from here"
+            return $true
+        }
     }
     if (-not $OtherCopyExists.ContainsKey($full)) {
         $OtherCopyExists[$full] = Test-Path -LiteralPath $full -PathType Leaf

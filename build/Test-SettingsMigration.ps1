@@ -142,6 +142,37 @@ try {
     Check 'driver reports a copy' ($r -eq 'copied') "(got '$r')"
     Check 'FM\ListMode copied' ((Get-Val "$new\FM" 'ListMode') -eq 2)
     Check 'no Path appears' ($null -eq (Get-Val $new 'Path'))
+
+    # --- 5. a copy that fails is retried next time -------------------------
+    # An old subkey this account may not read stands in for any failed call.
+    "5. one old subkey unreadable, then readable again"
+    Reset-Root
+    New-Item -Path "$old\FM" -Force | Out-Null
+    New-Item -Path "$old\Options" -Force | Out-Null
+    New-ItemProperty -LiteralPath "$old\FM" -Name ListMode -PropertyType DWord -Value 2 | Out-Null
+    New-ItemProperty -LiteralPath "$old\Options" -Name ContextMenu -PropertyType DWord -Value 7 | Out-Null
+    # Deny only what KEY_READ needs to open it, not ReadPermissions: denying
+    # that too (as 'ReadKey' does) stops the ACL being read back, and the
+    # scratch key could then not be cleaned up. The owner keeps WRITE_DAC.
+    $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $deny = New-Object Security.AccessControl.RegistryAccessRule($me, 'QueryValues, EnumerateSubKeys', 'Deny')
+    $optRel = "$root\Software\7-ZSTar\Options"
+    $perm = [Security.AccessControl.RegistryRights]'ChangePermissions, ReadPermissions'
+    $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($optRel, [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, $perm)
+    $acl = $k.GetAccessControl(); $acl.AddAccessRule($deny); $k.SetAccessControl($acl); $k.Close()
+    try {
+        $r = Invoke-Driver
+    } finally {
+        $k = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($optRel, [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree, $perm)
+        $acl = $k.GetAccessControl(); $null = $acl.RemoveAccessRule($deny); $k.SetAccessControl($acl); $k.Close()
+    }
+    Check 'driver reports an incomplete copy' ($r -eq 'incomplete') "(got '$r')"
+    Check 'no MigratedFrom after a failure' ($null -eq (Get-Val $new 'MigratedFrom'))
+    Check 'what could be copied was (FM\ListMode)' ((Get-Val "$new\FM" 'ListMode') -eq 2)
+    $r = Invoke-Driver
+    Check 'next run reports a copy' ($r -eq 'copied') "(got '$r')"
+    Check 'the missing part arrived (Options\ContextMenu)' ((Get-Val "$new\Options" 'ContextMenu') -eq 7)
+    Check 'MigratedFrom written once complete' ((Get-Val $new 'MigratedFrom') -eq '7-ZSTar')
 } finally {
     if (Test-Path -LiteralPath $rootPs) { Remove-Item -LiteralPath $rootPs -Recurse -Force }
     Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue

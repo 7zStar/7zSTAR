@@ -14,8 +14,9 @@
 //   overwrites. Skips the MSI's own entries at the top level (Path, Path32,
 //   Path64, Capabilities) - copying Path would make the per-machine package
 //   believe a per-user install is present (OTHERSCOPEDETECTED).
-// - Writes MigratedFrom = "7-ZSTar" when done. Leaves the old key alone: an old
-//   portable copy may still be using it.
+// - Writes MigratedFrom = "7-ZSTar" when everything was copied; if anything
+//   failed it writes no marker, and the next run tries again. Leaves the old
+//   key alone: an old portable copy may still be using it.
 // - Once per module and process. Two processes migrating at the same time is
 //   harmless: neither overwrites, so they write the same values.
 
@@ -41,10 +42,14 @@ inline bool IsTopLevelSkip(const wchar_t *name, bool isKey)
       || lstrcmpiW(name, kMarker) == 0;
 }
 
-inline void CopyMissing(HKEY src, HKEY dest, bool top, unsigned depth)
+// Returns false when anything that should have been copied was not; the
+// caller then leaves the marker unwritten so that the next run tries again
+// (what was copied stays, and is not copied twice: nothing is overwritten).
+inline bool CopyMissing(HKEY src, HKEY dest, bool top, unsigned depth)
 {
   if (depth > kMaxDepth)
-    return;
+    return true; // none of ours is this deep
+  bool ok = true;
   for (DWORD i = 0;; i++)
   {
     wchar_t name[kMaxName];
@@ -53,16 +58,28 @@ inline void CopyMissing(HKEY src, HKEY dest, bool top, unsigned depth)
     const LONG res = RegEnumValueW(src, i, name, &nameLen, NULL, &type, NULL, &size);
     if (res == ERROR_NO_MORE_ITEMS)
       break;
-    if (res != ERROR_SUCCESS)
+    if (res == ERROR_MORE_DATA)
       continue; // a name longer than kMaxName: none of ours is
+    if (res != ERROR_SUCCESS)
+    {
+      ok = false; // e.g. ERROR_KEY_DELETED: it would never end
+      break;
+    }
     if (top && IsTopLevelSkip(name, false))
       continue;
-    if (RegQueryValueExW(dest, name, NULL, NULL, NULL, NULL) != ERROR_FILE_NOT_FOUND)
+    const LONG there = RegQueryValueExW(dest, name, NULL, NULL, NULL, NULL);
+    if (there == ERROR_SUCCESS)
       continue; // already there: never overwrite
+    if (there != ERROR_FILE_NOT_FOUND)
+    {
+      ok = false;
+      continue;
+    }
     BYTE *data = new BYTE[size + 2];
     DWORD size2 = size;
-    if (RegQueryValueExW(src, name, NULL, &type, data, &size2) == ERROR_SUCCESS)
-      RegSetValueExW(dest, name, 0, type, data, size2);
+    if (RegQueryValueExW(src, name, NULL, &type, data, &size2) != ERROR_SUCCESS
+        || RegSetValueExW(dest, name, 0, type, data, size2) != ERROR_SUCCESS)
+      ok = false;
     delete []data;
   }
   for (DWORD i = 0;; i++)
@@ -72,45 +89,65 @@ inline void CopyMissing(HKEY src, HKEY dest, bool top, unsigned depth)
     const LONG res = RegEnumKeyExW(src, i, name, &nameLen, NULL, NULL, NULL, NULL);
     if (res == ERROR_NO_MORE_ITEMS)
       break;
-    if (res != ERROR_SUCCESS)
+    if (res == ERROR_MORE_DATA)
       continue;
+    if (res != ERROR_SUCCESS)
+    {
+      ok = false;
+      break;
+    }
     if (top && IsTopLevelSkip(name, true))
       continue;
     HKEY srcSub;
     if (RegOpenKeyExW(src, name, 0, KEY_READ, &srcSub) != ERROR_SUCCESS)
+    {
+      ok = false;
       continue;
+    }
     HKEY destSub;
     if (RegCreateKeyExW(dest, name, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &destSub, NULL) == ERROR_SUCCESS)
     {
-      CopyMissing(srcSub, destSub, false, depth + 1);
+      if (!CopyMissing(srcSub, destSub, false, depth + 1))
+        ok = false;
       RegCloseKey(destSub);
     }
+    else
+      ok = false;
     RegCloseKey(srcSub);
   }
+  return ok;
 }
 
+enum EMigrateResult
+{
+  k_Migrate_Skipped,    // no old key, or the marker is already there
+  k_Migrate_Copied,     // copied everything and wrote the marker
+  k_Migrate_Incomplete  // something failed: no marker, the next run tries again
+};
+
 // The whole migration, under any root: HKEY_CURRENT_USER in the programs, a
-// scratch key in build\Test-SettingsMigration.ps1. Returns true when it copied.
-inline bool MigrateUnder(HKEY root, const wchar_t *oldPath, const wchar_t *newPath)
+// scratch key in build\Test-SettingsMigration.ps1.
+inline EMigrateResult MigrateUnder(HKEY root, const wchar_t *oldPath, const wchar_t *newPath)
 {
   HKEY oldKey;
   if (RegOpenKeyExW(root, oldPath, 0, KEY_READ, &oldKey) != ERROR_SUCCESS)
-    return false;
-  bool copied = false;
+    return k_Migrate_Skipped;
+  EMigrateResult result = k_Migrate_Skipped;
   HKEY newKey;
   if (RegCreateKeyExW(root, newPath, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &newKey, NULL) == ERROR_SUCCESS)
   {
     if (RegQueryValueExW(newKey, kMarker, NULL, NULL, NULL, NULL) == ERROR_FILE_NOT_FOUND)
     {
-      CopyMissing(oldKey, newKey, true, 0);
-      RegSetValueExW(newKey, kMarker, 0, REG_SZ, (const BYTE *)kMarkerValue,
-          (DWORD)((lstrlenW(kMarkerValue) + 1) * sizeof(wchar_t)));
-      copied = true;
+      result = k_Migrate_Incomplete;
+      if (CopyMissing(oldKey, newKey, true, 0)
+          && RegSetValueExW(newKey, kMarker, 0, REG_SZ, (const BYTE *)kMarkerValue,
+              (DWORD)((lstrlenW(kMarkerValue) + 1) * sizeof(wchar_t))) == ERROR_SUCCESS)
+        result = k_Migrate_Copied;
     }
     RegCloseKey(newKey);
   }
   RegCloseKey(oldKey);
-  return copied;
+  return result;
 }
 
 } // namespace NZStarMigrate
