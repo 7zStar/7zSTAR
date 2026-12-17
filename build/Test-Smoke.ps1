@@ -622,14 +622,16 @@ if ($haveSources) {
     function Flat([string]$s) { ($s -replace '\s+', ' ').Trim() }
     $noticeFlat = Flat (Get-Content $noticePath -Raw)
 
-    # Without this line Windows 11 shows the 7-ZSTar submenu twice under "Show more
-    # options", and a merge taking upstream's GetState builds and tests green.
-    # Whether the hiding still works can only be seen in the menu: MAINTAINING.md
-    # Part 3.12.
-    Check "packaged menu root still hides itself from the classic menu" {
+    # 26.05.1 hid the packaged root when fOkToBeSlow was FALSE, and on the
+    # redesigned menu Windows 11 26H2 rolls out the entry vanished from the
+    # first level. GetState is upstream's again; a merge of an older branch
+    # would bring the hiding back and still build and test green. Whether the
+    # entry is in the first-level menu can only be seen in the menu:
+    # MAINTAINING.md Part 3.12.
+    Check "packaged menu root never hides itself" {
         $src = Join-Path $RepoRoot 'CPP\7zip\UI\Explorer\ContextMenu.cpp'
-        if (-not (Select-String -LiteralPath $src -SimpleMatch 'ECS_HIDDEN :' -Quiet)) {
-            return 'GetState in ContextMenu.cpp no longer sets ECS_HIDDEN'
+        if (Select-String -LiteralPath $src -SimpleMatch 'ECS_HIDDEN :' -Quiet) {
+            return 'GetState in ContextMenu.cpp sets ECS_HIDDEN again (MAINTAINING.md Part 3.12)'
         }
     }
 

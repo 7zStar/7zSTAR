@@ -527,9 +527,9 @@
       options". So an identity-only ("sparse") MSIX ships alongside the
       binaries and is registered at install time. installer\sparse\
       AppxManifest.xml explains what it declares; upstream already implements
-      IExplorerCommand and simply never registered it. Apart from branding, the
-      one C++ change is in GetState, which keeps the packaged verb out of the
-      classic menu so the entry shows there once (MAINTAINING.md Part 3.12).
+      IExplorerCommand and simply never registered it. The classic menu lists
+      both registrations, so the installing user sees the entry there twice;
+      that is accepted (MAINTAINING.md Part 3.12).
 
       Present only when Build-Package.ps1 had a certificate to sign with
       (-d Sparse=1 for per-machine, -d SparseUser=1 for per-user). Without it

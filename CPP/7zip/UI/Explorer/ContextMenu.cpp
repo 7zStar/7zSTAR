@@ -1769,21 +1769,11 @@ Z7_COMWF_B CZipExplorerCommand::GetCanonicalName(GUID *pguidCommandName)
 }
 
 
-// 7-ZSTar: fOkToBeSlow named (upstream comments it out). Only the sparse package
-// reaches this code. Windows 11 lists the packaged command in "Show more options"
-// too, next to the classic handler's identical submenu, so hide it there. A
-// 32-bit build keeps it: 64-bit Explorer cannot load that build's classic handler.
-// See MAINTAINING.md Part 3.12 for why this test and not another.
-Z7_COMWF_B CZipExplorerCommand::GetState(IShellItemArray * /* psiItemArray */, BOOL fOkToBeSlow, EXPCMDSTATE *pCmdState)
+Z7_COMWF_B CZipExplorerCommand::GetState(IShellItemArray * /* psiItemArray */, BOOL /* fOkToBeSlow */, EXPCMDSTATE *pCmdState)
 {
   // COM_TRY_BEGIN
   ODS("- GetState()")
-  #ifdef _WIN64 // 7-ZSTar: upstream has only the ECS_ENABLED line
-  *pCmdState = (IsRoot && !fOkToBeSlow) ? ECS_HIDDEN : ECS_ENABLED;
-  #else
-  UNUSED_VAR(fOkToBeSlow)
   *pCmdState = ECS_ENABLED;
-  #endif
   return S_OK;
   // COM_TRY_END
 }

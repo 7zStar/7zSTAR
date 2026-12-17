@@ -176,7 +176,7 @@ one-step `tar.*` support (`IInArchiveGetStream` + `kpidMainSubfile` in
 family, the codec ids in `7zHeader.h`, `kNumArcsMax` (Part 3.4). The handlers
 follow one consistent pattern - reconcile one carefully and use it as the
 template for the rest. `GetState` in `CPP/7zip/UI/Explorer/ContextMenu.cpp`
-belongs here too (Part 3.12).
+is upstream's and must stay so (Part 3.12).
 
 **F. Un-commenting upstream's own stubs — invisible to a marker grep.** Eight
 sites where the change is that upstream's commented-out code is now live
@@ -556,53 +556,63 @@ upstream's side of those three lines builds and tests green and brings the
 bug back. Nothing else in the tree reads the verb strings (7zFM invokes by
 offset; the sparse package's `CSevenZStarShell` is a separate id).
 
-### 3.12 The packaged root hides itself from the classic menu
+### 3.12 The packaged root is listed in the classic menu too
 
 Windows 11 lists a packaged `IExplorerCommand` verb in the classic menu as well
 as the first-level one. The per-machine MSI registers both the sparse package
-and the shellex handler, so whoever installed saw two identical `7-ZSTar`
-submenus under **Show more options**. Taking one registration away at a time
-showed which was which: the entry with the DLL icon, under *Open with*, is the
-packaged one; the entry with `MenuLogo.bmp`, under *Extract All*, is shellex.
+and the shellex handler, so in the classic menu (**Show more options**, or the
+whole menu for a user with the "restore the old context menu" registry tweak)
+the account that installed sees two identical `7-ZSTar` submenus. The one with
+the DLL icon, under *Open with*, is the packaged one; the one with
+`MenuLogo.bmp`, under *Extract All*, is shellex. **This duplicate is accepted**
+(2026-12-17): two entries in the classic menu are a nuisance, no entry in the
+first-level menu is a broken product. Nobody else sees it - not Windows 10 or
+7, not a build without the package (the default per-user MSI), not an account
+the package is not registered for.
 
-`CZipExplorerCommand::GetState` in `CPP/7zip/UI/Explorer/ContextMenu.cpp` hides
-the root when `fOkToBeSlow` is false. On Windows 11 26200.8037, logging every
-call, the first-level menu asked the root with `TRUE` and the classic path with
-`FALSE`, for a file, a folder, a multiple selection and a desktop item. The
-classic menu of a user with the "restore the old context menu" registry tweak
-also asked with `FALSE`, so shellex keeps the entry there too. Only the sparse
-package reaches this code, so nothing changes on Windows 10 or 7, for a build
-without the package (the default per-user MSI), or for an account the package
-is not registered for.
+`CZipExplorerCommand::GetState` in `CPP/7zip/UI/Explorer/ContextMenu.cpp` is
+upstream's: every item is `ECS_ENABLED`, and the function carries no 7-ZSTar
+change.
 
-The test is compiled only under `_WIN64`. Windows 11 is 64-bit only, so the x86
-package always runs under a 64-bit Explorer, which cannot load its 32-bit shellex
-handler: the packaged verb is the only classic entry it has, and hiding it would
-leave none.
-
-**This relies on behaviour Microsoft does not document, and it was measured on
-that one build.** The only other evidence is Bandizip, whose developer described
-the same test for the same reason in May 2024, on Windows 11 with no build named
+**Why 26.05.1 hid it, and why that stopped.** 26.05.1 hid the root, in a 64-bit
+build, whenever `GetState` got `fOkToBeSlow=FALSE`. Logging every call, the
+first-level menu asked with `TRUE` and the classic path with `FALSE`, for a
+file, a folder, a multiple selection and a desktop item, on Windows 11
+26200.8037 and again on 26300.10251 (2026-12-18, a machine without the
+redesigned menu below). `FALSE` follows from one bit Explorer passes to
+`QueryContextMenu`, `CMF_ASYNCVERBSTATE` (0x400; 26300.10251 passed `0x20494`
+in a folder window, `0x20490` on the desktop):
+on its own it hid the entry, and taking it out brought the entry back. None of
+this is documented. Bandizip described the same test in May 2024
 (<https://www.voidtools.com/forum/viewtopic.php?t=15040>).
 
-`FALSE` follows from one bit Explorer passes to `QueryContextMenu`,
-`CMF_ASYNCVERBSTATE` (0x400): on its own it hid the entry, and taking it out of
-Explorer's flags brought the entry back. A host that does not pass it gets
-`TRUE`, so it keeps both entries exactly as it did before this change; with
-`CMF_NORMAL`, `CMF_EXPLORE` and `CMF_EXTENDEDVERBS` a build with and a build
-without this change dumped the same two entries. A dump shows the packaged one
-as an empty submenu, which is not a bug in either: it is filled on
-`WM_INITMENUPOPUP`, and sent that through `IContextMenu2` it had 12 items.
+Then Windows 11 began rolling out a redesigned context menu with 26200.9807 and
+26300.9807 (KB5127936): *Settings > Personalization > Context menu* places app
+extensions in the main menu or a submenu, and the classic-menu entry is off by
+default. On a 26300.10251 machine that had it, 26.05.1's entry was missing from
+the first level. That machine had, from 2026-11-21 on, a cache entry with flags
+`0x404` for every `IExplorerCommand` class, ours included, under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Cached` -
+consistent with the new menu passing `CMF_ASYNCVERBSTATE` and so asking with
+`FALSE`. It was not logged: the rollout is staged and the test VM did not get
+it. Whatever the exact cause, `GetState` cannot tell which menu is asking, so it
+no longer hides anything.
 
-If a Windows build ever asks for the first-level menu with `FALSE`, the entry
-leaves the first level and stays under *Show more options*. If one asks for the
-classic menu with `TRUE`, the duplicate comes back. Nothing automated sees
-either: `build/Test-Smoke.ps1` checks only that the line is still in the source,
-which catches a merge taking upstream's side of it (Part 4 step 5 is the same
-check by hand). Part 4 step 12 is the look at both menus.
+If de-duplication is ever wanted back, log the redesigned menu first. One
+candidate seen on 26300.10251's old menu, in all four cases: the first-level
+`GetState` came from an Explorer thread other than the foreground window's UI
+thread, the classic one from that UI thread itself (`CoGetCallerTID` against
+`GetWindowThreadProcessId(GetForegroundWindow())`). That was measured on one
+build of the old menu only and is no more documented than `fOkToBeSlow`.
+
+`build/Test-Smoke.ps1` fails if `ECS_HIDDEN :` is back in `ContextMenu.cpp`,
+which catches a merge of a branch older than this change (Part 4 step 5 is the
+same check by hand). Whether the entry is in the first-level menu can only be
+seen in the menu: Part 4 step 12.
 
 Tried and rejected, so nobody repeats them:
 
+- **Hiding on `fOkToBeSlow=FALSE`** (26.05.1): above.
 - **Equal verb strings.** Setting `kMainVerb` to the manifest's
   `CSevenZStarShell` left both entries: the de-duplication in Part 3.11 is
   between shellex handlers and does not cover a packaged verb.
@@ -777,8 +787,8 @@ an edit to a packed document back to step 9.
    value: the context-menu verbs keep our own prefix (Part 3.11), and
    upstream's value coming back is invisible to the build and the smoke test.
    Then `git grep -n 'ECS_HIDDEN :' -- CPP/7zip/UI/Explorer/ContextMenu.cpp` -
-   it must print one line (Part 3.12; plain `ECS_HIDDEN` also matches upstream's
-   own definition, so it proves nothing).
+   it must print nothing (Part 3.12: 26.05.1's hiding took the entry off the
+   first-level menu of Windows 11 26H2's redesigned menu).
    Then `git grep -c 'kCompressToTarZst' -- CPP/` - `ContextMenu.cpp` 5,
    `ContextMenu.h` 1, `ContextMenuFlags.h` 1, `MenuPage.cpp` 2 (Part 3.13), and
    diff `ContextMenuFlags.h` against upstream: a new upstream flag at bit 14
@@ -821,7 +831,9 @@ an edit to a packed document back to step 9.
 12. **After every mainline merge, whenever a new Windows 11 release is out, and
    whenever step 11 ran:** install the per-machine `.msi` on Windows 11 and, as
    the installing user, right-click a file. The entry must be in the first-level
-   menu, and **Show more options** must have it exactly once (Part 3.12).
+   menu - on a machine with the redesigned menu (*Settings > Personalization >
+   Context menu*) too, with app extensions set to the main menu - and **Show
+   more options** has it twice, which is accepted (Part 3.12).
 13. **Before you push or ask for review:** `git branch --no-merged main` - it
    lists the local branches holding commits `main` does not have. Each one is
    either the work you are about to land, or something that should be merged

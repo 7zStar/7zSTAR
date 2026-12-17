@@ -13,12 +13,11 @@
   Nothing of the program lives in the package: AllowExternalContent lets the
   binaries stay in Program Files, and Add-AppxPackage -ExternalLocation points
   the declarations below at the install directory. Apart from branding, the
-  C++ side needed one change - upstream already implements IExplorerCommand
+  C++ side needed no change - upstream already implements IExplorerCommand
   (CPP/7zip/UI/Explorer/ContextMenu.cpp, in the IExplorerCommand section)
-  and simply never registered it anywhere. The change is in GetState: Windows
-  11 also lists this package's verb in the classic menu, next to the shellex
-  handler's identical submenu, so in a 64-bit build the packaged root hides
-  itself there (MAINTAINING.md Part 3.12).
+  and simply never registered it anywhere. Windows 11 also lists this
+  package's verb in the classic menu, next to the shellex handler's identical
+  submenu; that duplicate is accepted (MAINTAINING.md Part 3.12).
 
   Both registrations are kept. Windows 10 and anything that still reads the
   legacy menu goes on using the shellex keys; Windows 11 additionally sees this
