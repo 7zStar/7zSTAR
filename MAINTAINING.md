@@ -27,9 +27,11 @@ to protect you from.
 
 ### The model
 
-**Status (2026-11-09): a candidate, to be confirmed when the first new
-upstream release arrives, and never run yet.** What is settled is the history
-it has to fit; the commands below are the proposed way to fit it.
+**Status: in use since 26.06 (2026-12-18).** Proposed on 2026-11-09 and run
+for the first time to move from 26.05 to 26.06: the patch applied with one
+text conflict (`C/7zVersion.h`) and the result built and tested green on all
+three platforms. The notes on writing the patch to a file and excluding our
+own `.github/workflows/build.yml` come from that run.
 
 The public `main` starts from a single orphan commit (`v26.05.1`) and shares
 no ancestor with `upstream`, so it cannot take a merge: `git merge` refuses
