@@ -1,12 +1,13 @@
 name:     lz4
-version:  1.10.0
+version:  1.11.1
 source:   https://github.com/lz4/lz4 (upstream)
-imported: 2026-08-02
-via:      mcmilk/7-Zip-zstd checkout 260a6a7 (its vendored C/lz4/ tree, flat
-          layout of upstream lib/, MSVC-nmake friendly).
+imported: 2026-12-18
+via:      mcmilk/7-Zip-zstd checkout cc4b88d (53c853ae7; its vendored C/lz4/
+          tree, flat layout of upstream lib/, MSVC-nmake friendly).
 license:  LICENSE (BSD 2-Clause)
 patches:  none
 notes:    version macros verified in lz4.h (LZ4_VERSION_MAJOR/MINOR/RELEASE
-          = 1.10.0). Multithreading comes from C/zstdmt/lz4-mt_*.c (mcmilk's
-          own MT wrapper, see C/zstdmt/UPSTREAM.txt), not from this library
-          directly.
+          = 1.11.1). lz4 1.11 adds optional LZ4F_MULTITHREAD (nbWorkers),
+          which defaults to 0 (single-threaded, no pthread needed).
+          Multithreading comes from C/zstdmt/lz4-mt_*.c (mcmilk's own MT
+          wrapper, see C/zstdmt/UPSTREAM.txt), not from this library directly.

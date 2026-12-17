@@ -297,7 +297,7 @@ ZSTD_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(ZSTD_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lz4 1.10.0 (C/lz4/) + mcmilk's MT wrapper
+# 7-ZSTar: M6a -- vendored lz4 1.11.1 (C/lz4/) + mcmilk's MT wrapper
 # (C/zstdmt/lz4-mt_*.c); see the matching, more detailed comment in
 # ../Format7zF/Arc.mak. zstd-mt_threading.obj is zstdmt's shared Windows
 # pthread shim, not zstd-specific -- added here since lz4 is the first

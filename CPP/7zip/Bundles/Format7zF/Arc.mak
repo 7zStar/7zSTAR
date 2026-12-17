@@ -401,7 +401,7 @@ ZSTD_ENC_OBJS = \
 
 C_OBJS = $(C_OBJS) $(ZSTD_ENC_OBJS)
 
-# 7-ZSTar: M6a -- vendored lz4 1.10.0 (C/lz4/, UPSTREAM.txt) + mcmilk's MT
+# 7-ZSTar: M6a -- vendored lz4 1.11.1 (C/lz4/, UPSTREAM.txt) + mcmilk's MT
 # wrapper (C/zstdmt/lz4-mt_*.c, UPSTREAM.txt). zstd-mt_threading.obj is
 # zstdmt's shared Windows pthread_create/_pthread_join shim (threading.h) --
 # not zstd-specific despite the filename (zstd's own MT is self-contained in
