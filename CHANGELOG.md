@@ -28,6 +28,11 @@
   writes a "Cannot bind argument to parameter 'LiteralPath'" error when the
   account has no 7zSTAR file associations. Nothing was left behind before
   either.
+- On Windows 11, what was opened from the first-level right-click menu - the
+  *Add to archive* dialog, for instance - kept its settings in a private copy
+  that Windows makes for packaged programs, so the file manager never saw
+  them and the other way round. Its settings now go to the same place as
+  everything else.
 - **Now based on 7-Zip 26.06** (commit
   [d3296e3](https://github.com/ip7z/7zip/commit/d3296e39e1f1f92c7b41c0c3848e65640428d42d)
   in ip7z/7zip, 2026-11-06). Brings upstream's improved support for files

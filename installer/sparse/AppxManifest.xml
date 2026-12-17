@@ -39,8 +39,9 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
   xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
-  IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 com">
+  IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 desktop6 com">
 
   <!-- ProcessorArchitecture neutral: the package carries three PNGs and no
        code, so one manifest serves x64, x86 and arm64. What differs per
@@ -56,6 +57,16 @@
     <PublisherDisplayName>7zSTAR project</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+    <!-- No write virtualization for the code that runs with this package's
+         identity (the shell extension in its dllhost surrogate, and what it
+         starts). Without these, its HKCU writes went to a private hive under
+         the user's AppData\Local\Packages\<family>\SystemAppData\Helium and from then on
+         shadowed the real HKCU\Software\7zSTAR: the first-level menu stopped
+         following the options set in the file manager (measured 2026-12-18,
+         MAINTAINING.md Part 3.17). Needs the unvirtualizedResources capability
+         below. -->
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
   </Properties>
 
   <Dependencies>

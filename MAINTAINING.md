@@ -801,6 +801,25 @@ of code keep that promise, all of them temporary.
   keeps associations on an upgrade on purpose, and after the rename nothing
   else would ever remove them. `installer/Test-RemoveAssociations.ps1` covers
   it.
+- **Package identity: no write virtualization.** The first-level menu runs
+  `7-zip.dll` in a dllhost surrogate with the sparse package's identity, and
+  what it starts (7zG from *Add to archive...*) inherits that identity. By
+  default Windows redirects such a process's HKCU writes into a private hive
+  (`...\Packages\7zSTAR_<id>\SystemAppData\Helium\User.dat`). Measured
+  2026-12-18 on 26300.10251, with the classic handlers taken away so that
+  only the surrogate could run: the migration from the first-level menu
+  wrote nothing to the real `HKCU\Software\7zSTAR`, yet the menu showed the
+  migrated options - and from then on the private copy shadowed the real key,
+  so a `ContextMenu` value set there afterwards never reached the menu. 7zG
+  started from that menu wrote its compression history the same way (also
+  true of 26.05.1, whose manifest was the same). `installer/sparse/
+  AppxManifest.xml` now sets `desktop6:RegistryWriteVirtualization` and
+  `desktop6:FileSystemWriteVirtualization` to `disabled` (they need the
+  `unvirtualizedResources` capability it already had). Measured again: the
+  package registers, the first-level migration lands in the real key, a
+  later `ContextMenu` change shows in the menu, and 7zG's history lands in
+  the real key too. The smoke test checks that both elements are still
+  there. This part is permanent, not migration code.
 - **Package and certificate.** `-Register` and `-TrustCert` first remove a
   package named `7-ZSTar` and a certificate with subject `CN=7-ZSTar project`
   if 26.05.1's own uninstall left either.

@@ -656,6 +656,18 @@ if ($haveSources) {
         }
     }
 
+    # Without these the shell extension's HKCU writes (the settings migration,
+    # and 7zG started from the first-level menu) go to the package's private
+    # hive and shadow the real settings key: MAINTAINING.md Part 3.17.
+    Check "sparse package disables write virtualization" {
+        $manifest = Get-Content (Join-Path $RepoRoot 'installer\sparse\AppxManifest.xml') -Raw
+        foreach ($el in 'RegistryWriteVirtualization', 'FileSystemWriteVirtualization') {
+            if ($manifest -notmatch "<desktop6:$el>disabled</desktop6:$el>") {
+                return "AppxManifest.xml no longer sets desktop6:$el to disabled"
+            }
+        }
+    }
+
     Check "context menu still has the one-step tar.zst item" {
         $live = LiveCode 'CPP\7zip\UI\Explorer\ContextMenu.cpp'
         if (-not $live.Contains('CMD_REC( kCompressToTarZst')) {
