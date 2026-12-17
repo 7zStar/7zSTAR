@@ -162,7 +162,7 @@ C_OBJS = \
   $O\DllSecur.obj \
   $O\Threads.obj \
 
-# 7-ZSTar: M3 - vendored libzstd 1.5.7 (C/zstd/), compression side only,
+# 7-ZSTar: M3 - vendored libzstd 1.6.0 (C/zstd/), compression side only,
 # needed to satisfy ZstdEncoderProps.obj (see CFLAGS comment above). Same
 # list as ../../Bundles/Alone/makefile / ../../Bundles/Format7zF/Arc.mak.
 ZSTD_ENC_OBJS = \

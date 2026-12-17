@@ -269,7 +269,7 @@ C_OBJS = \
   $O\XzIn.obj \
   $O\ZstdDec.obj \
 
-# 7-ZSTar: vendored libzstd 1.5.7 (C/zstd/) -- compression side only; see the
+# 7-ZSTar: vendored libzstd 1.6.0 (C/zstd/) -- compression side only; see the
 # matching, more detailed comment in ../Format7zF/Arc.mak.
 ZSTD_ENC_OBJS = \
   $O\debug.obj \

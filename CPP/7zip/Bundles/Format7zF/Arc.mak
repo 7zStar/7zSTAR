@@ -369,7 +369,7 @@ C_OBJS = \
   $O\XzIn.obj \
   $O\ZstdDec.obj \
 
-# 7-ZSTar: vendored libzstd 1.5.7 (C/zstd/, UPSTREAM.txt) -- compression side only.
+# 7-ZSTar: vendored libzstd 1.6.0 (C/zstd/, UPSTREAM.txt) -- compression side only.
 # Decoding still goes entirely through ZstdDec.obj above (the official
 # from-scratch decoder); these objects are pulled in transitively by
 # ZstdEncoder.obj/ZstdEncoderProps.obj. Excludes decompress-only and legacy
