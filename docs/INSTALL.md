@@ -231,7 +231,8 @@ file-type ProgIDs and Windows 11 package are renamed to match:
   account uses 7zSTAR. The old key is left in place.
 - **File associations have to be set again.** The installer removes the
   installing account's old `7-ZSTar.<ext>` ProgIDs that point at the removed
-  program; set the formats again as described
+  program - and the all-users `.msi` also those set for all users; set the
+  formats again as described
   [below](#file-associations-and-what-uninstalling-does-to-them). Other
   accounts keep their old entries until they do the same.
 - The portable `.zip` unpacks to a new folder; delete the old one yourself.
@@ -293,7 +294,13 @@ not registered, so only the classic menu under *Show more options* appears. In
 the test, `msiexec /i ... /qn` from an SSH session (session 0) exited with 0
 while `Setup-ShellIntegration.ps1` reported `registration failed: 0x80070005`
 (access denied); the same `.msi` installed from an administrator's console
-session registered normally.
+session registered normally. Since 26.06.1 the log,
+`%TEMP%\7zSTAR-shell-setup.log` of the installing account, says so in as
+many words. To add the entry afterwards, sign in at the desktop as that
+account and repair 7zSTAR (*Settings > Apps > Installed apps*, 7zSTAR,
+*Modify*, *Repair*; or `msiexec /fa 7zSTAR-<version>-<arch>.msi`), or run
+the script above with `-Register`. Tested with `msiexec /fa` from the console
+session: it registered the package the SSH install had not.
 
 `-Status` prints what is and is not in place.
 

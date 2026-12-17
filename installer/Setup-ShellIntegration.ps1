@@ -160,9 +160,13 @@ $MinBuild    = 22000
 # $PSScriptRoot is not populated while parameter defaults are bound on
 # PowerShell 5.1 (measured: empty, which made an earlier version die inside
 # Join-Path), so paths are resolved here instead.
+# Taken at script scope: inside a function $MyInvocation describes the function,
+# and PowerShell 2.0 has no $PSCommandPath - measured on Windows 7, a hand run
+# resolved the install folder to the current directory (C:\Windows\system32).
+$ScriptPath = $MyInvocation.MyCommand.Path
 function Get-SelfDir {
     if ($PSCommandPath) { return (Split-Path -Parent $PSCommandPath) }
-    if ($MyInvocation.MyCommand.Path) { return (Split-Path -Parent $MyInvocation.MyCommand.Path) }
+    if ($ScriptPath) { return (Split-Path -Parent $ScriptPath) }
     return (Get-Location).Path
 }
 
@@ -347,7 +351,7 @@ function Invoke-Register {
 
 function Write-NoDesktopHint([string]$note) {
     Write-Step ("the Windows 11 first-level menu entry was not set up because $note. " +
-                "Signed in at the desktop, repair 7zSTAR (Settings > Apps > Installed apps) " +
+                "Signed in at the desktop, repair 7zSTAR (Settings > Apps > Installed apps > 7zSTAR > Modify > Repair) " +
                 "or run: powershell -ExecutionPolicy Bypass -File `"$InstallFolder\Setup-ShellIntegration.ps1`" -Register")
 }
 
@@ -575,12 +579,15 @@ if ($Status -or -not $doAny) {
     Write-Step "installFolder : $InstallFolder"
     Write-Step "msix          : $MsixPath (exists=$(Test-Path -LiteralPath $MsixPath))"
     Write-Step "cer           : $CerPath (exists=$(Test-Path -LiteralPath $CerPath))"
-    Write-Step "trusted (LM)  : $((Get-TrustedCerts 'Cert:\LocalMachine\TrustedPeople').Count) matching '$CertSubject' in LocalMachine\TrustedPeople"
-    Write-Step "trusted (CU)  : $((Get-OwnUserCerts 'TrustedPeople').Count) matching '$CertSubject' in this user's own CurrentUser\TrustedPeople (LocalMachine copies not counted)"
+    Write-Step "trusted (LM)  : $(@(Get-TrustedCerts 'Cert:\LocalMachine\TrustedPeople').Count) matching '$CertSubject' in LocalMachine\TrustedPeople"
+    Write-Step "trusted (CU)  : $(@(Get-OwnUserCerts 'TrustedPeople').Count) matching '$CertSubject' in this user's own CurrentUser\TrustedPeople (LocalMachine copies not counted)"
     Write-Step "log           : $LogPath"
     Write-Step "associations  : $(@(Get-OurProgIds).Count) '$ProgIdPrefix*' and $(@(Get-OurProgIds $LegacyProgIdPrefix).Count) '$LegacyProgIdPrefix*' ProgIDs under $Hive\$ClassesRoot"
-    $pkg = Get-Package
-    if ($pkg) {
+    # Get-AppxPackage does not exist before Windows 8 (measured on Windows 7).
+    $pkg = if (Test-Win11) { Get-Package } else { $null }
+    if (-not (Test-Win11)) {
+        Write-Step "package       : not applicable below build $MinBuild"
+    } elseif ($pkg) {
         Write-Step "package       : $($pkg.PackageFullName)  status=$($pkg.Status)"
     } else {
         Write-Step "package       : not registered for $env:USERNAME"
