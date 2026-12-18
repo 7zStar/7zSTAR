@@ -103,9 +103,11 @@
                  menu") hit a Windows bug where a Type="*" verb disappeared
                  from the classic menu depending on the name, and prefixing it
                  with a C was the fix. Verified here: with this id the verb
-                 reaches both menus. In a 64-bit build GetState then hides it
-                 in the classic one, where the shellex handler has the same
-                 entry; a 32-bit build still shows it there, as its only entry,
+                 reaches both menus. GetState always returns ECS_ENABLED (it no
+                 longer hides the packaged root), so the classic menu lists two
+                 submenus: this verb and the shellex handler's. That is
+                 accepted; see MAINTAINING.md 3.12 and DECISIONS.md 2026-12-18.
+                 A 32-bit build has no shellex twin of this entry to rely on,
                  so the prefix still matters. -->
             <desktop5:ItemType Type="*">
               <desktop5:Verb Id="CSevenZStarShell" Clsid="E9471EF7-A2B2-46B9-95AB-E4421B50C777" />

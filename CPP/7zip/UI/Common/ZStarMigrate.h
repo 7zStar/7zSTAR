@@ -171,8 +171,16 @@ inline void ZStar_MigrateUserSettings()
       Sleep(1);
     return;
   }
+  // The state must reach 2 on every way out, an exception included (a failed
+  // "new" in CopyMissing throws): otherwise the next caller would wait for
+  // 2 forever, and in Explorer's 7-zip.dll that is a hung UI thread.
+  struct CDone
+  {
+    volatile LONG *p;
+    explicit CDone(volatile LONG *state): p(state) {}
+    ~CDone() { InterlockedExchange(p, 2); }
+  } done(&s_state);
   NZStarMigrate::MigrateUnder(HKEY_CURRENT_USER, NZStarMigrate::kOldKey, NZStarMigrate::kNewKey);
-  InterlockedExchange(&s_state, 2);
 }
 
 #endif

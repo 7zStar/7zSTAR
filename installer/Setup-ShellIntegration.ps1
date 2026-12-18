@@ -155,6 +155,9 @@ $LegacyProgIdPrefix = '7-ZSTar.'
 $LegacyFolders = @(
     $(if ($env:ProgramFiles) { Join-Path $env:ProgramFiles '7-ZSTar' }),
     $(if (${env:ProgramFiles(x86)}) { Join-Path ${env:ProgramFiles(x86)} '7-ZSTar' }),
+    # A 32-bit PowerShell on 64-bit Windows (x86 MSI) sees ProgramFiles as the
+    # x86 folder; ProgramW6432 is the real 64-bit one.
+    $(if ($env:ProgramW6432) { Join-Path $env:ProgramW6432 '7-ZSTar' }),
     $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\7-ZSTar' })
 ) | Where-Object { $_ }
 $Hive         = if ($Machine) { 'HKEY_LOCAL_MACHINE' } else { 'HKEY_CURRENT_USER' }
