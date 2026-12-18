@@ -592,6 +592,25 @@
              that what is trusted can be inspected before and after. -->
         <File Source="7zSTAR.cer" KeyPath="yes" />
       </Component>
+      <!-- The manifest's three logos, also laid down as loose files under the
+           install folder. For a package with an external location, Settings >
+           Personalization > Context menu > App extensions (the redesigned
+           Windows 11 menu, 26200/26300 builds from KB5127936 on) looks for the
+           logo relative to the external location, not inside the MSIX: without
+           these files 7zSTAR is listed with a generic placeholder icon.
+           Measured 2026-12-18 on 26300.10251: with Assets\ here the icon
+           appears, take the folder away and re-register and it is gone again.
+           Same paths as in AppxManifest.xml; sources are installer\sparse\
+           Assets, the files Build-Package.ps1 packs into the MSIX. -->
+      <Component Subdirectory="Assets">
+        <File Source="sparse\Assets\Square44x44Logo.png" KeyPath="yes" />
+      </Component>
+      <Component Subdirectory="Assets">
+        <File Source="sparse\Assets\Square150x150Logo.png" KeyPath="yes" />
+      </Component>
+      <Component Subdirectory="Assets">
+        <File Source="sparse\Assets\StoreLogo.png" KeyPath="yes" />
+      </Component>
     </ComponentGroup>
 
     <!--

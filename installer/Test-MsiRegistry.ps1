@@ -185,6 +185,22 @@ foreach ($path in $Msi) {
                    ForEach-Object { ($_[0] -split '\|')[-1] })
         $checks['carries the sparse package (7zSTAR.msix)'] = ($names -contains '7zSTAR.msix')
         $checks['carries its certificate (7zSTAR.cer)'] = ($names -contains '7zSTAR.cer')
+        # The manifest's logos as loose files in INSTALLFOLDER\Assets: Settings'
+        # App extensions list takes the icon from the external location
+        # (7zSTAR.wxs, SparsePackage). Each file's directory must be named
+        # Assets and have INSTALLFOLDER as its parent.
+        $dirs = @{}
+        foreach ($r in (Get-MsiRows $path 'SELECT `Directory`, `Directory_Parent`, `DefaultDir` FROM `Directory`' 3)) {
+            $dirs[$r[0]] = $r
+        }
+        $logoRows = @(Get-MsiRows $path 'SELECT `File`.`FileName`, `Component`.`Directory_` FROM `File`, `Component` WHERE `File`.`Component_` = `Component`.`Component`' 2)
+        foreach ($logo in 'Square44x44Logo.png', 'Square150x150Logo.png', 'StoreLogo.png') {
+            $hit = @($logoRows | Where-Object { ($_[0] -split '\|')[-1] -eq $logo } | Where-Object {
+                $d = $dirs[$_[1]]
+                $d -and (($d[2] -split ':')[-1] -split '\|')[-1] -eq 'Assets' -and $d[1] -eq 'INSTALLFOLDER'
+            })
+            $checks["installs Assets\$logo for the Settings icon"] = ($hit.Count -eq 1)
+        }
     }
     if ($perMachine) {
         $checks['Main feature offers no folder choice'] =
