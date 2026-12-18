@@ -296,7 +296,7 @@ function Invoke-UntrustCert {
 
 # Whether this process can see a signed-in desktop: session 0 never has one
 # (services, and an install run over SSH or remote PowerShell), and a session
-# without this user's Explorer is not one somebody is using. ZST-294.
+# without this user's Explorer is not one somebody is using.
 function Get-SessionNote {
     $sid = (Get-Process -Id $PID).SessionId
     $shell = @(Get-Process explorer -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $sid })
@@ -478,7 +478,7 @@ function Remove-DefaultValue([string]$SubKeyUnderHkcu) {
 function Invoke-RemoveAssociations([string]$Prefix = $ProgIdPrefix) {
     # @(): on PowerShell 2.0 a function that outputs nothing hands back a plain
     # $null, which the pipeline below then iterates once - Remove-Item on a
-    # null path, an error on Windows 7 without WMF (ZST-301). 3.0 and later
+    # null path, an error on Windows 7 without WMF. 3.0 and later
     # return an empty result that does not iterate; @() makes both the same.
     $all = @(Get-OurProgIds $Prefix)
     $keptNames = @($all | Where-Object { Test-OtherCopyProgId $_ } | ForEach-Object { $_.PSChildName })

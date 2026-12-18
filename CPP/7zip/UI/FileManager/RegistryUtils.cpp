@@ -43,7 +43,7 @@ static LPCTSTR const kFlatViewName = TEXT("FlatViewArc");
 
 static void SaveCuString(LPCTSTR keyPath, LPCWSTR valuePath, LPCWSTR value)
 {
-  ZStar_MigrateUserSettings(); // 7zSTAR: the shell extension and 7zG read Lang here first
+  ZStar_MigrateUserSettings(); // 7zSTAR: Lang is the first setting the shell extension and 7zG touch
   CKey key;
   key.Create(HKEY_CURRENT_USER, keyPath);
   key.SetValue(valuePath, value);

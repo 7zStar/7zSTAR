@@ -106,7 +106,7 @@
                  reaches both menus. GetState always returns ECS_ENABLED (it no
                  longer hides the packaged root), so the classic menu lists two
                  submenus: this verb and the shellex handler's. That is
-                 accepted; see MAINTAINING.md 3.12 and DECISIONS.md 2026-12-18.
+                 accepted; see MAINTAINING.md 3.12.
                  A 32-bit build has no shellex twin of this entry to rely on,
                  so the prefix still matters. -->
             <desktop5:ItemType Type="*">

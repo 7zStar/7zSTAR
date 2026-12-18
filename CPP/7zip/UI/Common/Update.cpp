@@ -32,7 +32,7 @@
 #include "SetProperties.h"
 #include "TempFiles.h"
 #include "UpdateCallback.h"
-#include "ZStarUpdate.h" // 7zSTAR: ZST-306
+#include "ZStarUpdate.h" // 7zSTAR: name the unsupported tar.* update
 
 static const char * const kUpdateIsNotSupoorted =
   "update operations are not supported for this archive";
@@ -1318,7 +1318,7 @@ HRESULT UpdateArchive(
       */
       RINOK(res2)
       if (result == S_FALSE && (ZStar_IsTarChainFormat(codecs, options.MethodMode.Type.FormatIndex)
-          || ZStar_IsTarChainName(codecs, arcPath))) // 7zSTAR: ZST-306
+          || ZStar_IsTarChainName(codecs, arcPath))) // 7zSTAR: name the unsupported tar.* update (ZStarUpdate.h)
       {
         errorInfo.FileNames.Add(us2fs(arcPath));
         errorInfo.Message = kZStar_UpdateTarChain;

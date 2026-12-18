@@ -11,7 +11,7 @@ holding this file.
 
 | | Repository | What comes from it | Playbook |
 |---|---|---|---|
-| **Mainline** | `ip7z/7zip` (git remote `upstream`, baseline tag `upstream/26.05`) | the whole program | [Part 1](#part-1--merging-a-new-mainline-7-zip-release) |
+| **Mainline** | `ip7z/7zip` (git remote `upstream`, baseline tag `upstream/26.06`) | the whole program | [Part 1](#part-1--merging-a-new-mainline-7-zip-release) |
 | **7-Zip ZS** | `mcmilk/7-Zip-zstd` | `C/zstdmt/` and 22 ported C++ files | [Part 2](#part-2--re-vendoring-from-7-zip-zstd) |
 
 Plus three assets vendored from 7-Zip's **binary** release rather than its
@@ -114,9 +114,11 @@ git grep -n '"7-Zip"' -- CPP/ C/ | grep -v LangUtils   # see Part 3.1
 `Software\7zSTAR` in `CPP/7zip/UI/FileManager/RegistryUtils.cpp`,
 `ViewSettings.cpp` and `CPP/7zip/UI/Common/ZipRegistry.cpp`. These are not
 display strings: getting them wrong makes 7zSTAR read and write official
-7-Zip's settings, breaking the side-by-side promise silently. Three of those
-readers also call `ZStar_MigrateUserSettings()` (marked; Part 3.17), and so
-does `FM.cpp`'s `WinMain2`. One more, and
+7-Zip's settings, breaking the side-by-side promise silently. Two of those
+files also call `ZStar_MigrateUserSettings()` (marked; Part 3.17):
+`RegistryUtils.cpp` (in `SaveCuString` and `ReadCuString`) and
+`ZipRegistry.cpp` (in `GetKeyPath`); so does `FM.cpp`'s `WinMain2`.
+`ViewSettings.cpp` does not call it and relies on `WinMain2` having run. One more, and
 the first of two exceptions that carry a `// 7zSTAR:` marker: `kRegistryPath` in
 `CPP/7zip/UI/Common/LoadCodecs.cpp`, where the executables look up the install
 `Path`/`Path64` value when no `7z.dll`, `Codecs\` or `Formats\` sits next to
@@ -374,7 +376,7 @@ file explicitly.**
 
 ### 3.2 Format Byte Id collision with a new upstream release
 
-Upstream's own handler ids (unchanged from 26.02 through 26.05) stop at `0E`
+Upstream's own handler ids (unchanged from 26.02 through 26.06) stop at `0E`
 (zstd) and jump to `BF` (LVM).
 7zSTAR inserted `0F`, `10`, `11`, `1F` and reserved `20-2F` in that gap. If a
 new release claims any of those for its own handler, the merge is textually
@@ -840,7 +842,7 @@ at the top of `Setup-ShellIntegration.ps1`, the legacy test cases in
 and the upgrade section of `docs/INSTALL.md` in every language. An account
 that never ran 7zSTAR before then simply starts with default settings.
 
-### 3.18 Adding to an existing `tar.zst` says so (ZST-306)
+### 3.18 Adding to an existing `tar.zst` says so
 
 `7z a -ttar.zst x.tar.zst more.txt` on an existing `x.tar.zst` cannot work:
 the TarChain formats can be written but not opened for update

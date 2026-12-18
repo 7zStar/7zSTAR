@@ -1,6 +1,6 @@
-// ZStarUpdate.h -- 7zSTAR's own file, not upstream's.
+// ZStarUpdate.h -- 7zSTAR: new file
 //
-// ZST-306: adding to an existing tar.zst (or tar.gz, tar.xz, ... - the
+// Adding to an existing tar.zst (or tar.gz, tar.xz, ... - the
 // TarChain family) cannot work, because that format can be written but not
 // opened for update: CPP/7zip/Archive/TarChain/TarChainRegister.cpp's Open()
 // always declines, and ZstdHandler opens the file instead. Upstream reports

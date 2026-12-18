@@ -900,7 +900,7 @@ foreach ($fmt in 'tar.zst', 'tar.br', 'tar.gz', 'tar.bz2', 'tar.xz',
     }
 }
 
-# ZST-306: adding to an existing TarChain archive is not supported and must say
+# Adding to an existing TarChain archive is not supported and must say
 # so (ZStarUpdate.h), instead of upstream's "Incorrect function" - with the
 # format given and inferred from the name - and the file must be left as it was.
 # A target that is simply not an archive keeps upstream's own error.

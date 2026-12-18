@@ -44,7 +44,7 @@ $exe = Join-Path $work 'driver.exe'
 # Through a .cmd file rather than cmd /c: the quoted paths with spaces survive
 # exactly one parser that way, instead of PowerShell's and cmd's both.
 $bat = Join-Path $work 'compile.cmd'
-Set-Content -LiteralPath $bat -Encoding ascii -Value @(
+Set-Content -LiteralPath $bat -Encoding Oem -Value @(
     '@echo off',
     "call `"$vcvars`" x64 >nul",
     "cd /d `"$work`"",

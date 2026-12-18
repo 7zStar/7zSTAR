@@ -187,7 +187,7 @@ $owp = Get-ItemProperty -LiteralPath "$rootPs\.other\OpenWithProgids" -ErrorActi
 $owpLegacy = if ($owp) { @($owp.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object { $_.Name }) } else { @() }
 
 # Nothing of the old prefix is left to do: the run that found nothing. On
-# PowerShell 2.0 this case used to throw (ZST-301); here, at least, it must
+# PowerShell 2.0 this case used to throw; here, at least, it must
 # print the "no ProgIDs" line and write nothing to stderr.
 Write-Host '--- running -RemoveLegacyAssociations again, with nothing to remove'
 $emptyErr = Join-Path $tmpBase 'empty-stderr.txt'

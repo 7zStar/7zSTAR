@@ -1,4 +1,4 @@
-// ZStarMigrate.h -- 7zSTAR's own file, not upstream's.
+// ZStarMigrate.h -- 7zSTAR: new file
 //
 // One-time copy of a user's settings from HKCU\Software\7-ZSTar, where
 // 7-ZSTar 26.05.1 and earlier kept them, to HKCU\Software\7zSTAR. Header-only
@@ -152,8 +152,13 @@ inline EMigrateResult MigrateUnder(HKEY root, const wchar_t *oldPath, const wcha
 
 } // namespace NZStarMigrate
 
-// Called at the top of every settings read and write path. Cheap after the
-// first call: one load of a static.
+// Called once per program before the first read of the user's settings, from
+// four places: FM.cpp's WinMain2, RegistryUtils.cpp's SaveCuString and
+// ReadCuString (Lang), and ZipRegistry.cpp's GetKeyPath. Other readers
+// (ViewSettings.cpp and the rest of RegistryUtils.cpp) do not call it; they
+// rely on one of those having run first, so a new reader of the 7zSTAR key
+// under HKCU that can run before them must call it too. Cheap after the first
+// call: one load of a static.
 inline void ZStar_MigrateUserSettings()
 {
   // 0 = not started, 1 = running, 2 = done. A function-local static in an
