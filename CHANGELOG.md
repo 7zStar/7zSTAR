@@ -1,6 +1,6 @@
 # 7zSTAR Changelog
 
-## 26.06.1 (unreleased)
+## 26.06.1 (2026-12-19)
 
 - **Renamed to 7zSTAR** (formerly 7-ZSTar). The install folder and registry
   keys have moved to `7zSTAR` as well. Install 26.06.1 over 26.05.1 with the
@@ -29,6 +29,10 @@
   switches 7zSTAR on for the account that installs - once: if you switch it
   off, repairing or upgrading leaves it off. 7zSTAR also has its own icon in
   that list now instead of a generic one.
+- The all-users installer's steps that run as SYSTEM now write their logs to
+  new files in `C:\Windows\Temp` instead of the installing account's `%TEMP%`,
+  a folder an ordinary account controls, and start PowerShell by its full
+  path.
 - Adding to an existing `.tar.zst` (or `.tar.gz`, `.tar.xz` and the rest of
   that family) now says that this is not supported and to choose a new name
   or delete the file, instead of the bare "Incorrect function". The archive is
