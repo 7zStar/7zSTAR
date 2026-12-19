@@ -32,7 +32,7 @@ Nó chỉ được dựng và thử nghiệm trên Ubuntu 24.04 với gcc 13.3 (
 
 **Các trình cài đặt và chương trình trong một bản phát hành 7zSTAR không được tổ chức phát hành chứng chỉ ký số mã**, và dự án này không có chứng chỉ ký mã nào. Vì vậy Windows không thể biết ai đã phát hành tệp, và khi bạn chạy `.msi`, hay một chương trình trong `.zip`, lần đầu tiên, SmartScreen của Bộ bảo vệ Microsoft có thể chặn lại bằng một cảnh báo. Tài liệu dành cho nhà phát triển của Microsoft liệt kê "No signature" (không có chữ ký) là một trong những trường hợp hiện cảnh báo có tiêu đề "Windows protected your PC" (Windows bảo vệ máy tính của bạn), trong đó người dùng phải chọn "Run anyway" (Chạy dù thế nào đi nữa) thì ứng dụng mới chạy ([Microsoft][smartscreen-rep]). Chính sách của doanh nghiệp có thể loại bỏ hoàn toàn lựa chọn đó; trên một máy như vậy, hãy hỏi người quản lý máy.
 
-Thứ duy nhất trong một bản phát hành *được* ký là gói nhỏ đưa 7zSTAR lên cấp đầu tiên của menu chuột phải Windows 11, nằm trong `.msi` cho mọi người dùng. Chứng chỉ của nó là chứng chỉ tự ký, được tạo ra khi dựng riêng gói đó, nên không phải chữ ký của một tổ chức phát hành chứng chỉ và không cho biết gì về người dựng gói; xem [menu chuột phải của Windows 11](#menu-chuột-phải-của-windows-11) để biết nó làm gì và cách từ chối nó.
+Gói nhỏ đưa 7zSTAR lên cấp đầu tiên của menu chuột phải Windows 11, nằm trong `.msi` cho mọi người dùng, cũng không được ký, và trình cài đặt không thêm chứng chỉ nào vào máy của bạn; xem [menu chuột phải của Windows 11](#menu-chuột-phải-của-windows-11) để biết nó làm gì và cách từ chối nó.
 
 Cảnh báo không chứng minh một tệp là xấu, và việc không có cảnh báo cũng không chứng minh một tệp là tốt. Điều bạn có thể tự kiểm tra là bản của bạn đúng là bản đã đăng trên trang phát hành. Mỗi bản phát hành đều kèm một tệp tên `SHA256SUMS`: mỗi gói một dòng, gồm mã băm SHA-256 theo sau là tên tệp.
 
@@ -51,7 +51,7 @@ Cảnh báo không chứng minh một tệp là xấu, và việc không có c�
    tệp trong `SHA256SUMS`; phép so sánh không phân biệt chữ hoa và chữ thường.
 3. Nếu bạn nhận được `False`, hoặc tên tệp không có trong `SHA256SUMS`, đừng chạy nó: hãy xóa tệp và tải lại. Nếu vẫn không khớp, hãy báo cáo như mô tả trong [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` chỉ bao gồm các tệp được tải lên bản phát hành đó. Tự dựng cùng thẻ (tag) đó sẽ cho mã băm khác (gói menu chuột phải được ký bằng một chứng chỉ mới ở mỗi lần dựng), và mã nguồn được công bố cùng mỗi bản phát hành nếu bạn muốn tự dựng: xem [build/README.md](../../build/README.md).
+`SHA256SUMS` chỉ bao gồm các tệp được tải lên bản phát hành đó. Tự dựng cùng thẻ (tag) đó sẽ cho mã băm khác (các gói ghi lại thời điểm chúng được dựng), và mã nguồn được công bố cùng mỗi bản phát hành nếu bạn muốn tự dựng: xem [build/README.md](../../build/README.md).
 
 Khi các mã băm khớp và bạn yên tâm về nguồn gốc của tệp:
 
@@ -109,37 +109,54 @@ Cho đến phiên bản 26.05.1, 7zSTAR có tên là 7-ZSTar. Hãy cài đè 26.
 
 Trên Windows 11, mục này nằm ở menu cấp đầu tiên, không bị chôn dưới *Xem thêm tùy chọn* như 7-Zip chính thức và WinRAR vẫn đang ở đó. Windows 11 chỉ liệt kê một phần mở rộng shell ở đó khi nó đi kèm danh tính gói, nên MSI kèm theo một gói MSIX nhỏ chỉ chứa danh tính bên cạnh chương trình và đăng ký nó trong lúc cài đặt. Cách đăng ký cổ điển cũng được giữ lại. Chính nó đưa mục này vào menu chuột phải trên Windows 10 và Windows 7, vốn có menu chỉ một cấp và không có *Xem thêm tùy chọn*, và cũng chính nó giữ cho mục này hoạt động với những ai đã khôi phục menu ngữ cảnh cũ.
 
-Gói đó được ký bằng một **chứng chỉ tự ký**, và trình cài đặt đặt nó vào `LocalMachine\TrustedPeople`: Windows sẽ không triển khai một gói mà chữ ký của nó không liên kết được tới thứ gì đáng tin. Gỡ cài đặt sẽ xóa chứng chỉ cùng với gói. Trên Windows 10 và Windows 7, trình cài đặt không làm cả hai việc: nó không thêm chứng chỉ nào và không đăng ký gói nào, và chỉ riêng cách đăng ký cổ điển cung cấp menu.
+Gói đó **không được ký**, và trình cài đặt không thêm chứng chỉ nào vào máy của bạn. Windows chỉ chấp nhận một gói không ký như vậy từ quản trị viên, nên phần chạy với quyền nâng cao của trình cài đặt đặt gói lên máy, rồi trình cài đặt đăng ký nó cho tài khoản đang cài. Nó cũng gỡ chứng chỉ tự ký mà 7-ZSTar 26.05.1 đã thêm vào `LocalMachine\TrustedPeople`, nếu nó vẫn còn đó. Trên Windows 10 và Windows 7, trình cài đặt không làm việc nào trong số này: nó không đăng ký gói nào, và chỉ riêng cách đăng ký cổ điển cung cấp menu.
 
-Nếu bạn không muốn tin cậy một chứng chỉ tự ký, hãy từ chối riêng phần đó và giữ lại mọi thứ còn lại:
+**Menu Windows 11 được thiết kế lại.** Windows 11 đang dần triển khai một menu chuột phải mới (từ bản cập nhật tháng 10 năm 2026, KB5127936), liệt kê các mục của bên thứ ba trong *Cài đặt > Personalization (Cá nhân hóa) > Context menu (Menu ngữ cảnh) > App extensions (Tiện ích mở rộng ứng dụng)* và để mục mới ở trạng thái **tắt**, điều này sẽ đưa 7zSTAR vào một menu con *App extensions* thay vì cấp đầu tiên. Trình cài đặt bật 7zSTAR ở đó cho tài khoản đang cài, đúng một lần: nếu bạn tắt nó đi, việc sửa chữa hay nâng cấp 7zSTAR sẽ để nguyên trạng thái tắt. Gỡ cài đặt sẽ xóa thiết lập đó cùng với gói. Để tự thay đổi, hãy mở trang đó, hoặc chạy `start ms-settings:personalization-contextmenu-extensions` để mở nó tại *App extensions*, rồi mở rộng danh sách.
+
+Nếu bạn không muốn có gói này, hãy từ chối riêng phần đó và giữ lại mọi thứ còn lại:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Khi đó bạn chỉ có menu cổ điển, nên trên Windows 11 mục 7zSTAR nằm trong menu chuột phải dưới *Xem thêm tùy chọn*. Để bật mục cấp đầu tiên sau này, hoặc để hoàn tác nó sau một lần cài đặt bình thường:
+Khi đó bạn chỉ có menu cổ điển, nên trên Windows 11 mục 7zSTAR nằm trong menu chuột phải dưới *Xem thêm tùy chọn*. Bật mục cấp đầu tiên sau này gồm hai bước, vì gói được đặt lên máy một lần nhưng đăng ký theo từng tài khoản:
+
+1. Một quản trị viên, một lần cho cả máy, trong PowerShell chạy với quyền quản trị viên:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Mỗi tài khoản muốn có mục này, trong PowerShell **của chính nó, bình thường** (không phải "Chạy với tư cách quản trị viên"):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Đừng làm bước 2 từ một PowerShell quản trị viên được mở bằng mật khẩu của người khác: việc đăng ký dành cho người chạy tập lệnh, nên nó sẽ được thực hiện cho tài khoản của quản trị viên và tài khoản tiêu chuẩn vẫn chỉ có menu cổ điển.
+
+Để hoàn tác cho một tài khoản, tài khoản đó chạy lệnh sau trong PowerShell của chính nó:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Tin cậy chứng chỉ đó nghĩa là Windows cũng sẽ chấp nhận **bất kỳ gói nào khác** được ký bằng cùng khóa mà không cảnh báo. Nó chỉ được dùng cho đúng gói này, và gỡ cài đặt sẽ gỡ nó ra lại, nhưng đó là điều bạn đang đồng ý: `SPARSE=0` ở trên là cách để từ chối.
+Nếu một tài khoản khác vẫn còn đăng ký gói, gói vẫn ở trên máy cho tài khoản đó. Nếu đây là tài khoản cuối cùng, Windows gỡ gói khỏi máy (đã thử trên Windows 11 26H2), và trước khi bất kỳ tài khoản nào đăng ký lại được, một quản trị viên phải chạy bước 1, hoặc sửa chữa 7zSTAR, thêm một lần nữa. Để gỡ nó khỏi mọi tài khoản cùng lúc, một quản trị viên chạy cùng tập lệnh với `-Unstage`; gỡ cài đặt 7zSTAR cũng làm điều đó.
 
 Việc đăng ký gói là theo từng người dùng, và trình cài đặt chỉ thực hiện nó cho người đã cài đặt. Hai hệ quả:
 
-- Tài khoản thứ hai trên cùng máy chỉ có menu cổ điển, cho đến khi nó chạy cùng tập lệnh đó với `-Register`.
-- Gỡ cài đặt chỉ hủy đăng ký cho người đang gỡ. Nếu người khác đã đăng ký, đăng ký của họ vẫn tồn tại sau khi gỡ cài đặt và trỏ tới một thư mục không còn nữa; tài khoản đó xóa nó bằng `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Tài khoản thứ hai trên cùng máy chỉ có menu cổ điển, cho đến khi nó chạy cùng tập lệnh đó với `-Register`. Không cần quản trị viên khi gói đang ở trên máy, tức là khi còn ít nhất một tài khoản đang đăng ký nó, như tài khoản đã cài sau một lần cài đặt bình thường (đã thử với một tài khoản tiêu chuẩn). Nếu không, `-Register` ghi trong nhật ký của nó rằng gói chưa được đặt lên máy, và một quản trị viên chạy bước 1 trước.
+- Gỡ cài đặt gỡ gói khỏi máy cho mọi tài khoản, nhưng chỉ xóa thiết lập *App extensions* cho người đang gỡ.
 
-**Hạn chế đã biết: menu cấp đầu tiên chỉ được đăng ký khi việc cài đặt chạy trong một phiên tương tác đã đăng nhập.** Cài `.msi` cho mọi người dùng từ một phiên từ xa hoặc không tương tác, qua SSH hoặc triển khai im lặng từ một công cụ quản lý, vẫn báo thành công nhưng gói Windows 11 không được đăng ký, nên chỉ xuất hiện menu cổ điển dưới *Xem thêm tùy chọn*. Trong bài thử, `msiexec /i ... /qn` từ một phiên SSH (phiên 0) thoát với mã 0 trong khi `Setup-ShellIntegration.ps1` báo `registration failed: 0x80070005` (từ chối truy cập); cùng `.msi` đó cài từ phiên console của một quản trị viên thì đăng ký bình thường. Từ bản 26.06.1, nhật ký `%TEMP%\7zSTAR-shell-setup.log` của tài khoản cài đặt ghi rõ điều đó. Để thêm mục này về sau, hãy đăng nhập vào màn hình nền bằng tài khoản đó rồi sửa chữa 7zSTAR (*Cài đặt > Ứng dụng > Ứng dụng đã cài đặt*, 7zSTAR, *Sửa đổi*, *Repair*; hoặc `msiexec /fa 7zSTAR-<version>-<arch>.msi`), hoặc chạy tập lệnh ở trên với `-Register`. Đã thử `msiexec /fa` từ phiên console: lệnh này đã đăng ký được gói mà lần cài qua SSH không đăng ký được.
+**Hạn chế đã biết: menu cấp đầu tiên chỉ được đăng ký khi việc cài đặt chạy trong một phiên tương tác đã đăng nhập.** Cài `.msi` cho mọi người dùng từ một phiên từ xa hoặc không tương tác, qua SSH hoặc triển khai im lặng từ một công cụ quản lý, vẫn báo thành công nhưng gói Windows 11 không được đăng ký, nên chỉ xuất hiện menu cổ điển dưới *Xem thêm tùy chọn*. Trong bài thử, `msiexec /i ... /qn` từ một phiên SSH (phiên 0) thoát với mã 0 trong khi `Setup-ShellIntegration.ps1` báo `registration failed: 0x80070005` (từ chối truy cập); cùng `.msi` đó cài từ phiên console của một quản trị viên thì đăng ký bình thường. Từ bản 26.06.1, nhật ký `%TEMP%\7zSTAR-shell-setup.log` của tài khoản cài đặt ghi rõ điều đó; những gì trình cài đặt đã làm với tư cách SYSTEM, gồm gỡ các chứng chỉ cũ và đặt gói lên máy, nằm trong các tệp riêng `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, mỗi bước một tệp, và chỉ quản trị viên mới đọc được. Để thêm mục này về sau, hãy đăng nhập vào màn hình nền bằng tài khoản đó rồi sửa chữa 7zSTAR (*Cài đặt > Ứng dụng > Ứng dụng đã cài đặt*, 7zSTAR, *Sửa đổi*, *Repair*; hoặc `msiexec /fa 7zSTAR-<version>-<arch>.msi`), hoặc chạy tập lệnh ở trên với `-Register` trong PowerShell của chính tài khoản đó. Đã thử `msiexec /fa` từ phiên console: lệnh này đã đăng ký được gói mà lần cài qua SSH không đăng ký được.
 
-`-Status` in ra những gì đã có và chưa có.
+`-Status` in ra những gì đã có và chưa có; khi chạy với quyền nâng cao, nó còn in ra gói có ở trên máy hay không và cho những tài khoản nào.
 
 ### Gói cài cho từng người dùng
 
 `7zSTAR-<version>-<arch>-user.msi` chỉ cài cho tài khoản hiện tại, vào `%LOCALAPPDATA%\Programs\7zSTAR`, không có lời nhắc Kiểm soát Tài khoản Người dùng. Mọi thứ nó đăng ký đều nằm dưới `HKCU`; gói không ghi gì vào `HKLM` (ngoài phần sổ sách riêng của Windows Installer). Những gì nó không làm được như gói cho cả máy:
 
-- **Không có menu cấp đầu tiên của Windows 11.** Trên Windows 11, 7zSTAR nằm trong menu chuột phải dưới *Xem thêm tùy chọn*. Mục cấp đầu tiên cần chứng chỉ tự ký được tin cậy trên toàn máy, việc này đòi hỏi quản trị viên: đo trên Windows 11, một chứng chỉ trong `CurrentUser\TrustedPeople` không đủ để Windows triển khai gói. Vì vậy gói cho từng người dùng bỏ nó đi.
+- **Không có menu cấp đầu tiên của Windows 11.** Trên Windows 11, 7zSTAR nằm trong menu chuột phải dưới *Xem thêm tùy chọn*. Mục cấp đầu tiên cần gói của nó được quản trị viên đặt lên máy, vì Windows không chấp nhận gói không ký đó từ ai khác, nên gói cho từng người dùng bỏ nó đi.
 - **Chỉ một trong hai gói trên mỗi máy.** Mỗi gói từ chối cài đặt khi gói kia đang được cài; hãy gỡ một gói trước khi cài gói còn lại. Gói cho cả máy chỉ thấy được bản cho từng người dùng của tài khoản đang chạy nó, nên bản cài cho từng người dùng của tài khoản khác không được phát hiện.
 - **Group policy (chính sách nhóm) có thể ẩn menu của nó.** Ở nơi `EnforceShellExtensionSecurity` được đặt, File Explorer chỉ nạp các phần mở rộng shell được liệt kê dưới khóa *Approved* trên toàn máy, nơi mà bản cài cho từng người dùng không ghi được, nên menu chuột phải không xuất hiện. Ở đó hãy dùng gói cho cả máy.
 - **Xóa một định dạng trong Công cụ > Tùy chọn > Hệ thống cũng gỡ lời mời của 7zSTAR cho định dạng đó.** Khi bạn xóa một định dạng ở đó (nhấp vào ô của nó cho đến khi trống, rồi Đồng ý), trình quản lý tệp xóa toàn bộ các khóa `HKCU\Software\Classes\.<ext>` và `7zSTAR.<ext>`, và với bản cài cho từng người dùng, các khóa đó cũng chứa những gì gói đã đăng ký cho Cài đặt > Ứng dụng > Ứng dụng mặc định và danh sách *Mở bằng*. Khi đó 7zSTAR biến mất khỏi *Mở bằng* cho định dạng ấy, và Ứng dụng mặc định hiện một mục trống cho nó. Sửa chữa bản cài đặt sẽ đưa nó trở lại (chạy lại `.msi` và chọn *Repair*, tức sửa chữa). Tốt hơn, hãy gán các loại tệp trong Ứng dụng mặc định thay vì trong trình quản lý tệp. Gói cho cả máy cũng có cùng điểm yếu ở một chỗ, được mô tả bên dưới ở phần liên kết tệp.

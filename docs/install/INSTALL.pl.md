@@ -32,7 +32,7 @@ Został zbudowany i przetestowany wyłącznie na Ubuntu 24.04 z gcc 13.3 (x86-64
 
 **Instalatory i programy w wydaniu 7zSTAR nie są podpisane cyfrowo przez urząd certyfikacji**, a ten projekt nie ma certyfikatu do podpisywania kodu. Windows nie może więc ustalić, kto opublikował plik, i przy pierwszym uruchomieniu `.msi` albo programu z `.zip` Microsoft Defender SmartScreen może go zatrzymać z ostrzeżeniem. Dokumentacja Microsoft dla deweloperów wymienia „No signature” jako jeden z przypadków, w których pojawia się ostrzeżenie zatytułowane „System Windows ochronił ten komputer” i użytkownik musi wybrać „Run anyway”, zanim aplikacja się uruchomi ([Microsoft][smartscreen-rep]). Zasady przedsiębiorstwa mogą całkowicie usunąć tę możliwość wyboru; na takim komputerze zapytaj osobę, która nim zarządza.
 
-Jedyną rzeczą w wydaniu, która *jest* podpisana, jest mały pakiet umieszczający 7zSTAR na pierwszym poziomie menu kontekstowego Windows 11, zawarty w `.msi` dla wszystkich użytkowników. Jego certyfikat jest samopodpisany i generowany podczas budowania tego jednego pakietu, więc nie jest podpisem urzędu certyfikacji i nic nie mówi o tym, kto pakiet zbudował; zobacz [menu kontekstowe Windows 11](#menu-kontekstowe-windows-11), aby dowiedzieć się, co robi i jak z niego zrezygnować.
+Mały pakiet umieszczający 7zSTAR na pierwszym poziomie menu kontekstowego Windows 11 (zawarty w `.msi` dla wszystkich użytkowników) również nie jest podpisany, a instalator nie dodaje do komputera żadnego certyfikatu; zobacz [menu kontekstowe Windows 11](#menu-kontekstowe-windows-11), aby dowiedzieć się, co robi i jak z niego zrezygnować.
 
 Ostrzeżenie nie jest dowodem, że plik jest zły, a jego brak nie byłby dowodem, że plik jest dobry. To, co możesz sprawdzić samodzielnie, to czy Twoja kopia jest dokładnie tą, która została opublikowana na stronie wydania. Każde wydanie zawiera plik o nazwie `SHA256SUMS`: po jednej linii na pakiet, czyli skrót SHA-256 i nazwa pliku.
 
@@ -52,7 +52,7 @@ Ostrzeżenie nie jest dowodem, że plik jest zły, a jego brak nie byłby dowode
 3. Jeśli otrzymasz `False` albo nazwy pliku nie ma w `SHA256SUMS`, nie uruchamiaj go:
    usuń plik i pobierz go ponownie. Jeśli nadal się nie zgadza, zgłoś to, jak opisano w [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` obejmuje tylko pliki wysłane do tego wydania. Samodzielne zbudowanie tego samego tagu daje inne skróty (pakiet menu kontekstowego jest podpisywany nowym certyfikatem przy każdej kompilacji), a kod źródłowy jest publikowany z każdym wydaniem, jeśli wolisz zbudować go samemu: zobacz [build/README.md](../../build/README.md).
+`SHA256SUMS` obejmuje tylko pliki wysłane do tego wydania. Samodzielne zbudowanie tego samego tagu daje inne skróty (pakiety zapisują, kiedy zostały zbudowane), a kod źródłowy jest publikowany z każdym wydaniem, jeśli wolisz zbudować go samemu: zobacz [build/README.md](../../build/README.md).
 
 Gdy skróty się zgadzają i jesteś zadowolony z pochodzenia pliku:
 
@@ -110,37 +110,54 @@ Do wersji 26.05.1 włącznie 7zSTAR nazywał się 7-ZSTar. Zainstaluj 26.06.1 na
 
 W Windows 11 wpis znajduje się w menu na pierwszym poziomie, a nie schowany pod *Pokaż więcej opcji*, gdzie nadal są oficjalny 7-Zip i WinRAR. Windows 11 wymienia tam rozszerzenie powłoki tylko wtedy, gdy ma ono tożsamość pakietu, więc MSI dostarcza obok programu mały pakiet MSIX zawierający wyłącznie tożsamość i rejestruje go podczas instalacji. Klasyczna rejestracja jest zachowana również. To ona umieszcza wpis w menu kontekstowym w Windows 10 i Windows 7, których menu ma jeden poziom i nie ma *Pokaż więcej opcji*, i to ona sprawia, że wpis działa u każdego, kto przywrócił stare menu kontekstowe.
 
-Ten pakiet jest podpisany **certyfikatem samopodpisanym**, a instalator umieszcza go w `LocalMachine\TrustedPeople` – Windows nie wdroży pakietu, którego podpisu nie może powiązać z czymś zaufanym. Odinstalowanie usuwa certyfikat razem z pakietem. W Windows 10 i Windows 7 instalator nie robi żadnej z tych rzeczy: nie dodaje certyfikatu i nie rejestruje pakietu, a menu zapewnia sama klasyczna rejestracja.
+Ten pakiet jest **niepodpisany**, a instalator nie dodaje do komputera żadnego certyfikatu. Windows przyjmuje niepodpisany pakiet tego rodzaju tylko od administratora, więc podwyższona część instalatora umieszcza go na komputerze, a instalator rejestruje go następnie dla konta, które instaluje. Usuwa też certyfikat samopodpisany, który 7-ZSTar 26.05.1 dodał do `LocalMachine\TrustedPeople`, jeśli wciąż tam jest. W Windows 10 i Windows 7 instalator nie robi żadnej z tych rzeczy: nie rejestruje pakietu, a menu zapewnia sama rejestracja klasyczna.
 
-Jeśli wolisz nie ufać certyfikatowi samopodpisanemu, odrzuć tylko tę część i zachowaj całą resztę:
+**Przeprojektowane menu Windows 11.** Windows 11 stopniowo wprowadza nowe menu kontekstowe (od aktualizacji z października 2026, KB5127936), które wpisy innych firm wymienia w *Ustawienia > Personalization (Personalizacja) > Context menu (Menu kontekstowe) > App extensions (Rozszerzenia aplikacji)* i nowy wpis zostawia **wyłączony** – przez co 7zSTAR trafiłby do podmenu *App extensions* zamiast na pierwszy poziom. Instalator włącza tam 7zSTAR dla konta, które instaluje, jednorazowo: jeśli go wyłączysz, naprawa lub aktualizacja 7zSTAR pozostawi go wyłączonego. Odinstalowanie usuwa to ustawienie razem z pakietem. Aby zmienić je samemu, otwórz tę stronę – albo uruchom `start ms-settings:personalization-contextmenu-extensions`, co otwiera ją przy *App extensions* – i rozwiń listę.
+
+Jeśli w ogóle nie chcesz tego pakietu, odrzuć tylko tę część i zachowaj resztę:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Dostajesz wtedy tylko menu klasyczne, więc w Windows 11 wpis 7zSTAR jest w menu kontekstowym pod *Pokaż więcej opcji*. Aby włączyć wpis na pierwszym poziomie później albo cofnąć go po zwykłej instalacji:
+Wtedy dostajesz tylko menu klasyczne, więc w Windows 11 wpis 7zSTAR jest w menu kontekstowym pod *Pokaż więcej opcji*. Włączenie wpisu pierwszego poziomu później wymaga dwóch kroków, ponieważ pakiet jest umieszczany na komputerze raz, ale rejestrowany dla każdego konta:
+
+1. Administrator, raz dla komputera, w PowerShellu uruchomionym jako administrator:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Każde konto, które chce mieć ten wpis, we **własnym, zwykłym** PowerShellu (nie „Uruchom jako administrator”):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Nie wykonuj kroku 2 z PowerShella administratora otwartego z hasłem kogoś innego: rejestracja dotyczy tego, kto uruchamia skrypt, więc trafiłaby na konto administratora, a konto standardowe nadal miałoby tylko menu klasyczne.
+
+Aby cofnąć to dla jednego konta, to konto uruchamia we własnym PowerShellu:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Zaufanie temu certyfikatowi oznacza, że Windows przyjmie bez ostrzeżenia także **każdy inny** pakiet podpisany tym samym kluczem. Jest on używany wyłącznie dla tego jednego pakietu, a odinstalowanie wycofuje zaufanie, ale na to się godzisz – a `SPARSE=0` powyżej to sposób, by tego odmówić.
+Jeśli inne konto nadal ma ten pakiet zarejestrowany, pozostaje on na komputerze dla niego. Jeśli było to ostatnie konto, Windows usuwa pakiet z komputera (sprawdzono w Windows 11 26H2), a zanim jakiekolwiek konto będzie mogło go znów zarejestrować, administrator musi jeszcze raz wykonać krok 1 – albo naprawić 7zSTAR. Aby usunąć go dla wszystkich kont naraz, administrator uruchamia ten sam skrypt z `-Unstage`; odinstalowanie 7zSTAR robi to również.
 
 Rejestracja pakietu odbywa się dla każdego użytkownika osobno, a instalator uruchamia ją tylko dla osoby, która instalowała. Z tego wynikają dwie rzeczy:
 
-- Drugie konto na tym samym komputerze dostaje tylko menu klasyczne, dopóki nie uruchomi tego samego skryptu z `-Register`.
-- Odinstalowanie wyrejestrowuje pakiet tylko dla osoby, która odinstalowuje. Jeśli ktoś inny go zarejestrował, jego rejestracja przetrwa odinstalowanie i wskazuje na folder, którego już nie ma; to konto usuwa ją poleceniem `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Drugie konto na tym samym komputerze dostaje tylko menu klasyczne, dopóki nie uruchomi tego samego skryptu z `-Register`. Administrator nie jest potrzebny, dopóki pakiet jest na komputerze – czyli dopóki co najmniej jedno konto jest nadal na niego zarejestrowane, jak konto instalujące po normalnej instalacji (sprawdzono na koncie standardowym). W przeciwnym razie `-Register` zapisuje w dzienniku, że pakiet nie został umieszczony na komputerze, a administrator najpierw wykonuje krok 1.
+- Odinstalowanie usuwa pakiet z komputera dla wszystkich kont, ale ustawienie *App extensions* usuwa tylko temu, kto odinstalowuje.
 
-**Znane ograniczenie: menu na pierwszym poziomie jest rejestrowane tylko wtedy, gdy instalacja działa w interaktywnej, zalogowanej sesji.** Zainstalowanie `.msi` dla wszystkich użytkowników z sesji zdalnej lub nieinteraktywnej – przez SSH albo w cichym wdrożeniu z narzędzia do zarządzania – nadal zgłasza sukces, ale pakiet Windows 11 nie jest rejestrowany, więc pojawia się tylko menu klasyczne pod *Pokaż więcej opcji*. W teście `msiexec /i ... /qn` z sesji SSH (sesja 0) zakończył się kodem 0, podczas gdy `Setup-ShellIntegration.ps1` zgłosił `registration failed: 0x80070005` (odmowa dostępu); ten sam `.msi` zainstalowany z sesji konsoli administratora zarejestrował się normalnie. Od wersji 26.06.1 dziennik `%TEMP%\7zSTAR-shell-setup.log` konta instalującego mówi o tym wprost. Aby dodać wpis później, zaloguj się na to konto na pulpicie i napraw 7zSTAR (*Ustawienia > Aplikacje > Zainstalowane aplikacje*, 7zSTAR, *Modyfikuj*, *Repair* – naprawa; albo `msiexec /fa 7zSTAR-<version>-<arch>.msi`) lub uruchom powyższy skrypt z `-Register`. Sprawdzono z `msiexec /fa` z sesji konsoli: zarejestrował pakiet, którego instalacja przez SSH nie zarejestrowała.
+**Znane ograniczenie: menu na pierwszym poziomie jest rejestrowane tylko wtedy, gdy instalacja działa w interaktywnej, zalogowanej sesji.** Zainstalowanie `.msi` dla wszystkich użytkowników z sesji zdalnej lub nieinteraktywnej – przez SSH albo w cichym wdrożeniu z narzędzia do zarządzania – nadal zgłasza sukces, ale pakiet Windows 11 nie jest rejestrowany, więc pojawia się tylko menu klasyczne pod *Pokaż więcej opcji*. W teście `msiexec /i ... /qn` z sesji SSH (sesja 0) zakończył się kodem 0, podczas gdy `Setup-ShellIntegration.ps1` zgłosił `registration failed: 0x80070005` (odmowa dostępu); ten sam `.msi` zainstalowany z sesji konsoli administratora zarejestrował się normalnie. Od wersji 26.06.1 dziennik `%TEMP%\7zSTAR-shell-setup.log` konta instalującego mówi o tym wprost. To, co instalator zrobił jako SYSTEM – usunięcie starych certyfikatów, umieszczenie pakietu na komputerze – jest w osobnych plikach `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, po jednym na krok, które może odczytać tylko administrator. Aby dodać wpis później, zaloguj się na to konto na pulpicie i napraw 7zSTAR (*Ustawienia > Aplikacje > Zainstalowane aplikacje*, 7zSTAR, *Modyfikuj*, *Repair* – naprawa; albo `msiexec /fa 7zSTAR-<version>-<arch>.msi`) lub uruchom powyższy skrypt z `-Register` we własnym PowerShellu tego konta. Sprawdzono z `msiexec /fa` z sesji konsoli: zarejestrował pakiet, którego instalacja przez SSH nie zarejestrowała.
 
-`-Status` wypisuje, co jest, a czego nie ma na miejscu.
+`-Status` wypisuje, co jest, a czego nie ma na miejscu; uruchomiony z podwyższonymi uprawnieniami podaje też, czy pakiet jest na komputerze i dla których kont.
 
 ### Pakiet dla bieżącego użytkownika
 
 `7zSTAR-<version>-<arch>-user.msi` instaluje tylko dla bieżącego konta, w `%LOCALAPPDATA%\Programs\7zSTAR`, bez monitu UAC. Wszystko, co rejestruje, trafia do `HKCU`; pakiet nie zapisuje niczego w `HKLM` (pomijając własną ewidencję Instalatora Windows). Czego nie robi tak jak pakiet dla całego komputera:
 
-- **Brak menu Windows 11 na pierwszym poziomie.** W Windows 11 7zSTAR jest w menu kontekstowym pod *Pokaż więcej opcji*. Wpis na pierwszym poziomie wymaga, by samopodpisany certyfikat był zaufany w całym komputerze, a to wymaga administratora: zmierzono w Windows 11, że certyfikat w `CurrentUser\TrustedPeople` nie wystarcza, by Windows wdrożył pakiet. Dlatego pakiet dla bieżącego użytkownika to pomija.
+- **Brak menu Windows 11 na pierwszym poziomie.** W Windows 11 7zSTAR jest w menu kontekstowym pod *Pokaż więcej opcji*. Wpis na pierwszym poziomie wymaga, by administrator umieścił pakiet na komputerze – Windows nie przyjmie tego niepodpisanego pakietu od nikogo innego – dlatego pakiet dla bieżącego użytkownika go pomija.
 - **Tylko jeden z dwóch na komputer.** Każdy pakiet odmawia instalacji, gdy zainstalowany jest drugi; odinstaluj jeden, zanim zainstalujesz drugi. Pakiet dla całego komputera widzi tylko kopię dla bieżącego użytkownika konta, które go uruchamia, więc instalacja dla bieżącego użytkownika na innym koncie nie jest wykrywana.
 - **Zasady grupy mogą ukryć jego menu.** Tam, gdzie ustawiono `EnforceShellExtensionSecurity`, Eksplorator plików ładuje tylko rozszerzenia powłoki wymienione w ogólnokomputerowym kluczu *Approved*, do którego instalacja dla bieżącego użytkownika nie może pisać, więc menu kontekstowe się nie pojawia. Użyj tam pakietu dla całego komputera.
 - **Wyczyszczenie formatu w Narzędzia > Opcje > System usuwa także ofertę 7zSTAR dla niego.** Gdy wyczyścisz tam format (klikaj jego komórkę, aż będzie pusta, potem OK), menedżer plików usuwa w całości klucze `HKCU\Software\Classes\.<ext>` i `7zSTAR.<ext>` – a w instalacji dla bieżącego użytkownika te klucze zawierają też to, co pakiet zarejestrował dla Ustawienia > Aplikacje > Aplikacje domyślne i dla listy *Otwórz za pomocą*. 7zSTAR wypada wtedy z *Otwórz za pomocą* dla tego formatu, a Aplikacje domyślne pokazują dla niego pusty wpis. Naprawa instalacji go przywraca (uruchom `.msi` ponownie i wybierz *Repair* – naprawa). Lepiej przypisywać typy plików w Aplikacjach domyślnych niż w menedżerze plików. Pakiet dla całego komputera ma ten sam słaby punkt w jednym miejscu, opisanym niżej w części o skojarzeniach plików.

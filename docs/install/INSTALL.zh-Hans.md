@@ -29,7 +29,7 @@ Windows Vista 和 Server 2008 处在两者之间：二进制文件能加载，�
 
 **7zSTAR 发行版中的安装程序和程序文件，都没有经过证书颁发机构的代码签名**，本项目也没有持有任何代码签名证书。因此 Windows 无法得知文件是谁发布的，你第一次运行 `.msi`，或第一次运行 `.zip` 里的程序时，Microsoft Defender SmartScreen 可能会拦下来并显示警告。Microsoft 的开发者文档把“No signature”（没有签名）列为会显示警告的情形之一，警告的标题是“Windows 已保护你的电脑”，用户必须选择“仍要运行”，应用才会运行（[Microsoft][smartscreen-rep]）。企业策略可以完全去掉这个选项；遇到这种电脑，请询问管理它的人。
 
-发行版里唯一*有*签名的，是把 7zSTAR 放进 Windows 11 右键菜单第一级的那个小型包，它位于为所有用户安装的 `.msi` 里面。它的证书是自签名的，在构建这个包时才生成，所以它不是证书颁发机构的签名，也说明不了是谁构建了这个包；它做什么、怎样拒绝它，请见 [Windows 11 右键菜单](#windows-11-右键菜单)。
+发行版里把 7zSTAR 放进 Windows 11 右键菜单第一级的那个小型包（在为所有用户安装的 `.msi` 里面）同样没有签名，安装程序也不会在你的电脑上添加任何证书；它做什么、怎样拒绝它，请见 [Windows 11 右键菜单](#windows-11-右键菜单)。
 
 出现警告并不代表文件有问题，没有警告也不代表文件没问题。你自己能核对的是：手上这份是不是和发行页面上发布的完全一样。每个发行版都附带一个名为 `SHA256SUMS` 的文件：每个安装包一行，是 SHA-256 哈希值，后面跟文件名。
 
@@ -47,7 +47,7 @@ Windows Vista 和 Server 2008 处在两者之间：二进制文件能加载，�
    `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi`，再到 `SHA256SUMS` 里找相同的文件名；比对时不区分大小写。
 3. 如果得到 `False`，或者 `SHA256SUMS` 里找不到该文件名，请不要运行：删除该文件，重新下载。如果仍然对不上，请按 [SECURITY.md](../../SECURITY.md) 中的说明报告。
 
-`SHA256SUMS` 只涵盖上传到该发行版的文件。自己构建同一个 tag 会得到不同的哈希值（右键菜单包每次构建都用新的证书签名）；如果你更愿意自己构建，每个发行版都会公开源代码：见 [build/README.md](../../build/README.md)。
+`SHA256SUMS` 只涵盖上传到该发行版的文件。自己构建同一个 tag 会得到不同的哈希值（这些包会记录它们是何时构建的）；如果你更愿意自己构建，每个发行版都会公开源代码：见 [build/README.md](../../build/README.md)。
 
 哈希值核对无误，而且你对文件的来源也放心之后：
 
@@ -105,37 +105,54 @@ MSI 一律安装到 `Program Files\7zSTAR`：和仅当前用户安装包不同�
 
 在 Windows 11 上，这个项目会出现在第一级菜单里，而不是像官方 7-Zip 和 WinRAR 那样仍然埋在“显示更多选项”下面。Windows 11 只有在外壳扩展带有包标识时，才会把它列在那里，所以 MSI 会在程序旁边附带一个只含标识的小型 MSIX 包，并在安装时注册它。传统的注册方式也保留着：Windows 10 和 Windows 7 的右键菜单只有一级，没有“显示更多选项”，这个项目就是靠它出现在菜单里的；对恢复了旧版右键菜单的用户，也靠它继续工作。
 
-那个包是用**自签名证书**签名的，安装程序会把这张证书放进 `LocalMachine\TrustedPeople`：Windows 不会部署签名无法链到任何受信任项的包。卸载时，会连同包一起移除证书。在 Windows 10 和 Windows 7 上，安装程序两样都不做：不添加证书，也不注册包，菜单完全由传统的注册方式提供。
+那个包**没有签名**，安装程序也不会在你的电脑上添加任何证书。Windows 只接受由管理员安装这种未签名的包，所以安装程序中以提升权限运行的部分会把它放到整台电脑上，接着为运行安装的账户注册它。如果 7-ZSTar 26.05.1 添加到 `LocalMachine\TrustedPeople` 的自签名证书还在，安装程序也会把它移除。在 Windows 10 和 Windows 7 上，安装程序这些都不做：不注册包，右键菜单完全由传统的注册方式提供。
 
-如果你不想信任自签名证书，可以只拒绝这一部分，其余照常安装：
+**重新设计的 Windows 11 菜单。** Windows 11 正在逐步推出新的右键菜单（2026 年 10 月更新 KB5127936 起），它把第三方条目列在“设置 > Personalization（个性化）> Context menu（上下文菜单）> App extensions（应用扩展）”，并把新条目默认**关闭**，这样 7zSTAR 就会出现在 *App extensions* 子菜单里，而不是第一级。安装程序会为运行安装的账户，在那里把 7zSTAR 打开，而且只做一次：如果你把它关掉，之后修复或升级 7zSTAR 时会保持关闭。卸载时会连同包一起移除这项设置。要自己更改，请打开该页，或运行 `start ms-settings:personalization-contextmenu-extensions`（它会直接打开到 *App extensions*），然后展开列表。
+
+如果你完全不想要这个包，可以只拒绝这一部分，其余照常安装：
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-这样你只会得到传统右键菜单，所以在 Windows 11 上，7zSTAR 在右键菜单里，位于“显示更多选项”下面。之后想启用第一级项目，或者在正常安装之后想撤销：
+这样你只会得到传统菜单，所以在 Windows 11 上，7zSTAR 会在右键菜单里，位于“显示更多选项”下面。之后想启用第一级条目要做两步，因为包是整台电脑放一次，但按账户注册：
+
+1. 管理员在管理员 PowerShell 里，整台电脑只做一次：
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. 每个想要这个条目的账户，在它**自己的普通** PowerShell（不是“以管理员身份运行”）里：
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+不要在用别人的密码打开的管理员 PowerShell 里做第 2 步：注册是为运行脚本的人做的，所以会注册到管理员的账户，标准账户仍然只有传统菜单。
+
+要为一个账户撤销，由该账户在自己的 PowerShell 里运行：
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-信任那张证书，意味着 Windows 也会不加警告地接受用同一把密钥签名的**任何其他**包。这把密钥只用于这一个包，卸载时也会一并收回，但这正是你同意的内容：上面的 `SPARSE=0` 就是拒绝它的办法。
+如果还有其他账户注册着这个包，它会继续留在电脑上供他们使用。如果这是最后一个账户，Windows 会把它从整台电脑移除（已在 Windows 11 26H2 实测），在任何账户能再次注册之前，管理员必须再运行一次第 1 步，或修复 7zSTAR。要一次为所有账户移除，管理员用 `-Unstage` 运行同一个脚本；卸载 7zSTAR 也会这样做。
 
 包的注册是按用户进行的，而且安装程序只替执行安装的人注册。这有两个后果：
 
-- 同一台电脑上的第二个账户，只有传统右键菜单，直到它用同一个脚本加上 `-Register` 运行为止。
-- 卸载时，只会替执行卸载的人取消注册。如果是别人注册的，他的注册在卸载后依然存在，并指向一个已经不存在的文件夹；那个账户用 `Get-AppxPackage 7zSTAR | Remove-AppxPackage` 清除它。
+- 同一台电脑上的第二个账户，只有传统右键菜单，直到它用同一个脚本加上 `-Register` 运行为止。只要包还在电脑上，就不需要管理员：也就是至少还有一个账户仍注册着它的时候，例如正常安装之后运行安装的那个账户（已用标准账户实测）。否则 `-Register` 会在日志里说包没有放到电脑上，这时要先由管理员运行第 1 步。
+- 卸载会把包从整台电脑上、对每个账户都移除，但 *App extensions* 这项设置，只会为运行卸载的人移除。
 
-**已知限制：只有在交互式、已登录的会话中安装时，才会注册第一级菜单。** 通过远程或非交互式会话安装为所有用户安装的 `.msi`（经由 SSH，或管理工具的静默部署），仍然会报告成功，但 Windows 11 包没有注册，所以只会出现“显示更多选项”下面的传统右键菜单。测试中，从 SSH 会话（会话 0）运行 `msiexec /i ... /qn`，退出码是 0，而 `Setup-ShellIntegration.ps1` 报告了 `registration failed: 0x80070005`（拒绝访问）；同一个 `.msi` 从管理员的控制台会话安装，就能正常注册。从 26.06.1 起，执行安装的账户的日志 `%TEMP%\7zSTAR-shell-setup.log` 会直接写明这一点。要事后补上这个条目，请用该账户在桌面登录，然后修复 7zSTAR（在“设置 > 应用 > 安装的应用”中找到 7zSTAR，点“修改”，再点 *Repair*；或运行 `msiexec /fa 7zSTAR-<version>-<arch>.msi`），或者用 `-Register` 运行上述脚本。已在控制台会话中实测 `msiexec /fa`：它注册了 SSH 安装没有注册上的包。
+**已知限制：只有在交互式、已登录的会话中安装时，才会注册第一级菜单。** 通过远程或非交互式会话安装为所有用户安装的 `.msi`（经由 SSH，或管理工具的静默部署），仍然会报告成功，但 Windows 11 包没有注册，所以只会出现“显示更多选项”下面的传统右键菜单。测试中，从 SSH 会话（会话 0）运行 `msiexec /i ... /qn`，退出码是 0，而 `Setup-ShellIntegration.ps1` 报告了 `registration failed: 0x80070005`（拒绝访问）；同一个 `.msi` 从管理员的控制台会话安装，就能正常注册。从 26.06.1 起，执行安装的账户的日志 `%TEMP%\7zSTAR-shell-setup.log` 会直接写明这一点；安装程序以 SYSTEM 身份做的事（移除旧证书、把包放到电脑上），则记录在各自独立的 `C:\Windows\Temp\7zSTAR-shell-setup-*.log` 文件里，每个步骤一个，只有管理员读得到。要事后补上这个条目，请用该账户在桌面登录，然后修复 7zSTAR（在“设置 > 应用 > 安装的应用”中找到 7zSTAR，点“修改”，再点 *Repair*；或运行 `msiexec /fa 7zSTAR-<version>-<arch>.msi`），或者在该账户自己的 PowerShell 里用 `-Register` 运行上述脚本。已在控制台会话中实测 `msiexec /fa`：它注册了 SSH 安装没有注册上的包。
 
-`-Status` 会打印出哪些项目已就位、哪些没有。
+`-Status` 会打印出哪些项目已就位、哪些没有；以管理员身份运行时，还会显示包是否在电脑上，以及是哪些账户。
 
 ### 仅当前用户安装包
 
 `7zSTAR-<version>-<arch>-user.msi` 只为当前账户安装，装到 `%LOCALAPPDATA%\Programs\7zSTAR`，不会出现用户账户控制(UAC)提示。它注册的所有内容都放在 `HKCU` 下；这个安装包不会向 `HKLM` 写入任何东西（Windows Installer 自己的记录除外）。以下是它没有像为所有用户安装的安装包那样做的事：
 
-- **没有 Windows 11 第一级菜单。** 在 Windows 11 上，7zSTAR 在右键菜单里，位于“显示更多选项”下面。第一级项目需要整台电脑都信任那张自签名证书，而这需要管理员：在 Windows 11 上的实测表明，只把证书放在 `CurrentUser\TrustedPeople` 不足以让 Windows 部署这个包。所以仅当前用户安装包不包含它。
+- **没有 Windows 11 第一级菜单。** 在 Windows 11 上，7zSTAR 在右键菜单里，位于“显示更多选项”下面。第一级条目需要由管理员把它的包放到电脑上：Windows 只接受管理员安装这个未签名的包，所以仅当前用户安装包不包含它。
 - **两种安装包，每台电脑只能装其中一种。** 每个安装包在另一个已安装时都会拒绝安装；要先卸载其中一个，才能安装另一个。为所有用户安装的安装包只看得到运行它的那个账户的仅当前用户副本，所以其他账户的仅当前用户安装不会被检测到。
 - **组策略可能隐藏它的菜单。** 在设置了 `EnforceShellExtensionSecurity` 的地方，文件资源管理器只会加载列在整机范围 *Approved* 项下的外壳扩展，而仅当前用户安装无法写入那个项，所以右键菜单不会出现。在那种环境请使用为所有用户安装的安装包。
 - **在“工具 > 选项 > 系统”中清除某个格式，也会移除 7zSTAR 对它的提供。** 在那里清除某个格式（点击它的单元格直到变空，然后点“确定”）时，文件管理器会删除整个 `HKCU\Software\Classes\.<ext>` 和 `7zSTAR.<ext>` 注册表项，而在仅当前用户安装中，这些项里还存放着安装包为“设置 > 应用 > 默认应用”和“打开方式”列表所注册的内容。7zSTAR 于是从该格式的“打开方式”列表中消失，“默认应用”里也会为它显示一个空白条目。修复安装可以把它补回来（再次运行 `.msi`，选择 *Repair*）。更好的做法是在“默认应用”里分配文件类型，而不是在文件管理器里。为所有用户安装的安装包在一个地方也有同样的弱点，说明见下文的文件关联。

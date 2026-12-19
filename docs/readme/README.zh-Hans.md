@@ -49,7 +49,7 @@ tar.zst 的体积比 zip 小 15% 到 23%，速度也不比 zip 慢。7z 生成�
 
 **第一次运行时，Windows 可能会弹出警告。** 这些文件没有代码签名，所以 SmartScreen 可能会拦截（显示“Windows 已保护你的电脑”，可能需要先点击“更多信息”才能看到“仍要运行”）；在已打开智能应用控制的 Windows 11 上，`.msi` 会被直接阻止。每个发行版都附有 `SHA256SUMS` 文件，可用来核对你下载的文件。核对方法，以及智能应用控制的应对办法，见[安装说明](../install/INSTALL.zh-Hans.md#未签名的安装包smartscreen-与智能应用控制)。
 
-**关于第一级菜单：** 在 Windows 11 上，“为所有用户安装”的 `.msi` 会额外安装一个用自签名证书签署的小型软件包，并信任这张证书；这是 Windows 对进入第一级菜单的要求。卸载时两者都会移除。如果不想这样，用 `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0` 安装即可。这个软件包只为运行安装程序的账户注册，其他账户需要各自注册。
+**关于第一级菜单：** 在 Windows 11 上，“为所有用户安装”的 `.msi` 会额外安装一个（未签名的）小型软件包，这是 Windows 对进入第一级菜单的要求，不会添加任何证书。在重新设计的 Windows 11 菜单上，安装程序还会在“设置 > Personalization（个性化）> Context menu（上下文菜单）> App extensions（应用扩展）”里把 7zSTAR 打开（Windows 默认把新条目关闭）。卸载时会移除这个软件包和这项设置。如果不想要这个软件包，用 `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0` 安装即可。这个软件包只为运行安装程序的账户注册，其他账户需要各自注册。
 
 文件关联、卸载以及“仅当前用户”安装包的细节，见[安装说明](../install/INSTALL.zh-Hans.md)。
 

@@ -32,7 +32,7 @@ Bylo sestaveno a testováno jen na Ubuntu 24.04 s gcc 13.3 (x86-64): sestavení 
 
 **Instalační balíčky a programy ve vydání 7zSTAR nejsou podepsány kódem od certifikační autority** a tento projekt nevlastní žádný certifikát pro podepisování kódu. Windows proto nedokáže poznat, kdo soubor vydal, a když poprvé spustíte `.msi` nebo program z `.zip`, může je Filtr SmartScreen v programu Microsoft Defender zastavit varováním. Vývojářská dokumentace Microsoftu uvádí „No signature“ jako jeden z případů, kdy se zobrazí varování s názvem „Systém Windows ochránil váš počítač“, kde musí uživatel před spuštěním aplikace zvolit „Přesto spustit“ ([Microsoft][smartscreen-rep]). Podnikové zásady mohou tuto možnost úplně odebrat; na takovém počítači se obraťte na toho, kdo ho spravuje.
 
-Jediná věc ve vydání, která *je* podepsána, je malý balíček, který umísťuje 7zSTAR na první úroveň kontextové nabídky Windows 11, uvnitř `.msi` pro všechny uživatele. Jeho certifikát je podepsaný sám sebou a vzniká při sestavování právě tohoto jednoho balíčku, takže to není podpis certifikační autority a nic nevypovídá o tom, kdo balíček sestavil; co dělá a jak ho odmítnout, viz [kontextová nabídka Windows 11](#kontextová-nabídka-windows-11).
+Malý balíček, který umísťuje 7zSTAR na první úroveň kontextové nabídky Windows 11 (uvnitř `.msi` pro všechny uživatele), také není podepsán a instalační program do vašeho počítače nepřidává žádný certifikát; co dělá a jak ho odmítnout, viz [kontextová nabídka Windows 11](#kontextová-nabídka-windows-11).
 
 Varování není důkazem, že je soubor špatný, a jeho absence by nebyla důkazem, že je soubor dobrý. Co si můžete ověřit sami, je to, že vaše kopie je přesně ta, která je zveřejněna na stránce vydání. Každé vydání obsahuje soubor `SHA256SUMS`: jeden řádek na balíček, hash SHA-256 následovaný názvem souboru.
 
@@ -49,7 +49,7 @@ Varování není důkazem, že je soubor špatný, a jeho absence by nebyla důk
    `True` znamená, že hashe jsou shodné. Chcete-li je porovnat sami, spusťte `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi` a najděte stejný název souboru v `SHA256SUMS`; porovnání nerozlišuje velká a malá písmena.
 3. Pokud dostanete `False` nebo název souboru v `SHA256SUMS` není, soubor nespouštějte: smažte ho a stáhněte znovu. Pokud stále nesouhlasí, nahlaste to prosím způsobem popsaným v [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` pokrývá jen soubory nahrané k danému vydání. Sestavení stejného tagu vlastními silami dá jiné hashe (balíček kontextové nabídky Windows 11 se při každém sestavení podepisuje novým certifikátem) a zdrojový kód se zveřejňuje s každým vydáním, pokud byste raději sestavili program sami: viz [build/README.md](../../build/README.md).
+`SHA256SUMS` pokrývá jen soubory nahrané k danému vydání. Sestavení stejného tagu vlastními silami dá jiné hashe (balíčky si zaznamenávají, kdy byly sestaveny) a zdrojový kód se zveřejňuje s každým vydáním, pokud byste raději sestavili program sami: viz [build/README.md](../../build/README.md).
 
 Jakmile hashe sedí a jste spokojeni s tím, odkud soubor pochází:
 
@@ -107,37 +107,54 @@ Do verze 26.05.1 včetně se 7zSTAR jmenoval 7-ZSTar. Nainstalujte 26.06.1 přes
 
 Ve Windows 11 je položka v nabídce první úrovně, ne ukrytá pod *Zobrazit další možnosti*, kde oficiální 7-Zip a WinRAR stále sedí. Windows 11 uvádí rozšíření shellu v nabídce první úrovně jen tehdy, když přichází s identitou balíčku, proto MSI vedle programu dodává malý balíček MSIX pouze s identitou a při instalaci ho registruje. Klasická registrace je zachována také. Právě ta zajišťuje položku v kontextové nabídce ve Windows 10 a Windows 7, jejichž nabídka má jedinou úroveň bez *Zobrazit další možnosti*, a právě ta zachovává funkčnost pro každého, kdo obnovil starou kontextovou nabídku.
 
-Tento balíček je podepsán **certifikátem podepsaným sám sebou** a instalační program ho vkládá do `LocalMachine\TrustedPeople` – Windows nenasadí balíček, jehož podpis nedokáže navázat na nic důvěryhodného. Odinstalace odebere certifikát spolu s balíčkem. Ve Windows 10 a Windows 7 instalační program neudělá ani jedno: nepřidá žádný certifikát a neregistruje žádný balíček a nabídku zajišťuje samotná klasická registrace.
+Tento balíček je **nepodepsaný** a instalační program do vašeho počítače nepřidává žádný certifikát. Windows přijme nepodepsaný balíček tohoto druhu jen od správce, takže zvýšená část instalačního programu balíček umístí do počítače a instalační program ho pak zaregistruje pro účet, který instaluje. Odstraní také certifikát podepsaný sám sebou, který 7-ZSTar 26.05.1 přidal do `LocalMachine\TrustedPeople`, pokud tam ještě je. Ve Windows 10 a Windows 7 instalační program nedělá nic z toho: balíček neregistruje a nabídku zajišťuje samotná klasická registrace.
 
-Pokud nechcete důvěřovat certifikátu podepsanému sám sebou, odmítněte jen tuto část a vše ostatní ponechte:
+**Přepracovaná nabídka Windows 11.** Windows 11 postupně zavádí novou kontextovou nabídku (od aktualizace z října 2026, KB5127936), která položky třetích stran uvádí v *Nastavení > Personalization (Přizpůsobení) > Context menu (Kontextová nabídka) > App extensions (Rozšíření aplikací)* a novou položku nechává **vypnutou** – 7zSTAR by pak byl v podnabídce *App extensions* místo na první úrovni. Instalační program tam 7zSTAR pro instalující účet jednou zapne: pokud ho vypnete, oprava nebo upgrade 7zSTAR ho nechá vypnutý. Odinstalace odstraní toto nastavení spolu s balíčkem. Chcete-li ho změnit sami, otevřete tuto stránku – nebo spusťte `start ms-settings:personalization-contextmenu-extensions`, což ji otevře u *App extensions* – a rozbalte seznam.
+
+Pokud balíček nechcete vůbec, odmítněte jen tuto část a vše ostatní si ponechte:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Pak dostanete jen klasickou nabídku, takže ve Windows 11 je položka 7zSTAR v kontextové nabídce pod *Zobrazit další možnosti*. Chcete-li položku první úrovně zapnout později, nebo ji po běžné instalaci vrátit zpět:
+Pak dostanete jen klasickou nabídku, takže ve Windows 11 je položka 7zSTAR v kontextové nabídce pod *Zobrazit další možnosti*. Zapnutí položky první úrovně později má dva kroky, protože balíček se do počítače umístí jednou, ale registruje se pro každý účet zvlášť:
+
+1. Správce, jednou pro počítač, v PowerShellu spuštěném jako správce:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Každý účet, který položku chce, ve svém **vlastním, běžném** PowerShellu (ne „Spustit jako správce“):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Krok 2 neprovádějte z PowerShellu správce otevřeného s heslem někoho jiného: registrace platí pro toho, kdo skript spouští, takže by proběhla pro účet správce a standardní účet by stále měl jen klasickou nabídku.
+
+Chcete-li to pro jeden účet vrátit, spustí tento účet ve svém vlastním PowerShellu:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Důvěra v tento certifikát znamená, že Windows bez varování přijme i **jakýkoli jiný** balíček podepsaný stejným klíčem. Používá se vždy jen pro tento jeden balíček a odinstalace ho zase odebere, ale s tím souhlasíte – `SPARSE=0` výše je způsob, jak to odmítnout.
+Pokud má balíček stále zaregistrovaný jiný účet, zůstane pro něj v počítači. Pokud šlo o poslední účet, Windows balíček z počítače odstraní (vyzkoušeno ve Windows 11 26H2) a než ho bude moci některý účet znovu zaregistrovat, musí správce ještě jednou provést krok 1 – nebo 7zSTAR opravit. Chcete-li ho odebrat všem účtům najednou, spustí správce stejný skript s `-Unstage`; odinstalace 7zSTAR to udělá také.
 
 Registrace balíčku je pro každého uživatele zvlášť a instalační program ji spouští jen pro toho, kdo instaloval. Dva důsledky:
 
-- Druhý účet na stejném počítači dostane jen klasickou nabídku, dokud nespustí tentýž skript s `-Register`.
-- Odinstalace ji zruší jen tomu, kdo odinstalovává. Pokud ji zaregistroval někdo jiný, jeho registrace odinstalaci přežije a ukazuje na složku, která už neexistuje; tento účet ji vyčistí příkazem `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Druhý účet na stejném počítači dostane jen klasickou nabídku, dokud nespustí tentýž skript s `-Register`. Správce není potřeba, dokud je balíček v počítači – tedy dokud je pro něj zaregistrován alespoň jeden účet, jako je instalující účet po běžné instalaci (vyzkoušeno se standardním účtem). Jinak `-Register` ve svém protokolu uvede, že balíček není v počítači umístěn, a správce nejdřív provede krok 1.
+- Odinstalace odstraní balíček z počítače pro všechny účty, ale nastavení *App extensions* odstraní jen tomu, kdo odinstaluje.
 
-**Známé omezení: položka první úrovně se zaregistruje jen tehdy, když instalace běží v interaktivní, přihlášené relaci.** Instalace `.msi` pro všechny uživatele ze vzdálené nebo neinteraktivní relace – přes SSH nebo tichým nasazením z nástroje pro správu – sice hlásí úspěch, ale balíček pro Windows 11 se neregistruje, takže se objeví jen klasická nabídka pod *Zobrazit další možnosti*. V testu skončil `msiexec /i ... /qn` z relace SSH (relace 0) s kódem 0, zatímco `Setup-ShellIntegration.ps1` ohlásil `registration failed: 0x80070005` (Přístup byl odepřen.); stejné `.msi` nainstalované z konzolové relace správce se zaregistrovalo normálně. Od verze 26.06.1 to protokol `%TEMP%\7zSTAR-shell-setup.log` instalujícího účtu výslovně uvádí. Chcete-li položku přidat dodatečně, přihlaste se tímto účtem na ploše a 7zSTAR opravte (*Nastavení > Aplikace > Nainstalované aplikace*, 7zSTAR, *Upravit*, *Repair*; nebo `msiexec /fa 7zSTAR-<version>-<arch>.msi`), případně spusťte výše uvedený skript s `-Register`. Vyzkoušeno s `msiexec /fa` z konzolové relace: balíček, který instalace přes SSH nezaregistrovala, se zaregistroval.
+**Známé omezení: položka první úrovně se zaregistruje jen tehdy, když instalace běží v interaktivní, přihlášené relaci.** Instalace `.msi` pro všechny uživatele ze vzdálené nebo neinteraktivní relace – přes SSH nebo tichým nasazením z nástroje pro správu – sice hlásí úspěch, ale balíček pro Windows 11 se neregistruje, takže se objeví jen klasická nabídka pod *Zobrazit další možnosti*. V testu skončil `msiexec /i ... /qn` z relace SSH (relace 0) s kódem 0, zatímco `Setup-ShellIntegration.ps1` ohlásil `registration failed: 0x80070005` (Přístup byl odepřen.); stejné `.msi` nainstalované z konzolové relace správce se zaregistrovalo normálně. Od verze 26.06.1 to protokol `%TEMP%\7zSTAR-shell-setup.log` instalujícího účtu výslovně uvádí. To, co instalační program udělal jako SYSTEM – odstranění starých certifikátů, umístění balíčku do počítače –, je v samostatných souborech `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, po jednom na krok, které může číst jen správce. Chcete-li položku přidat dodatečně, přihlaste se tímto účtem na ploše a 7zSTAR opravte (*Nastavení > Aplikace > Nainstalované aplikace*, 7zSTAR, *Upravit*, *Repair*; nebo `msiexec /fa 7zSTAR-<version>-<arch>.msi`), případně spusťte výše uvedený skript s `-Register` v PowerShellu tohoto účtu. Vyzkoušeno s `msiexec /fa` z konzolové relace: balíček, který instalace přes SSH nezaregistrovala, se zaregistroval.
 
-`-Status` vypíše, co je a co není na místě.
+`-Status` vypíše, co je a co není na místě; spuštěný se zvýšenými právy i to, zda je balíček v počítači a pro které účty.
 
 ### Balíček pro jednoho uživatele
 
 `7zSTAR-<version>-<arch>-user.msi` se instaluje jen pro aktuální účet do `%LOCALAPPDATA%\Programs\7zSTAR`, bez výzvy Řízení uživatelských účtů (UAC). Vše, co registruje, jde pod `HKCU`; balíček nezapisuje nic do `HKLM` (kromě vlastní evidence Instalační služby systému Windows). Co nedělá tak, jak to dělá balíček pro celý počítač:
 
-- **Žádná nabídka první úrovně ve Windows 11.** Ve Windows 11 je 7zSTAR v kontextové nabídce pod *Zobrazit další možnosti*. Položka první úrovně vyžaduje, aby byl certifikát podepsaný sám sebou důvěryhodný v rámci celého počítače, k čemuž je potřeba správce: změřeno na Windows 11, certifikát v `CurrentUser\TrustedPeople` nestačí k tomu, aby Windows balíček nasadil. Balíček pro jednoho uživatele ji proto vynechává.
+- **Žádná nabídka první úrovně ve Windows 11.** Ve Windows 11 je 7zSTAR v kontextové nabídce pod *Zobrazit další možnosti*. Položka první úrovně vyžaduje, aby balíček do počítače umístil správce – Windows tento nepodepsaný balíček nepřijme od nikoho jiného –, proto ji balíček pro jednoho uživatele vynechává.
 - **Vždy jen jeden ze dvou na počítač.** Každý balíček odmítne instalaci, dokud je nainstalován ten druhý; jeden odinstalujte, než nainstalujete druhý. Balíček pro celý počítač vidí jen kopii pro jednoho uživatele u účtu, který ho spouští, takže instalace pro jednoho uživatele u jiného účtu se nezjistí.
 - **Zásady skupiny mohou jeho nabídku skrýt.** Kde je nastaveno `EnforceShellExtensionSecurity`, Průzkumník souborů načítá jen rozšíření shellu uvedená pod klíčem *Approved* platným pro celý počítač, do kterého instalace pro jednoho uživatele zapisovat nemůže, takže se kontextová nabídka neobjeví. Tam použijte balíček pro celý počítač.
 - **Vymazání formátu v Nástroje > Možnosti > Systém také odebere nabídku 7zSTAR pro tento formát.** Když tam formát vymažete (klikejte na jeho buňku, dokud není prázdná, pak OK), správce souborů smaže celé klíče `HKCU\Software\Classes\.<ext>` a `7zSTAR.<ext>` – a u instalace pro jednoho uživatele tyto klíče obsahují i to, co balíček zaregistroval pro Nastavení > Aplikace > Výchozí aplikace a seznam *Otevřít v programu*. 7zSTAR pak pro daný formát ze seznamu *Otevřít v programu* zmizí a Výchozí aplikace pro něj ukazují prázdnou položku. Oprava instalace ho vrátí (spusťte `.msi` znovu a zvolte *Repair*). Lepší je přiřazovat typy souborů ve Výchozích aplikacích, ne ve správci souborů. Balíček pro celý počítač má stejné slabé místo na jednom místě, popsaném níže u přidružení souborů.

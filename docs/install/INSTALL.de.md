@@ -32,7 +32,7 @@ Es wurde nur unter Ubuntu 24.04 mit gcc 13.3 (x86-64) gebaut und getestet: Der B
 
 **Die Installationsprogramme und Programme einer 7zSTAR-Version sind nicht von einer Zertifizierungsstelle codesigniert**, und dieses Projekt besitzt kein Codesignatur-Zertifikat. Windows kann deshalb nicht erkennen, wer die Datei veröffentlicht hat, und wenn Sie die `.msi` oder ein Programm aus der `.zip` zum ersten Mal ausführen, kann Microsoft Defender SmartScreen es mit einer Warnung stoppen. Die Entwicklerdokumentation von Microsoft nennt „No signature“ (keine Signatur) unter den Fällen, die eine Warnung mit dem Titel „Windows protected your PC“ (auf einem deutschsprachigen Windows: „Der Computer wurde durch Windows geschützt“) anzeigen und in denen der Benutzer „Run anyway“ („Trotzdem ausführen“) wählen muss, bevor die App startet ([Microsoft][smartscreen-rep]). Unternehmensrichtlinien können diese Wahl ganz entfernen; fragen Sie auf einem solchen PC die Person, die ihn verwaltet.
 
-Das Einzige in einer Version, das signiert *ist*, ist das kleine Paket, das 7zSTAR in die erste Ebene des Windows-11-Kontextmenüs bringt, enthalten in der `.msi` für alle Benutzer. Sein Zertifikat ist selbstsigniert und wird erzeugt, während nur dieses eine Paket gebaut wird. Es ist also keine Signatur einer Zertifizierungsstelle und sagt nichts darüber aus, wer das Paket gebaut hat; was es bewirkt und wie Sie es ablehnen, steht unter [Das Windows-11-Kontextmenü](#das-windows-11-kontextmenü).
+Das kleine Paket, das 7zSTAR in die erste Ebene des Windows-11-Kontextmenüs bringt (enthalten in der `.msi` für alle Benutzer), ist ebenfalls nicht signiert, und das Installationsprogramm fügt Ihrem Rechner kein Zertifikat hinzu; was es bewirkt und wie Sie es ablehnen, steht unter [Das Windows-11-Kontextmenü](#das-windows-11-kontextmenü).
 
 Die Warnung ist kein Beweis dafür, dass eine Datei schlecht ist, und ihr Ausbleiben wäre kein Beweis dafür, dass eine Datei gut ist. Was Sie selbst prüfen können, ist, dass Ihre Kopie genau die ist, die auf der Release-Seite veröffentlicht wurde. Jede Version enthält eine Datei namens `SHA256SUMS`: eine Zeile pro Paket, ein SHA-256-Hash gefolgt vom Dateinamen.
 
@@ -51,7 +51,7 @@ Die Warnung ist kein Beweis dafür, dass eine Datei schlecht ist, und ihr Ausble
    Dateinamen in `SHA256SUMS`; beim Vergleich wird die Groß- und Kleinschreibung ignoriert.
 3. Wenn Sie `False` erhalten oder der Dateiname nicht in `SHA256SUMS` steht, führen Sie die Datei nicht aus: Löschen Sie sie und laden Sie sie erneut herunter. Stimmt sie dann immer noch nicht überein, melden Sie das bitte wie in [SECURITY.md](../../SECURITY.md) beschrieben.
 
-`SHA256SUMS` deckt nur die Dateien ab, die zu dieser Version hochgeladen wurden. Wenn Sie denselben Tag selbst bauen, erhalten Sie andere Hashes (das Kontextmenü-Paket wird bei jedem Build mit einem neuen Zertifikat signiert), und der Quellcode wird mit jeder Version veröffentlicht, falls Sie lieber selbst bauen möchten: siehe [build/README.md](../../build/README.md).
+`SHA256SUMS` deckt nur die Dateien ab, die zu dieser Version hochgeladen wurden. Wenn Sie denselben Tag selbst bauen, erhalten Sie andere Hashes (die Pakete halten fest, wann sie gebaut wurden), und der Quellcode wird mit jeder Version veröffentlicht, falls Sie lieber selbst bauen möchten: siehe [build/README.md](../../build/README.md).
 
 Sobald die Hashes übereinstimmen und Sie mit der Herkunft der Datei zufrieden sind:
 
@@ -109,37 +109,54 @@ Bis einschließlich 26.05.1 hieß 7zSTAR noch 7-ZSTar. Installieren Sie 26.06.1 
 
 Unter Windows 11 steht der Eintrag im Menü der ersten Ebene und nicht versteckt unter *Weitere Optionen anzeigen*, wo das offizielle 7-Zip und WinRAR noch immer stehen. Windows 11 listet dort eine Shell-Erweiterung nur auf, wenn sie mit Paketidentität kommt. Deshalb liefert die MSI neben dem Programm ein kleines MSIX-Paket nur mit Identität mit und registriert es bei der Installation. Die klassische Registrierung bleibt zusätzlich erhalten. Sie bringt den Eintrag unter Windows 10 und Windows 7 ins Kontextmenü, dessen Menü nur eine Ebene hat und kein *Weitere Optionen anzeigen* kennt, und sie sorgt dafür, dass er für alle funktioniert, die das alte Kontextmenü wiederhergestellt haben.
 
-Dieses Paket ist mit einem **selbstsignierten Zertifikat** signiert, und das Installationsprogramm legt es in `LocalMachine\TrustedPeople` ab – Windows stellt kein Paket bereit, dessen Signatur sich nicht auf etwas Vertrauenswürdiges zurückführen lässt. Die Deinstallation entfernt das Zertifikat zusammen mit dem Paket. Unter Windows 10 und Windows 7 tut das Installationsprogramm beides nicht: Es fügt kein Zertifikat hinzu und registriert kein Paket, und das Menü kommt allein aus der klassischen Registrierung.
+Dieses Paket ist **nicht signiert**, und das Installationsprogramm fügt Ihrem Rechner kein Zertifikat hinzu. Windows nimmt ein unsigniertes Paket dieser Art nur von einem Administrator an; deshalb legt der erhöhte Teil des Installationsprogramms es auf dem Rechner ab, und das Installationsprogramm registriert es anschließend für das Konto, das installiert. Außerdem entfernt es das selbstsignierte Zertifikat, das 7-ZSTar 26.05.1 in `LocalMachine\TrustedPeople` abgelegt hat, falls es noch dort liegt. Unter Windows 10 und Windows 7 tut das Installationsprogramm nichts davon: Es registriert kein Paket, und die klassische Registrierung allein liefert das Menü.
 
-Wenn Sie einem selbstsignierten Zertifikat lieber nicht vertrauen möchten, lehnen Sie nur diesen Teil ab und behalten Sie alles andere:
+**Das neu gestaltete Windows-11-Menü.** Windows 11 führt nach und nach ein neues Kontextmenü ein (seit dem Update vom Oktober 2026, KB5127936). Es listet Einträge von Drittanbietern unter *Einstellungen > Personalization (Personalisierung) > Context menu (Kontextmenü) > App extensions (App-Erweiterungen)* auf und lässt einen neuen Eintrag **ausgeschaltet** – dann stünde 7zSTAR in einem Untermenü *App extensions* statt in der ersten Ebene. Das Installationsprogramm schaltet 7zSTAR dort für das installierende Konto einmalig ein: Schalten Sie es aus, bleibt es auch nach einer Reparatur oder einem Upgrade von 7zSTAR aus. Beim Deinstallieren wird die Einstellung zusammen mit dem Paket entfernt. Um sie selbst zu ändern, öffnen Sie diese Seite – oder führen Sie `start ms-settings:personalization-contextmenu-extensions` aus, das sie bei *App extensions* öffnet – und klappen Sie die Liste auf.
+
+Wenn Sie das Paket gar nicht haben möchten, lehnen Sie nur diesen Teil ab und behalten alles andere:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Dann erhalten Sie nur das klassische Menü, sodass der 7zSTAR-Eintrag unter Windows 11 im Kontextmenü unter *Weitere Optionen anzeigen* steht. Um den Eintrag der ersten Ebene später einzuschalten oder nach einer normalen Installation rückgängig zu machen:
+Dann erhalten Sie nur das klassische Menü, sodass der 7zSTAR-Eintrag unter Windows 11 im Kontextmenü unter *Weitere Optionen anzeigen* steht. Den Eintrag der ersten Ebene später einzuschalten, geht in zwei Schritten, weil das Paket einmal auf dem Rechner abgelegt, aber pro Konto registriert wird:
+
+1. Ein Administrator, einmal für den Rechner, in einer PowerShell als Administrator:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Jedes Konto, das den Eintrag möchte, in seiner **eigenen, normalen** PowerShell (nicht „Als Administrator ausführen“):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Führen Sie Schritt 2 nicht aus einer PowerShell als Administrator aus, die mit dem Kennwort einer anderen Person geöffnet wurde: Die Registrierung gilt für den, der das Skript ausführt, würde also für das Konto des Administrators erfolgen, und das Standardkonto hätte weiterhin nur das klassische Menü.
+
+Um es für ein Konto rückgängig zu machen, führt dieses Konto in seiner eigenen PowerShell aus:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Dieses Zertifikat als vertrauenswürdig zu behandeln heißt, dass Windows auch **jedes andere** mit demselben Schlüssel signierte Paket ohne Warnung akzeptiert. Es wird nur für dieses eine Paket verwendet, und die Deinstallation nimmt es wieder heraus, aber dem stimmen Sie damit zu – `SPARSE=0` oben ist der Weg, es abzulehnen.
+Wenn ein anderes Konto das Paket noch registriert hat, bleibt es für dieses auf dem Rechner. War es das letzte Konto, entfernt Windows das Paket vom Rechner (getestet unter Windows 11 26H2), und bevor sich ein Konto wieder registrieren kann, muss ein Administrator Schritt 1 – oder eine Reparatur von 7zSTAR – noch einmal ausführen. Um es für alle Konten auf einmal zu entfernen, führt ein Administrator dasselbe Skript mit `-Unstage` aus; das Deinstallieren von 7zSTAR tut das ebenfalls.
 
 Die Paketregistrierung gilt pro Benutzer, und das Installationsprogramm führt sie nur für den aus, der installiert hat. Daraus folgen zwei Dinge:
 
-- Ein zweites Konto auf demselben Rechner erhält nur das klassische Menü, bis es dasselbe Skript mit `-Register` ausführt.
-- Die Deinstallation hebt die Registrierung nur für den auf, der deinstalliert. Hat jemand anderes sie registriert, überdauert seine Registrierung die Deinstallation und zeigt auf einen Ordner, den es nicht mehr gibt; dieses Konto entfernt sie mit `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Ein zweites Konto auf demselben Rechner erhält nur das klassische Menü, bis es dasselbe Skript mit `-Register` ausführt. Es ist kein Administrator nötig, solange das Paket auf dem Rechner liegt – also solange mindestens ein Konto noch dafür registriert ist, wie es das installierende Konto nach einer normalen Installation ist (mit einem Standardkonto getestet). Andernfalls meldet `-Register` in seinem Protokoll, dass das Paket nicht abgelegt ist, und ein Administrator führt zuerst Schritt 1 aus.
+- Das Deinstallieren nimmt das Paket für alle Konten vom Rechner, entfernt die Einstellung unter *App extensions* aber nur für den, der deinstalliert.
 
-**Bekannte Einschränkung: Das Menü der ersten Ebene wird nur registriert, wenn die Installation in einer interaktiven, angemeldeten Sitzung läuft.** Wird die `.msi` für alle Benutzer aus einer Remote- oder nicht interaktiven Sitzung installiert – über SSH oder bei einer stillen Verteilung durch ein Verwaltungswerkzeug –, wird weiterhin Erfolg gemeldet, aber das Windows-11-Paket wird nicht registriert, sodass nur das klassische Menü unter *Weitere Optionen anzeigen* erscheint. Im Test beendete sich `msiexec /i ... /qn` aus einer SSH-Sitzung (Sitzung 0) mit 0, während `Setup-ShellIntegration.ps1` `registration failed: 0x80070005` meldete (Zugriff verweigert); dieselbe `.msi`, aus der Konsolensitzung eines Administrators installiert, registrierte sich normal. Seit 26.06.1 steht genau das im Protokoll `%TEMP%\7zSTAR-shell-setup.log` des installierenden Kontos. Um den Eintrag nachträglich hinzuzufügen, melden Sie sich mit diesem Konto am Desktop an und reparieren 7zSTAR (*Einstellungen > Apps > Installierte Apps*, 7zSTAR, *Ändern*, *Repair* (Reparieren); oder `msiexec /fa 7zSTAR-<version>-<arch>.msi`), oder Sie führen das Skript oben mit `-Register` aus. Mit `msiexec /fa` aus der Konsolensitzung getestet: Dabei wurde das Paket registriert, das die Installation über SSH nicht registriert hatte.
+**Bekannte Einschränkung: Das Menü der ersten Ebene wird nur registriert, wenn die Installation in einer interaktiven, angemeldeten Sitzung läuft.** Wird die `.msi` für alle Benutzer aus einer Remote- oder nicht interaktiven Sitzung installiert – über SSH oder bei einer stillen Verteilung durch ein Verwaltungswerkzeug –, wird weiterhin Erfolg gemeldet, aber das Windows-11-Paket wird nicht registriert, sodass nur das klassische Menü unter *Weitere Optionen anzeigen* erscheint. Im Test beendete sich `msiexec /i ... /qn` aus einer SSH-Sitzung (Sitzung 0) mit 0, während `Setup-ShellIntegration.ps1` `registration failed: 0x80070005` meldete (Zugriff verweigert); dieselbe `.msi`, aus der Konsolensitzung eines Administrators installiert, registrierte sich normal. Seit 26.06.1 steht genau das im Protokoll `%TEMP%\7zSTAR-shell-setup.log` des installierenden Kontos. Was das Installationsprogramm als SYSTEM getan hat – alte Zertifikate entfernen, das Paket auf dem Rechner ablegen –, steht in separaten Dateien `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, eine pro Schritt, die nur ein Administrator lesen kann. Um den Eintrag nachträglich hinzuzufügen, melden Sie sich mit diesem Konto am Desktop an und reparieren 7zSTAR (*Einstellungen > Apps > Installierte Apps*, 7zSTAR, *Ändern*, *Repair* (Reparieren); oder `msiexec /fa 7zSTAR-<version>-<arch>.msi`), oder Sie führen das Skript oben mit `-Register` in der eigenen PowerShell dieses Kontos aus. Mit `msiexec /fa` aus der Konsolensitzung getestet: Dabei wurde das Paket registriert, das die Installation über SSH nicht registriert hatte.
 
-`-Status` gibt aus, was vorhanden ist und was nicht.
+`-Status` gibt aus, was vorhanden ist und was nicht; mit erhöhten Rechten ausgeführt, auch, ob das Paket auf dem Rechner liegt und für welche Konten.
 
 ### Das Paket pro Benutzer
 
 `7zSTAR-<version>-<arch>-user.msi` installiert nur für das aktuelle Konto nach `%LOCALAPPDATA%\Programs\7zSTAR`, ohne Abfrage der Benutzerkontensteuerung (UAC). Alles, was es registriert, liegt unter `HKCU`; das Paket schreibt nichts nach `HKLM` (von der eigenen Buchführung von Windows Installer abgesehen). Was es nicht so macht wie das Paket pro Computer:
 
-- **Kein Menü der ersten Ebene unter Windows 11.** Unter Windows 11 steht 7zSTAR im Kontextmenü unter *Weitere Optionen anzeigen*. Der Eintrag der ersten Ebene braucht das selbstsignierte Zertifikat als computerweit vertrauenswürdig, wofür ein Administrator nötig ist: Unter Windows 11 gemessen reicht ein Zertifikat in `CurrentUser\TrustedPeople` nicht, damit Windows das Paket bereitstellt. Deshalb lässt das Paket pro Benutzer ihn weg.
+- **Kein Menü der ersten Ebene unter Windows 11.** Unter Windows 11 steht 7zSTAR im Kontextmenü unter *Weitere Optionen anzeigen*. Der Eintrag der ersten Ebene braucht sein Paket auf dem Rechner, abgelegt von einem Administrator – Windows nimmt dieses unsignierte Paket von niemandem sonst an –, deshalb lässt das Paket pro Benutzer ihn weg.
 - **Nur eines der beiden pro Computer.** Jedes Paket weigert sich zu installieren, solange das andere installiert ist; deinstallieren Sie eines, bevor Sie das andere installieren. Das Paket pro Computer sieht nur die Kopie pro Benutzer des Kontos, das es ausführt, sodass die Installation pro Benutzer eines anderen Kontos nicht erkannt wird.
 - **Eine Gruppenrichtlinie kann sein Menü ausblenden.** Wo `EnforceShellExtensionSecurity` gesetzt ist, lädt der Datei-Explorer nur Shell-Erweiterungen, die unter dem computerweiten Schlüssel *Approved* aufgeführt sind, den eine Installation pro Benutzer nicht beschreiben kann, sodass das Kontextmenü nicht erscheint. Verwenden Sie dort das Paket pro Computer.
 - **Das Löschen eines Formats unter Extras > Optionen > System entfernt auch das Angebot von 7zSTAR dafür.** Wenn Sie dort ein Format löschen (klicken Sie auf seine Zelle, bis sie leer ist, dann OK), löscht der Dateimanager die gesamten Schlüssel `HKCU\Software\Classes\.<ext>` und `7zSTAR.<ext>` – und bei einer Installation pro Benutzer enthalten diese Schlüssel auch das, was das Paket für Einstellungen > Apps > Standard-Apps und die Liste *Öffnen mit* registriert hat. 7zSTAR verschwindet dann für dieses Format aus *Öffnen mit*, und Standard-Apps zeigt dafür einen leeren Eintrag. Die Reparatur der Installation bringt es zurück (führen Sie die `.msi` erneut aus und wählen Sie *Repair* (Reparieren)). Besser ist es, Dateitypen in Standard-Apps zuzuweisen statt im Dateimanager. Das Paket pro Computer hat dieselbe Schwachstelle an einer Stelle, die unten bei den Dateizuordnungen beschrieben ist.

@@ -32,7 +32,7 @@ A fost compilat și testat doar pe Ubuntu 24.04 cu gcc 13.3 (x86-64): compilarea
 
 **Programele de instalare și programele dintr-o versiune 7zSTAR nu sunt semnate digital de o autoritate de certificare**, iar acest proiect nu deține niciun certificat de semnare a codului. Prin urmare, Windows nu poate ști cine a publicat fișierul, iar când rulați pentru prima dată fișierul `.msi` sau un program din `.zip`, Microsoft Defender SmartScreen îl poate opri cu un avertisment. Documentația Microsoft pentru dezvoltatori enumeră „No signature” printre cazurile care afișează un avertisment cu titlul „Windows v-a protejat computerul”, în care utilizatorul trebuie să aleagă „Executați oricum” înainte ca aplicația să ruleze ([Microsoft][smartscreen-rep]). Politicile unei întreprinderi pot elimina complet această opțiune; pe un astfel de PC, întrebați persoana care îl administrează.
 
-Singurul lucru dintr-o versiune care *este* semnat este pachetul mic ce pune 7zSTAR pe primul nivel al meniului contextual din Windows 11, aflat în `.msi`-ul pentru toți utilizatorii. Certificatul său este autosemnat și generat în timpul compilării acelui pachet, deci nu este semnătura unei autorități de certificare și nu spune nimic despre cine a compilat pachetul; vedeți [meniul contextual din Windows 11](#meniul-contextual-din-windows-11) pentru ce face și cum îl puteți refuza.
+Pachetul mic ce pune 7zSTAR pe primul nivel al meniului contextual din Windows 11, aflat în `.msi`-ul pentru toți utilizatorii, nu este nici el semnat, iar programul de instalare nu adaugă niciun certificat pe calculatorul dvs.; vedeți [meniul contextual din Windows 11](#meniul-contextual-din-windows-11) pentru ce face și cum îl puteți refuza.
 
 Avertismentul nu este o dovadă că un fișier este dăunător, iar absența lui nu ar fi o dovadă că un fișier este bun. Ce puteți verifica singur este că exemplarul dumneavoastră este exact cel publicat pe pagina versiunii. Fiecare versiune conține un fișier numit `SHA256SUMS`: câte o linie pentru fiecare pachet, un hash SHA-256 urmat de numele fișierului.
 
@@ -53,10 +53,10 @@ Avertismentul nu este o dovadă că un fișier este dăunător, iar absența lui
    ștergeți fișierul și descărcați-l din nou. Dacă tot nu se potrivește, vă rugăm să
    raportați așa cum este descris în [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` acoperă doar fișierele încărcate la acea versiune. Dacă compilați singur același
-tag, veți obține alte hash-uri (pachetul meniului contextual este semnat
-cu un certificat nou la fiecare compilare), iar codul sursă este publicat
-cu fiecare versiune, dacă preferați să compilați: vedeți [build/README.md](../../build/README.md).
+`SHA256SUMS` acoperă doar fișierele încărcate la acea versiune. Dacă compilați
+singur același tag, veți obține alte hash-uri (pachetele rețin momentul în
+care au fost compilate), iar codul sursă este publicat cu fiecare versiune,
+dacă preferați să compilați: vedeți [build/README.md](../../build/README.md).
 
 După ce hash-urile se potrivesc și sunteți mulțumit de proveniența fișierului:
 
@@ -188,61 +188,108 @@ aceasta vine cu identitate de pachet, așa că MSI-ul livrează lângă program 
 nivel, fără *Afișați mai multe opțiuni*, și cea care îl menține funcțional pentru oricine
 a restabilit vechiul meniu contextual.
 
-Acel pachet este semnat cu un **certificat autosemnat**, iar programul de instalare
-îl pune în `LocalMachine\TrustedPeople` - Windows nu va implementa un pachet
-a cărui semnătură nu poate fi legată de ceva de încredere. Dezinstalarea elimină
-certificatul împreună cu pachetul. Pe Windows 10 și Windows 7, programul de instalare
-nu face niciuna dintre aceste două lucruri: nu adaugă niciun certificat și nu înregistrează niciun pachet, iar
-înregistrarea clasică singură oferă meniul.
+Acel pachet este **nesemnat**, iar programul de instalare nu adaugă niciun
+certificat pe calculatorul dvs. Windows acceptă un pachet nesemnat de acest
+fel doar de la un Administrator, așa că partea cu drepturi ridicate a
+programului de instalare îl pune pe calculator, iar apoi programul de
+instalare îl înregistrează pentru contul care instalează. Elimină totodată
+certificatul autosemnat pe care 7-ZSTar 26.05.1 l-a adăugat în
+`LocalMachine\TrustedPeople`, dacă mai este acolo. În Windows 10 și Windows 7,
+programul de instalare nu face nimic din toate acestea: nu înregistrează
+niciun pachet, iar înregistrarea clasică singură oferă meniul.
 
-Dacă preferați să nu acordați încredere unui certificat autosemnat, refuzați doar
-acea parte și păstrați tot restul:
+**Noul meniu din Windows 11.** Windows 11 lansează treptat un meniu contextual
+nou (din actualizarea din octombrie 2026, KB5127936), care listează intrările
+terțe la *Setări > Personalization (Personalizare) > Context menu (Meniu
+contextual) > App extensions (Extensii de aplicații)* și lasă o intrare nouă
+**dezactivată**, ceea ce ar pune 7zSTAR într-un submeniu *App extensions*, în
+loc de primul nivel. Programul de instalare activează acolo 7zSTAR pentru
+contul care instalează, o singură dată: dacă îl dezactivați, repararea sau
+actualizarea 7zSTAR îl lasă dezactivat. Dezinstalarea elimină această setare
+odată cu pachetul. Pentru a o schimba chiar dvs., deschideți pagina respectivă -
+sau rulați `start ms-settings:personalization-contextmenu-extensions`, care
+o deschide la *App extensions* - și extindeți lista.
+
+Dacă preferați să nu aveți deloc pachetul, refuzați doar această parte și
+păstrați tot restul:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Veți avea atunci doar meniul clasic, deci în Windows 11 intrarea 7zSTAR se află în
-meniul contextual sub *Afișați mai multe opțiuni*. Pentru a activa mai târziu intrarea de prim nivel sau pentru a o anula după o instalare obișnuită:
+Veți avea atunci doar meniul clasic, deci în Windows 11 intrarea 7zSTAR se
+află în meniul contextual, sub *Afișați mai multe opțiuni*. Activarea
+ulterioară a intrării de prim nivel se face în doi pași, pentru că pachetul se
+pune pe calculator o singură dată, dar se înregistrează pe cont:
+
+1. Un Administrator, o singură dată pentru calculator, într-un PowerShell de
+   administrator:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Fiecare cont care vrea intrarea, în **propriul** PowerShell obișnuit (nu
+   „Executare ca administrator”):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Nu faceți pasul 2 dintr-un PowerShell de administrator deschis cu parola
+altcuiva: înregistrarea este pentru cel care rulează scriptul, așa că ar
+ajunge la contul administratorului, iar contul standard ar avea în continuare
+doar meniul clasic.
+
+Pentru a o anula pentru un cont, acel cont rulează, în propriul PowerShell:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Acordarea de încredere acelui certificat înseamnă că Windows va accepta fără avertisment și **orice alt** pachet
-semnat cu aceeași cheie. Ea este folosită întotdeauna doar pentru acest pachet,
-iar dezinstalarea o elimină, dar la aceasta vă dați acordul -
-`SPARSE=0` de mai sus este modalitatea de a o refuza.
+Dacă un alt cont mai are pachetul înregistrat, acesta rămâne pe calculator
+pentru el. Dacă era ultimul cont, Windows îl elimină de pe calculator (testat
+pe Windows 11 26H2), iar înainte ca un cont să îl poată înregistra din nou, un
+Administrator trebuie să ruleze încă o dată pasul 1 - sau să repare 7zSTAR.
+Pentru a-l scoate de la toate conturile deodată, un Administrator rulează
+același script cu `-Unstage`; dezinstalarea 7zSTAR face și ea acest lucru.
 
 Înregistrarea pachetului se face pe utilizator, iar programul de instalare o execută doar pentru cine
 a instalat. Două consecințe:
 
 - Un al doilea cont de pe același calculator are doar meniul clasic, până când
-  rulează același script cu `-Register`.
-- Dezinstalarea anulează înregistrarea doar pentru cine dezinstalează. Dacă altcineva
-  a înregistrat-o, înregistrarea lui supraviețuiește dezinstalării și indică un
-  folder care nu mai există; acel cont o șterge cu
-  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+  rulează același script cu `-Register`. Nu este nevoie de un Administrator
+  cât timp pachetul se află pe calculator - adică cât timp cel puțin un cont
+  îl are încă înregistrat, așa cum îl are contul care instalează după o
+  instalare obișnuită (testat cu un cont standard). Altfel, `-Register` spune
+  în jurnalul său că pachetul nu este pus pe calculator, iar un Administrator
+  rulează mai întâi pasul 1.
+- Dezinstalarea scoate pachetul de pe calculator pentru toate conturile, dar
+  elimină setarea *App extensions* doar pentru cine dezinstalează.
 
-**Limitare cunoscută: meniul de prim nivel este înregistrat doar dacă instalarea
-rulează într-o sesiune interactivă, cu utilizator conectat.** Instalarea `.msi`-ului pentru toți utilizatorii
-dintr-o sesiune la distanță sau neinteractivă - prin SSH sau o implementare silențioasă dintr-un
-instrument de administrare - raportează totuși succes, dar pachetul pentru Windows 11 nu
-este înregistrat, așa că apare doar meniul clasic de sub *Afișați mai multe opțiuni*. În
-test, `msiexec /i ... /qn` dintr-o sesiune SSH (sesiunea 0) s-a încheiat cu 0, în timp ce
-`Setup-ShellIntegration.ps1` a raportat `registration failed: 0x80070005`
-(Access is denied.); același `.msi` instalat din sesiunea de consolă a unui Administrator
-s-a înregistrat normal. Începând cu 26.06.1, jurnalul
-`%TEMP%\7zSTAR-shell-setup.log` al contului care instalează spune acest lucru
-explicit. Pentru a adăuga intrarea ulterior, conectați-vă la desktop cu acel
-cont și reparați 7zSTAR (*Setări > Aplicații > Aplicații instalate*, 7zSTAR,
-*Modificare*, *Repair*; sau `msiexec /fa 7zSTAR-<version>-<arch>.msi`) ori
-rulați scriptul de mai sus cu `-Register`. Testat cu `msiexec /fa` din
-sesiunea de consolă: a înregistrat pachetul pe care instalarea prin SSH nu îl
-înregistrase.
+**Limitare cunoscută: meniul de prim nivel este înregistrat doar dacă
+instalarea rulează într-o sesiune interactivă, cu utilizator conectat.**
+Instalarea `.msi`-ului pentru toți utilizatorii dintr-o sesiune la distanță
+sau neinteractivă - prin SSH sau o implementare silențioasă dintr-un
+instrument de administrare - raportează totuși succes, dar pachetul pentru
+Windows 11 nu este înregistrat, așa că apare doar meniul clasic de sub
+*Afișați mai multe opțiuni*. În test, `msiexec /i ... /qn` dintr-o sesiune SSH
+(sesiunea 0) s-a încheiat cu 0, în timp ce `Setup-ShellIntegration.ps1` a
+raportat `registration failed: 0x80070005` (Access is denied.); același `.msi`
+instalat din sesiunea de consolă a unui Administrator s-a înregistrat normal.
+Începând cu 26.06.1, jurnalul `%TEMP%\7zSTAR-shell-setup.log` al contului care
+instalează spune acest lucru explicit; ceea ce a făcut programul de instalare
+ca SYSTEM - eliminarea certificatelor vechi, punerea pachetului pe calculator
+- se află în fișiere `C:\Windows\Temp\7zSTAR-shell-setup-*.log` separate, câte
+unul pe pas, pe care le poate citi doar un Administrator. Pentru a adăuga
+intrarea ulterior, conectați-vă la desktop cu acel cont și reparați 7zSTAR
+(*Setări > Aplicații > Aplicații instalate*, 7zSTAR, *Modificare*, *Repair*;
+sau `msiexec /fa 7zSTAR-<version>-<arch>.msi`) ori rulați scriptul de mai sus
+cu `-Register` în propriul PowerShell al acelui cont. Testat cu `msiexec /fa`
+din sesiunea de consolă: a înregistrat pachetul pe care instalarea prin SSH nu
+îl înregistrase.
 
-`-Status` afișează ce este și ce nu este configurat.
+`-Status` afișează ce este și ce nu este configurat; rulat cu drepturi ridicate, afișează și dacă pachetul se află pe calculator și pentru ce conturi.
 
 ### Pachetul pe utilizator
 
@@ -251,12 +298,11 @@ sesiunea de consolă: a înregistrat pachetul pe care instalarea prin SSH nu îl
 se află sub `HKCU`; pachetul nu scrie nimic în `HKLM` (în afară de evidența proprie a Windows Installer). Ce nu face
 așa cum face pachetul pe mașină:
 
-- **Fără meniul de prim nivel din Windows 11.** În Windows 11, 7zSTAR se află în
-  meniul contextual sub *Afișați mai multe opțiuni*. Intrarea de prim nivel are nevoie ca
-  certificatul autosemnat să fie de încredere la nivel de mașină, ceea ce cere un Administrator:
-  măsurat pe Windows 11, un certificat din `CurrentUser\TrustedPeople` nu
-  este suficient pentru ca Windows să implementeze pachetul. De aceea pachetul pe utilizator
-  o lasă deoparte.
+- **Fără meniul de prim nivel din Windows 11.** În Windows 11, 7zSTAR se află
+  în meniul contextual sub *Afișați mai multe opțiuni*. Intrarea de prim nivel
+  are nevoie ca pachetul ei să fie pus pe calculator de un Administrator
+  (Windows nu acceptă acest pachet nesemnat de la nimeni altcineva), de aceea
+  pachetul pe utilizator o lasă deoparte.
 - **Doar unul dintre cele două pe o mașină.** Fiecare pachet refuză să se instaleze cât timp
   celălalt este instalat; dezinstalați-l pe unul înainte de a-l instala pe celălalt. Pachetul
   pe mașină poate vedea doar copia pe utilizator a contului care îl rulează,

@@ -32,7 +32,7 @@ Dit is alleen gebouwd en getest op Ubuntu 24.04 met gcc 13.3 (x86-64): de build 
 
 **De installatieprogramma's en programma's in een 7zSTAR-release zijn niet door een certificeringsinstantie ondertekend**, en dit project heeft geen certificaat voor code-ondertekening. Windows kan daarom niet zien wie het bestand heeft gepubliceerd, en wanneer je de `.msi`, of een programma uit de `.zip`, voor het eerst uitvoert, kan Microsoft Defender SmartScreen het met een waarschuwing tegenhouden. De ontwikkelaarsdocumentatie van Microsoft noemt "No signature" als een van de gevallen waarin een waarschuwing met de titel "Windows protected your PC" (in een Nederlandstalige Windows: Uw pc wordt beschermd) verschijnt, waarbij de gebruiker "Run anyway" (Toch uitvoeren) moet kiezen voordat de app start ([Microsoft][smartscreen-rep]). Bedrijfsbeleid kan die keuze helemaal wegnemen; vraag het op zo'n pc aan degene die de pc beheert.
 
-Het enige onderdeel van een release dat *wel* is ondertekend, is het kleine pakket dat 7zSTAR op het eerste niveau van het Windows 11-contextmenu zet, in de `.msi` voor alle gebruikers. Het certificaat is zelfondertekend en wordt gegenereerd terwijl alleen dat pakket wordt gebouwd; het is dus geen handtekening van een certificeringsinstantie en zegt niets over wie het pakket heeft gebouwd; zie [het Windows 11-contextmenu](#het-windows-11-contextmenu) voor wat het doet en hoe je het kunt weigeren.
+Het kleine pakket dat 7zSTAR op het eerste niveau van het Windows 11-contextmenu zet (in de `.msi` voor alle gebruikers) is ook niet ondertekend, en het installatieprogramma voegt geen certificaat toe aan je computer; zie [het Windows 11-contextmenu](#het-windows-11-contextmenu) voor wat het doet en hoe je het kunt weigeren.
 
 De waarschuwing is geen bewijs dat een bestand slecht is, en het ontbreken ervan zou geen bewijs zijn dat een bestand goed is. Wat je zelf kunt controleren, is dat jouw exemplaar precies dat is wat op de releasepagina is gepubliceerd. Elke release bevat een bestand met de naam `SHA256SUMS`: één regel per pakket, een SHA-256-hash gevolgd door de bestandsnaam.
 
@@ -53,7 +53,7 @@ De waarschuwing is geen bewijs dat een bestand slecht is, en het ontbreken ervan
    verwijder het en download het opnieuw. Komt het nog steeds niet overeen, meld dit dan zoals
    beschreven in [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` dekt alleen de bestanden die bij die release zijn geüpload. Als je dezelfde tag zelf bouwt, krijg je andere hashes (het pakket voor het contextmenu wordt bij elke build met een nieuw certificaat ondertekend), en de broncode wordt bij elke release gepubliceerd als je liever zelf bouwt: zie [build/README.md](../../build/README.md).
+`SHA256SUMS` dekt alleen de bestanden die bij die release zijn geüpload. Als je dezelfde tag zelf bouwt, krijg je andere hashes (de pakketten leggen vast wanneer ze zijn gebouwd), en de broncode wordt bij elke release gepubliceerd als je liever zelf bouwt: zie [build/README.md](../../build/README.md).
 
 Zodra de hashes overeenkomen en je tevreden bent over waar het bestand vandaan komt:
 
@@ -111,37 +111,54 @@ Tot en met versie 26.05.1 heette 7zSTAR nog 7-ZSTar. Installeer 26.06.1 eroverhe
 
 Op Windows 11 staat het item in het menu op het eerste niveau, en niet verstopt onder *Meer opties weergeven*, waar de officiële 7-Zip en WinRAR nog steeds zitten. Windows 11 toont daar alleen een shell-extensie als die met pakketidentiteit wordt geleverd, dus de MSI levert naast het programma een klein MSIX-pakket dat alleen uit identiteit bestaat en registreert dat tijdens de installatie. De klassieke registratie blijft ook behouden. Die zorgt ervoor dat het item in het contextmenu staat op Windows 10 en Windows 7, waarvan het menu één niveau heeft zonder *Meer opties weergeven*, en houdt het werkend voor iedereen die het oude contextmenu heeft hersteld.
 
-Dat pakket is ondertekend met een **zelfondertekend certificaat**, en het installatieprogramma zet dat in `LocalMachine\TrustedPeople` - Windows implementeert geen pakket waarvan de handtekening niet naar iets vertrouwds is te herleiden. Bij het verwijderen gaat het certificaat samen met het pakket weg. Op Windows 10 en Windows 7 doet het installatieprogramma geen van beide: het voegt geen certificaat toe en registreert geen pakket, en alleen de klassieke registratie levert het menu.
+Dat pakket is **niet ondertekend**, en het installatieprogramma voegt geen certificaat toe aan je computer. Windows accepteert een niet-ondertekend pakket van dit soort alleen van een Administrator; daarom zet het verhoogde deel van het installatieprogramma het op de computer, waarna het installatieprogramma het registreert voor het account dat installeert. Het verwijdert ook het zelfondertekende certificaat dat 7-ZSTar 26.05.1 aan `LocalMachine\TrustedPeople` heeft toegevoegd, als dat er nog staat. Op Windows 10 en Windows 7 doet het installatieprogramma niets hiervan: het registreert geen pakket, en de klassieke registratie alleen levert het menu.
 
-Wil je een zelfondertekend certificaat liever niet vertrouwen, weiger dan alleen dat onderdeel en behoud al het andere:
+**Het opnieuw ontworpen Windows 11-menu.** Windows 11 rolt geleidelijk een nieuw contextmenu uit (sinds de update van oktober 2026, KB5127936) dat items van derden toont onder *Instellingen > Personalization (Persoonlijke instellingen) > Context menu (Contextmenu) > App extensions (App-extensies)* en een nieuw item **uit** laat staan – waardoor 7zSTAR in een submenu *App extensions* zou komen in plaats van op het eerste niveau. Het installatieprogramma zet 7zSTAR daar eenmalig aan voor het account dat installeert: als je het uitzet, blijft het uit na het herstellen of upgraden van 7zSTAR. Bij het verwijderen verdwijnt de instelling samen met het pakket. Om het zelf te wijzigen open je die pagina – of voer je `start ms-settings:personalization-contextmenu-extensions` uit, waarmee je bij *App extensions* uitkomt – en vouw je de lijst uit.
+
+Wil je het pakket helemaal niet hebben, weiger dan alleen dat onderdeel en behoud al het andere:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Je krijgt dan alleen het klassieke menu, dus op Windows 11 staat het 7zSTAR-item in het contextmenu onder *Meer opties weergeven*. Om het item op het eerste niveau later alsnog in te schakelen, of om het na een normale installatie ongedaan te maken:
+Dan krijg je alleen het klassieke menu, dus op Windows 11 staat het 7zSTAR-item in het contextmenu onder *Meer opties weergeven*. Het item op het eerste niveau later aanzetten gaat in twee stappen, omdat het pakket eenmalig op de computer wordt gezet maar per account wordt geregistreerd:
+
+1. Een Administrator, eenmalig voor de computer, in een PowerShell als administrator:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Elk account dat het item wil, in zijn **eigen, gewone** PowerShell (niet “Als administrator uitvoeren”):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Doe stap 2 niet vanuit een PowerShell als administrator die met het wachtwoord van iemand anders is geopend: de registratie geldt voor wie het script uitvoert, dus ze zou voor het account van de Administrator gelden en het standaardaccount houdt alleen het klassieke menu.
+
+Om het voor één account ongedaan te maken voert dat account in zijn eigen PowerShell uit:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Dat certificaat vertrouwen betekent dat Windows ook **elk ander** pakket dat met dezelfde sleutel is ondertekend zonder waarschuwing accepteert. Het wordt uitsluitend voor dit ene pakket gebruikt en bij het verwijderen weer ingetrokken, maar daar ga je wel mee akkoord - `SPARSE=0` hierboven is de manier om het te weigeren.
+Als een ander account het pakket nog geregistreerd heeft, blijft het voor dat account op de computer staan. Was het het laatste account, dan haalt Windows het van de computer (getest op Windows 11 26H2), en voordat een account het opnieuw kan registreren, moet een Administrator stap 1 – of een herstel van 7zSTAR – nog eens uitvoeren. Om het voor alle accounts tegelijk te verwijderen, voert een Administrator hetzelfde script uit met `-Unstage`; 7zSTAR verwijderen doet dat ook.
 
 Pakketregistratie gebeurt per gebruiker, en het installatieprogramma voert die alleen uit voor degene die heeft geïnstalleerd. Twee gevolgen:
 
-- Een tweede account op dezelfde computer krijgt alleen het klassieke menu, totdat het hetzelfde script met `-Register` uitvoert.
-- Bij het verwijderen wordt de registratie alleen ongedaan gemaakt voor degene die verwijdert. Als iemand anders het heeft geregistreerd, blijft diens registratie na het verwijderen bestaan en wijst die naar een map die er niet meer is; dat account wist die met `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Een tweede account op dezelfde computer krijgt alleen het klassieke menu, totdat het hetzelfde script met `-Register` uitvoert. Er is geen Administrator nodig zolang het pakket op de computer staat – dat wil zeggen zolang minstens één account er nog voor geregistreerd is, zoals het installerende account dat is na een normale installatie (getest met een standaardaccount). Anders meldt `-Register` in zijn logbestand dat het pakket niet is klaargezet, en voert een Administrator eerst stap 1 uit.
+- Het verwijderen haalt het pakket voor alle accounts van de computer, maar verwijdert de instelling onder *App extensions* alleen voor wie verwijdert.
 
-**Bekende beperking: het menu op het eerste niveau wordt alleen geregistreerd als de installatie in een interactieve, aangemelde sessie draait.** Het installeren van de `.msi` voor alle gebruikers vanuit een externe of niet-interactieve sessie - via SSH, of een stille uitrol vanuit een beheerprogramma - meldt nog steeds succes, maar het Windows 11-pakket wordt niet geregistreerd, dus alleen het klassieke menu onder *Meer opties weergeven* verschijnt. In de test sloot `msiexec /i ... /qn` vanuit een SSH-sessie (sessie 0) af met 0, terwijl `Setup-ShellIntegration.ps1` `registration failed: 0x80070005` meldde (toegang geweigerd); dezelfde `.msi`, geïnstalleerd vanuit de consolesessie van een Administrator, registreerde normaal. Sinds 26.06.1 staat dat met zoveel woorden in het logbestand `%TEMP%\7zSTAR-shell-setup.log` van het installerende account. Wil je het item achteraf toevoegen, meld je dan met dat account aan op het bureaublad en herstel 7zSTAR (*Instellingen > Apps > Geïnstalleerde apps*, 7zSTAR, *Wijzigen*, *Repair*; of `msiexec /fa 7zSTAR-<version>-<arch>.msi`), of voer het bovenstaande script uit met `-Register`. Getest met `msiexec /fa` vanuit de consolesessie: daarmee werd het pakket geregistreerd dat de installatie via SSH niet had geregistreerd.
+**Bekende beperking: het menu op het eerste niveau wordt alleen geregistreerd als de installatie in een interactieve, aangemelde sessie draait.** Het installeren van de `.msi` voor alle gebruikers vanuit een externe of niet-interactieve sessie - via SSH, of een stille uitrol vanuit een beheerprogramma - meldt nog steeds succes, maar het Windows 11-pakket wordt niet geregistreerd, dus alleen het klassieke menu onder *Meer opties weergeven* verschijnt. In de test sloot `msiexec /i ... /qn` vanuit een SSH-sessie (sessie 0) af met 0, terwijl `Setup-ShellIntegration.ps1` `registration failed: 0x80070005` meldde (toegang geweigerd); dezelfde `.msi`, geïnstalleerd vanuit de consolesessie van een Administrator, registreerde normaal. Sinds 26.06.1 staat dat met zoveel woorden in het logbestand `%TEMP%\7zSTAR-shell-setup.log` van het installerende account. Wat het installatieprogramma als SYSTEM deed – oude certificaten verwijderen, het pakket op de computer zetten – staat in aparte bestanden `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, één per stap, die alleen een Administrator kan lezen. Wil je het item achteraf toevoegen, meld je dan met dat account aan op het bureaublad en herstel 7zSTAR (*Instellingen > Apps > Geïnstalleerde apps*, 7zSTAR, *Wijzigen*, *Repair*; of `msiexec /fa 7zSTAR-<version>-<arch>.msi`), of voer het bovenstaande script uit met `-Register` in de eigen PowerShell van dat account. Getest met `msiexec /fa` vanuit de consolesessie: daarmee werd het pakket geregistreerd dat de installatie via SSH niet had geregistreerd.
 
-`-Status` toont wat wel en niet aanwezig is.
+`-Status` toont wat wel en niet aanwezig is; verhoogd uitgevoerd ook of het pakket op de computer staat en voor welke accounts.
 
 ### Het pakket per gebruiker
 
 `7zSTAR-<version>-<arch>-user.msi` installeert alleen voor het huidige account, in `%LOCALAPPDATA%\Programs\7zSTAR`, zonder melding van Gebruikersaccountbeheer. Alles wat het registreert komt onder `HKCU`; het pakket schrijft niets naar `HKLM` (de eigen administratie van Windows Installer daargelaten). Wat het niet doet zoals het pakket per computer:
 
-- **Geen Windows 11-menu op eerste niveau.** Op Windows 11 staat 7zSTAR in het contextmenu onder *Meer opties weergeven*. Voor het item op het eerste niveau moet het zelfondertekende certificaat computerbreed worden vertrouwd, wat een Administrator vereist: gemeten op Windows 11 is een certificaat in `CurrentUser\TrustedPeople` niet genoeg om het pakket door Windows te laten implementeren. Het pakket per gebruiker laat het dus weg.
+- **Geen Windows 11-menu op eerste niveau.** Op Windows 11 staat 7zSTAR in het contextmenu onder *Meer opties weergeven*. Voor het item op het eerste niveau moet een Administrator het pakket op de computer zetten – Windows accepteert dat niet-ondertekende pakket van niemand anders – dus het pakket per gebruiker laat het weg.
 - **Eén van de twee per computer.** Elk pakket weigert te installeren zolang het andere is geïnstalleerd; verwijder het ene voordat je het andere installeert. Het pakket per computer kan alleen de installatie per gebruiker zien van het account dat het uitvoert, dus de installatie per gebruiker van een ander account wordt niet gedetecteerd.
 - **Groepsbeleid kan het menu verbergen.** Waar `EnforceShellExtensionSecurity` is ingesteld, laadt Verkenner alleen shell-extensies die onder de computerbrede sleutel *Approved* staan, waarnaar een installatie per gebruiker niet kan schrijven, dus het contextmenu verschijnt niet. Gebruik daar het pakket per computer.
 - **Een formaat wissen onder Extra > Opties... > Systeem verwijdert ook het aanbod van 7zSTAR ervoor.** Wanneer je daar een formaat wist (klik op de cel totdat die leeg is, en dan op OK), verwijdert het bestandsbeheer (7zFM) de volledige sleutels `HKCU\Software\Classes\.<ext>` en `7zSTAR.<ext>` - en bij een installatie per gebruiker bevatten die sleutels ook wat het pakket heeft geregistreerd voor Instellingen > Apps > Standaard-apps en de lijst *Openen met*. 7zSTAR verdwijnt dan uit *Openen met* voor dat formaat, en Standaard-apps toont er een lege vermelding voor. Het herstellen van de installatie zet het terug (voer de `.msi` opnieuw uit en kies *Repair*). Beter is het bestandstypen toe te wijzen in Standaard-apps in plaats van in het bestandsbeheer. Het pakket per computer heeft op één plek hetzelfde zwakke punt, beschreven hieronder bij bestandskoppelingen.

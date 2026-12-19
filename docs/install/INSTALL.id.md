@@ -77,11 +77,10 @@ mencantumkan "No signature" sebagai salah satu kasus yang menampilkan peringatan
 ("Tetap jalankan") sebelum aplikasi berjalan ([Microsoft][smartscreen-rep]). Kebijakan perusahaan dapat
 menghapus pilihan itu sepenuhnya; di PC seperti itu, tanyakan kepada pihak yang mengelolanya.
 
-Satu-satunya hal dalam rilis yang *ditandatangani* adalah paket kecil yang menempatkan
-7zSTAR di tingkat pertama menu klik kanan Windows 11, di dalam
-`.msi` untuk semua pengguna. Sertifikatnya ditandatangani sendiri (self-signed) dan dibuat saat paket
-itu dibangun, jadi itu bukan tanda tangan otoritas sertifikat dan tidak menyatakan apa pun tentang
-siapa yang membangun paket tersebut; lihat [menu klik kanan Windows 11](#menu-klik-kanan-windows-11)
+Paket kecil yang menempatkan 7zSTAR di tingkat pertama menu klik kanan Windows 11,
+di dalam `.msi` untuk semua pengguna, juga tidak ditandatangani, dan penginstal
+tidak menambahkan sertifikat apa pun ke mesin Anda; lihat
+[menu klik kanan Windows 11](#menu-klik-kanan-windows-11)
 untuk fungsinya dan cara menolaknya.
 
 Peringatan itu bukan bukti bahwa sebuah file buruk, dan ketiadaannya bukan bukti
@@ -109,8 +108,7 @@ sama dengan yang dipublikasikan di halaman rilis. Setiap rilis menyertakan file 
    laporkan seperti dijelaskan di [SECURITY.md](../../SECURITY.md).
 
 `SHA256SUMS` hanya mencakup file yang diunggah ke rilis tersebut. Membangun tag yang sama
-sendiri menghasilkan hash yang berbeda (paket menu klik kanan ditandatangani
-dengan sertifikat baru pada setiap build), dan kode sumber dipublikasikan pada
+sendiri menghasilkan hash yang berbeda (paket mencatat kapan paket itu dibangun), dan kode sumber dipublikasikan pada
 setiap rilis jika Anda lebih suka membangunnya sendiri: lihat [build/README.md](../../build/README.md).
 
 Setelah hash cocok dan Anda yakin dengan asal file:
@@ -248,14 +246,26 @@ di menu klik kanan pada Windows 10 dan Windows 7, yang menunya hanya satu
 tingkat tanpa *Tampilkan opsi lainnya*, dan yang membuatnya tetap berfungsi bagi siapa pun
 yang telah mengembalikan menu konteks lama.
 
-Paket itu ditandatangani dengan **sertifikat self-signed**, dan penginstal
-menempatkannya di `LocalMachine\TrustedPeople` - Windows tidak akan men-deploy paket
-yang tanda tangannya tidak dapat dikaitkan ke sesuatu yang tepercaya. Uninstal menghapus
-sertifikat bersama paketnya. Di Windows 10 dan Windows 7 penginstal
-tidak melakukan keduanya: tidak menambahkan sertifikat dan tidak mendaftarkan paket, dan
+Paket itu **tidak ditandatangani**, dan penginstal tidak menambahkan sertifikat apa pun ke
+mesin Anda. Windows hanya menerima paket tak bertanda tangan seperti ini dari Administrator,
+sehingga bagian penginstal yang berjalan dengan hak istimewa menempatkan paket itu di mesin,
+lalu penginstal mendaftarkannya untuk akun yang menginstal. Penginstal juga menghapus sertifikat
+self-signed yang ditambahkan 7-ZSTar 26.05.1 ke `LocalMachine\TrustedPeople`, jika masih ada.
+Di Windows 10 dan Windows 7 penginstal tidak melakukan semua itu: tidak mendaftarkan paket, dan
 registrasi klasik saja yang menyediakan menunya.
 
-Jika Anda tidak ingin memercayai sertifikat self-signed, tolak bagian itu saja
+**Menu Windows 11 yang didesain ulang.** Windows 11 secara bertahap meluncurkan menu klik kanan
+baru (sejak pembaruan Oktober 2026, KB5127936) yang mencantumkan entri pihak ketiga di
+*Pengaturan > Personalization (Personalisasi) > Context menu (Menu konteks) > App extensions (Ekstensi aplikasi)*
+dan membiarkan entri baru dalam keadaan **nonaktif**, yang akan menempatkan 7zSTAR di submenu
+*App extensions* alih-alih tingkat pertama. Penginstal mengaktifkan 7zSTAR di sana untuk akun yang
+menginstal, satu kali saja: jika Anda menonaktifkannya, memperbaiki atau meningkatkan 7zSTAR
+membiarkannya tetap nonaktif. Uninstal menghapus pengaturan itu bersama paketnya. Untuk
+mengubahnya sendiri, buka halaman itu - atau jalankan
+`start ms-settings:personalization-contextmenu-extensions`, yang membukanya di *App extensions* -
+lalu perluas daftarnya.
+
+Jika Anda tidak ingin ada paket itu sama sekali, tolak bagian itu saja
 dan pertahankan yang lainnya:
 
 ```
@@ -263,28 +273,51 @@ msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
 Anda kemudian hanya mendapatkan menu klasik, sehingga di Windows 11 entri 7zSTAR berada di
-menu klik kanan di bawah *Tampilkan opsi lainnya*. Untuk mengaktifkan entri tingkat pertama
-kemudian, atau membatalkannya setelah instalasi normal:
+menu klik kanan di bawah *Tampilkan opsi lainnya*. Mengaktifkan entri tingkat pertama
+kemudian terdiri dari dua langkah, karena paket ditempatkan di mesin satu kali tetapi
+didaftarkan per akun:
+
+1. Seorang Administrator, satu kali untuk mesin, di PowerShell Administrator:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Setiap akun yang menginginkan entri itu, di PowerShell **miliknya sendiri yang biasa**
+   (bukan "Jalankan sebagai administrator"):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Jangan lakukan langkah 2 dari PowerShell Administrator yang dibuka dengan kata sandi orang lain:
+registrasi berlaku untuk siapa pun yang menjalankan skrip, sehingga akan terdaftar untuk akun
+Administrator dan akun standar tetap hanya memiliki menu klasik.
+
+Untuk membatalkannya bagi satu akun, akun itu menjalankan, di PowerShell miliknya sendiri:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Memercayai sertifikat itu berarti Windows juga akan menerima **paket lain apa pun**
-yang ditandatangani dengan kunci yang sama tanpa peringatan. Sertifikat itu hanya digunakan untuk
-satu paket ini, dan uninstal mencabutnya kembali, tetapi itulah yang Anda setujui -
-`SPARSE=0` di atas adalah cara untuk menolaknya.
+Jika akun lain masih mendaftarkan paket itu, paket tetap ada di mesin untuk akun tersebut.
+Jika ini akun terakhir, Windows menghapus paket dari mesin (diuji di Windows 11 26H2), dan
+sebelum akun mana pun dapat mendaftarkannya lagi, seorang Administrator harus menjalankan
+langkah 1 - atau memperbaiki 7zSTAR - sekali lagi. Untuk menghapusnya dari semua akun sekaligus,
+seorang Administrator menjalankan skrip yang sama dengan `-Unstage`; uninstal 7zSTAR juga
+melakukannya.
 
 Registrasi paket bersifat per pengguna, dan penginstal hanya menjalankannya untuk siapa pun yang
 menginstal. Dua konsekuensinya:
 
 - Akun kedua di mesin yang sama hanya mendapatkan menu klasik, sampai akun itu
-  menjalankan skrip yang sama dengan `-Register`.
-- Uninstal hanya membatalkan registrasi untuk yang menjalankan uninstal. Jika orang lain
-  yang mendaftarkannya, registrasi mereka tetap ada setelah uninstal dan menunjuk ke
-  folder yang sudah tidak ada; akun itu membersihkannya dengan
-  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+  menjalankan skrip yang sama dengan `-Register`. Tidak diperlukan Administrator selama
+  paket ada di mesin - yaitu selama setidaknya satu akun masih mendaftarkannya, seperti akun
+  yang menginstal setelah instalasi normal (diuji dengan akun standar). Jika tidak, `-Register`
+  menyatakan di lognya bahwa paket belum ditempatkan di mesin, dan seorang Administrator
+  menjalankan langkah 1 terlebih dahulu.
+- Uninstal menghapus paket dari mesin untuk semua akun, tetapi menghapus pengaturan
+  *App extensions* hanya untuk yang menjalankan uninstal.
 
 **Keterbatasan yang diketahui: menu tingkat pertama hanya terdaftar jika instalasi
 berjalan dalam sesi interaktif yang sudah masuk (sign-in).** Menginstal `.msi` untuk semua pengguna
@@ -295,14 +328,18 @@ pengujian, `msiexec /i ... /qn` dari sesi SSH (sesi 0) selesai dengan kode 0
 sementara `Setup-ShellIntegration.ps1` melaporkan `registration failed: 0x80070005`
 (akses ditolak); `.msi` yang sama yang diinstal dari sesi konsol Administrator
 terdaftar secara normal. Sejak 26.06.1, log `%TEMP%\7zSTAR-shell-setup.log`
-milik akun yang menginstal menyatakannya secara gamblang. Untuk menambahkan
+milik akun yang menginstal menyatakannya secara gamblang; apa yang dilakukan penginstal
+sebagai SYSTEM - menghapus sertifikat lama, menempatkan paket di mesin - ada di file
+`C:\Windows\Temp\7zSTAR-shell-setup-*.log` terpisah, satu per langkah, yang hanya dapat dibaca
+Administrator. Untuk menambahkan
 entri itu belakangan, masuk (sign-in) ke desktop dengan akun tersebut lalu
 perbaiki 7zSTAR (*Pengaturan > Aplikasi > Aplikasi terinstal*, 7zSTAR, *Ubah*,
 *Repair*; atau `msiexec /fa 7zSTAR-<version>-<arch>.msi`), atau jalankan skrip
-di atas dengan `-Register`. Diuji dengan `msiexec /fa` dari sesi konsol: paket
+di atas dengan `-Register` di PowerShell milik akun itu sendiri. Diuji dengan `msiexec /fa` dari sesi konsol: paket
 yang tidak terdaftar lewat instalasi SSH kini terdaftar.
 
-`-Status` mencetak apa yang sudah dan belum terpasang.
+`-Status` mencetak apa yang sudah dan belum terpasang; jika dijalankan dengan hak istimewa,
+juga apakah paket ada di mesin dan untuk akun mana saja.
 
 ### Paket per pengguna
 
@@ -313,9 +350,8 @@ sendiri). Hal yang tidak dilakukannya seperti paket per mesin:
 
 - **Tidak ada menu tingkat pertama Windows 11.** Di Windows 11, 7zSTAR berada di
   menu klik kanan di bawah *Tampilkan opsi lainnya*. Entri tingkat pertama memerlukan
-  sertifikat self-signed yang dipercaya di seluruh mesin, yang membutuhkan Administrator:
-  diukur di Windows 11, sertifikat di `CurrentUser\TrustedPeople` tidak
-  cukup agar Windows men-deploy paket tersebut. Jadi paket per pengguna
+  paketnya ditempatkan di mesin oleh Administrator - Windows tidak menerima paket
+  tak bertanda tangan itu dari siapa pun yang lain - jadi paket per pengguna
   tidak menyertakannya.
 - **Salah satu dari dua per mesin.** Setiap paket menolak diinstal selama
   yang lain terinstal; uninstal salah satunya sebelum menginstal yang lain. Paket

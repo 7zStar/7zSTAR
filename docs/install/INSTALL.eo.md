@@ -32,7 +32,7 @@ La disbranĉo kompilas denaskan `7zz` (la konzolan programon `Alone2`) per gcc, 
 
 **La instaliloj kaj programoj en eldono de 7zSTAR ne estas kodsubskribitaj de atestila aŭtoritato**, kaj ĉi tiu projekto posedas neniun atestilon por kodsubskribo. Windows tial ne povas scii, kiu publikigis la dosieron, kaj kiam vi rulas la `.msi`, aŭ programon el la `.zip`, la unuan fojon, Microsoft Defender SmartScreen povas haltigi ĝin per averto. La disvolva dokumentaro de Microsoft listigas "No signature" (neniu subskribo) inter la kazoj, kiuj montras averton kun la titolo "Windows protected your PC" (Windows protektis vian komputilon), kie la uzanto devas elekti "Run anyway" (ruli tamen) antaŭ ol la aplikaĵo ruliĝas ([Microsoft][smartscreen-rep]). Entreprena politiko povas tute forigi tiun elekton; en tia komputilo, demandu tiun, kiu ĝin administras.
 
-La sola afero en eldono, kiu *estas* subskribita, estas la malgranda pakaĵo, kiu metas 7zSTAR en la unuan nivelon de la kunteksta menuo de Windows 11, ene de la `.msi` por ĉiuj uzantoj. Ĝia atestilo estas memsubskribita kaj generita dum la kompilo de tiu sola pakaĵo, do ĝi ne estas subskribo de atestila aŭtoritato kaj diras nenion pri tio, kiu kompilis la pakaĵon; vidu [la kuntekstan menuon de Windows 11](#la-kunteksta-menuo-de-windows-11) pri tio, kion ĝi faras kaj kiel rifuzi ĝin.
+La malgranda pakaĵo, kiu metas 7zSTAR en la unuan nivelon de la kunteksta menuo de Windows 11, ene de la `.msi` por ĉiuj uzantoj, same ne estas subskribita, kaj la instalilo aldonas neniun atestilon al via komputilo; vidu [la kuntekstan menuon de Windows 11](#la-kunteksta-menuo-de-windows-11) pri tio, kion ĝi faras kaj kiel rifuzi ĝin.
 
 La averto ne pruvas, ke dosiero estas malbona, kaj ĝia foresto ne pruvus, ke dosiero estas bona. Kion vi mem povas kontroli, estas ke via kopio estas ĝuste tiu publikigita en la paĝo de la eldono. Ĉiu eldono portas dosieron nomatan `SHA256SUMS`: unu linio por ĉiu pakaĵo, haŝo SHA-256 sekvata de la dosiernomo.
 
@@ -49,7 +49,7 @@ La averto ne pruvas, ke dosiero estas malbona, kaj ĝia foresto ne pruvus, ke do
    `True` signifas, ke la haŝoj estas identaj. Por rigardi ilin mem anstataŭe, rulu `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi` kaj trovu la saman dosiernomon en `SHA256SUMS`; la komparo ignoras majusklojn kaj minusklojn.
 3. Se vi ricevas `False`, aŭ la dosiernomo ne estas en `SHA256SUMS`, ne rulu ĝin: forigu la dosieron kaj elŝutu ĝin denove. Se ĝi ankoraŭ ne kongruas, bonvolu raporti tion kiel priskribite en [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` kovras nur la dosierojn alŝutitajn al tiu eldono. Kompili la saman etikedon (tag) mem donas aliajn haŝojn (la pakaĵo de la kunteksta menuo estas subskribita per nova atestilo ĉe ĉiu kompilo), kaj la fontkodo estas publikigita kun ĉiu eldono, se vi preferas kompili ĝin: vidu [build/README.md](../../build/README.md).
+`SHA256SUMS` kovras nur la dosierojn alŝutitajn al tiu eldono. Kompili la saman etikedon (tag) mem donas aliajn haŝojn (la pakaĵoj registras, kiam ili estis kompilitaj), kaj la fontkodo estas publikigita kun ĉiu eldono, se vi preferas kompili ĝin: vidu [build/README.md](../../build/README.md).
 
 Kiam la haŝoj kongruas kaj vi estas kontenta pri la origino de la dosiero:
 
@@ -107,37 +107,54 @@ La MSI instalas al `Program Files\7zSTAR` - ĉiam: male al la pakaĵo por unu uz
 
 En Windows 11 la ero estas en la menuo de la unua nivelo, ne enterigita sub *Show more options* (montri pliajn opciojn), kie la oficiala 7-Zip kaj WinRAR ankoraŭ troviĝas. Windows 11 listigas tie ŝelan etendaĵon nur se ĝi venas kun pakaĵa identeco, do la MSI liveras apud la programo malgrandan MSIX-pakaĵon nur kun identeco kaj registras ĝin dum la instalado. La klasika registrado estas konservata ankaŭ. Ĝi estas tio, kio metas la eron en la kuntekstan menuon en Windows 10 kaj Windows 7, kies menuo havas unu solan nivelon sen *Show more options*, kaj tio, kio daŭrigas ĝian funkciadon por ĉiu, kiu restarigis la malnovan kuntekstan menuon.
 
-Tiu pakaĵo estas subskribita per **memsubskribita atestilo**, kaj la instalilo metas ĝin en `LocalMachine\TrustedPeople` - Windows ne disponigos pakaĵon, kies subskribo ne ĉenas al io fidata. Malinstalado forigas la atestilon kune kun la pakaĵo. En Windows 10 kaj Windows 7 la instalilo faras nenion el ambaŭ: ĝi aldonas neniun atestilon kaj registras neniun pakaĵon, kaj la klasika registrado sola donas la menuon.
+Tiu pakaĵo estas **nesubskribita**, kaj la instalilo aldonas neniun atestilon al via komputilo. Windows akceptas nesubskribitan pakaĵon de tiu speco nur de administranto, do la parto de la instalilo kun altigitaj rajtoj metas ĝin sur la komputilon, kaj poste la instalilo registras ĝin por la konto, kiu instalas. Ĝi ankaŭ forigas la memsubskribitan atestilon, kiun 7-ZSTar 26.05.1 aldonis al `LocalMachine\TrustedPeople`, se ĝi ankoraŭ estas tie. En Windows 10 kaj Windows 7 la instalilo faras nenion el tio: ĝi registras neniun pakaĵon, kaj la klasika registrado sola donas la menuon.
 
-Se vi preferas ne fidi memsubskribitan atestilon, rifuzu nur tiun parton kaj konservu ĉion alian:
+**La renovigita menuo de Windows 11.** Windows 11 iom post iom disponigas novan kuntekstan menuon (ekde la ĝisdatigo de oktobro 2026, KB5127936), kiu listigas triapartiajn erojn sub *Settings > Personalization > Context menu > App extensions* (agordoj > personecigo > kunteksta menuo > aplikaĵaj etendaĵoj) kaj lasas novan eron **malŝaltitan**, kio metus 7zSTAR en submenuon *App extensions* anstataŭ la unua nivelo. La instalilo ŝaltas 7zSTAR tie por la konto, kiu instalas, unufoje: se vi malŝaltas ĝin, ripari aŭ ĝisdatigi 7zSTAR lasas ĝin malŝaltitan. Malinstalado forigas tiun agordon kune kun la pakaĵo. Por ŝanĝi ĝin mem, malfermu tiun paĝon - aŭ rulu `start ms-settings:personalization-contextmenu-extensions`, kiu malfermas ĝin ĉe *App extensions* - kaj etendu la liston.
+
+Se vi preferas tute ne havi la pakaĵon, rifuzu nur tiun parton kaj konservu ĉion alian:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Tiam vi ricevas nur la klasikan menuon, do en Windows 11 la ero de 7zSTAR estas en la kunteksta menuo sub *Show more options*. Por ŝalti la eron de la unua nivelo poste, aŭ por malfari ĝin post normala instalado:
+Tiam vi ricevas nur la klasikan menuon, do en Windows 11 la ero de 7zSTAR estas en la kunteksta menuo sub *Show more options*. Ŝalti la eron de la unua nivelo poste postulas du paŝojn, ĉar la pakaĵo estas metita sur la komputilon unufoje, sed registrita por ĉiu konto aparte:
+
+1. Administranto, unufoje por la komputilo, en PowerShell de administranto:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Ĉiu konto, kiu volas la eron, en sia **propra** ordinara PowerShell (ne «Run as administrator» (ruli kiel administranto)):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Ne faru paŝon 2 el PowerShell de administranto malfermita per la pasvorto de iu alia: la registrado estas por tiu, kiu rulas la skripton, do ĝi irus al la konto de la administranto, kaj la norma konto ankoraŭ havus nur la klasikan menuon.
+
+Por malfari ĝin por unu konto, tiu konto rulas, en sia propra PowerShell:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Fidi tiun atestilon signifas, ke Windows akceptos sen averto ankaŭ **ajnan alian** pakaĵon subskribitan per la sama ŝlosilo. Ĝi estas uzata nur por ĉi tiu unu pakaĵo, kaj malinstalado forprenas ĝin denove, sed tion vi konsentas - `SPARSE=0` supre estas la maniero rifuzi ĝin.
+Se alia konto ankoraŭ havas la pakaĵon registritan, ĝi restas sur la komputilo por tiu. Se tio estis la lasta konto, Windows forigas ĝin de la komputilo (testite en Windows 11 26H2), kaj antaŭ ol iu konto povas registri ĝin denove, administranto devas ruli paŝon 1 - aŭ ripari 7zSTAR - ankoraŭ unufoje. Por forigi ĝin de ĉiuj kontoj samtempe, administranto rulas la saman skripton kun `-Unstage`; malinstali 7zSTAR ankaŭ faras tion.
 
 La registrado de la pakaĵo estas por unu uzanto, kaj la instalilo faras ĝin nur por tiu, kiu instalis. Du sekvoj:
 
-- Dua konto en la sama komputilo ricevas nur la klasikan menuon, ĝis ĝi rulas tiun saman skripton kun `-Register`.
-- Malinstalado malregistras ĝin nur por tiu, kiu malinstalas. Se iu alia registris ĝin, ilia registrado postvivas la malinstaladon kaj montras al dosierujo, kiu jam ne ekzistas; tiu konto forigas ĝin per `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Dua konto en la sama komputilo ricevas nur la klasikan menuon, ĝis ĝi rulas tiun saman skripton kun `-Register`. Administranto ne necesas, dum la pakaĵo estas sur la komputilo - tio estas, dum almenaŭ unu konto ankoraŭ havas ĝin registritan, kiel la instalanta konto post normala instalado (testite per norma konto). Alie `-Register` diras en sia protokolo, ke la pakaĵo ne estas metita sur la komputilon, kaj administranto unue rulas paŝon 1.
+- Malinstalado forigas la pakaĵon de la komputilo por ĉiuj kontoj, sed forigas la agordon *App extensions* nur por tiu, kiu malinstalas.
 
-**Konata limigo: la menuo de la unua nivelo estas registrita nur kiam la instalado okazas en interaga, ensalutinta seanco.** Instali la `.msi` por ĉiuj uzantoj el fora aŭ neinteraga seanco - per SSH, aŭ silenta disponigo el administra ilo - ankoraŭ raportas sukceson, sed la pakaĵo por Windows 11 ne estas registrita, do aperas nur la klasika menuo sub *Show more options*. En la testo, `msiexec /i ... /qn` el SSH-seanco (seanco 0) finiĝis per 0, dum `Setup-ShellIntegration.ps1` raportis `registration failed: 0x80070005` (aliro rifuzita); la sama `.msi` instalita el konzola seanco de administranto registriĝis normale. Ekde 26.06.1 la protokolo `%TEMP%\7zSTAR-shell-setup.log` de la instalanta konto diras tion eksplicite. Por aldoni la eron poste, ensalutu sur la labortablo per tiu konto kaj riparu 7zSTAR (*Settings > Apps > Installed apps* (instalitaj aplikaĵoj), 7zSTAR, *Modify* (modifi), *Repair* (ripari); aŭ `msiexec /fa 7zSTAR-<version>-<arch>.msi`), aŭ rulu la supran skripton kun `-Register`. Testite per `msiexec /fa` el la konzola seanco: ĝi registris la pakaĵon, kiun la instalado per SSH ne registris.
+**Konata limigo: la menuo de la unua nivelo estas registrita nur kiam la instalado okazas en interaga, ensalutinta seanco.** Instali la `.msi` por ĉiuj uzantoj el fora aŭ neinteraga seanco - per SSH, aŭ silenta disponigo el administra ilo - ankoraŭ raportas sukceson, sed la pakaĵo por Windows 11 ne estas registrita, do aperas nur la klasika menuo sub *Show more options*. En la testo, `msiexec /i ... /qn` el SSH-seanco (seanco 0) finiĝis per 0, dum `Setup-ShellIntegration.ps1` raportis `registration failed: 0x80070005` (aliro rifuzita); la sama `.msi` instalita el konzola seanco de administranto registriĝis normale. Ekde 26.06.1 la protokolo `%TEMP%\7zSTAR-shell-setup.log` de la instalanta konto diras tion eksplicite; kion la instalilo faris kiel SYSTEM - forigi malnovajn atestilojn, meti la pakaĵon sur la komputilon - estas en apartaj dosieroj `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, po unu por ĉiu paŝo, kiujn nur administranto povas legi. Por aldoni la eron poste, ensalutu sur la labortablo per tiu konto kaj riparu 7zSTAR (*Settings > Apps > Installed apps* (instalitaj aplikaĵoj), 7zSTAR, *Modify* (modifi), *Repair* (ripari); aŭ `msiexec /fa 7zSTAR-<version>-<arch>.msi`), aŭ rulu la supran skripton kun `-Register` en la propra PowerShell de tiu konto. Testite per `msiexec /fa` el la konzola seanco: ĝi registris la pakaĵon, kiun la instalado per SSH ne registris.
 
-`-Status` montras, kio estas kaj kio ne estas surloke.
+`-Status` montras, kio estas kaj kio ne estas surloke; rulita kun altigitaj rajtoj, ĝi montras ankaŭ ĉu la pakaĵo estas sur la komputilo kaj por kiuj kontoj.
 
 ### La pakaĵo por unu uzanto
 
 `7zSTAR-<version>-<arch>-user.msi` instalas nur por la nuna konto, en `%LOCALAPPDATA%\Programs\7zSTAR`, sen peto de User Account Control (UAC). Ĉio, kion ĝi registras, iras sub `HKCU`; la pakaĵo skribas nenion al `HKLM` (krom la propra librotenado de Windows Installer). Kion ĝi ne faras tiel, kiel la pakaĵo por la tuta komputilo:
 
-- **Neniu menuo de la unua nivelo de Windows 11.** En Windows 11 7zSTAR estas en la kunteksta menuo sub *Show more options*. La ero de la unua nivelo postulas, ke la memsubskribita atestilo estu fidata en la tuta komputilo, kio bezonas administrator (administranton): mezurite en Windows 11, atestilo en `CurrentUser\TrustedPeople` ne sufiĉas, por ke Windows disponigu la pakaĵon. Tial la pakaĵo por unu uzanto ellasas ĝin.
+- **Neniu menuo de la unua nivelo de Windows 11.** En Windows 11 7zSTAR estas en la kunteksta menuo sub *Show more options*. La ero de la unua nivelo postulas, ke ĝia pakaĵo estu metita sur la komputilon far administranto (Windows ne akceptas tiun nesubskribitan pakaĵon de iu alia), do la pakaĵo por unu uzanto ellasas ĝin.
 - **Unu el la du por komputilo.** Ĉiu pakaĵo rifuzas instaliĝi dum la alia estas instalita; malinstalu unu antaŭ ol instali la alian. La pakaĵo por la tuta komputilo povas vidi nur la kopion por unu uzanto de la konto, kiu ĝin rulas, do instalo por unu uzanto de alia konto ne estas detektata.
 - **Group policy (grupa politiko) povas kaŝi ĝian menuon.** Kie `EnforceShellExtensionSecurity` estas agordita, Explorer ŝargas nur ŝelajn etendaĵojn listigitajn sub la ŝlosilo *Approved* de la tuta komputilo, kiun instalo por unu uzanto ne povas skribi, do la kunteksta menuo ne aperas. Uzu tie la pakaĵon por la tuta komputilo.
 - **Malplenigi formaton en Agordoj > Agordoj... > Sistemo ankaŭ forigas la proponon de 7zSTAR por ĝi.** Kiam vi malplenigas tie formaton (klaku ĝian ĉelon ĝis ĝi malplenas, poste Bone), la dosiermastrumilo forigas la tutajn ŝlosilojn `HKCU\Software\Classes\.<ext>` kaj `7zSTAR.<ext>` - kaj ĉe instalo por unu uzanto tiuj ŝlosiloj enhavas ankaŭ tion, kion la pakaĵo registris por Settings > Apps > Default apps (agordoj, aplikaĵoj, implicitaj aplikaĵoj) kaj la liston *Open with* (malfermi per). 7zSTAR tiam malaperas el *Open with* por tiu formato, kaj Default apps montras malplenan eron por ĝi. Ripari la instaladon revenigas ĝin (rulu la `.msi` denove kaj elektu *Repair*, tio estas ripari). Pli bone, atribuu dosiertipojn en Default apps anstataŭ en la dosiermastrumilo. La pakaĵo por la tuta komputilo havas la saman malfortan punkton en unu loko, priskribita sube sub dosierasocioj.

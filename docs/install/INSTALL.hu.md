@@ -43,7 +43,7 @@ Csak Ubuntu 24.04-en, gcc 13.3-mal (x86-64) építették és tesztelték: a buil
 
 **A 7zSTAR kiadásaiban a telepítők és a programok nincsenek tanúsítványkiadó által kódaláírva**, és ennek a projektnek nincs kódaláíró tanúsítványa. A Windows ezért nem tudja megállapítani, ki adta ki a fájlt, és amikor először futtatod az `.msi`-t, vagy egy programot a `.zip`-ből, a Microsoft Defender SmartScreen figyelmeztetéssel megállíthatja. A Microsoft fejlesztői dokumentációja a "No signature" esetet sorolja azok közé, amelyekben "Windows protected your PC" (magyarul: „A Windows megvédte a számítógépét”) címmel figyelmeztetés jelenik meg, és a felhasználónak a „Futtatás mindenképpen” gombot kell választania (angol nyelvű Windowson „Run anyway”), mielőtt az alkalmazás elindul ([Microsoft][smartscreen-rep]). A vállalati szabályzat ezt a lehetőséget teljesen el is veheti; egy ilyen gépen kérdezd azt, aki kezeli.
 
-A kiadásban az egyetlen *aláírt* dolog az a kis csomag, amely a 7zSTAR-t a Windows 11 jobb gombos menüjének első szintjére teszi, a minden felhasználónak szóló `.msi`-n belül. A tanúsítványa önaláírt, és annak az egy csomagnak az építésekor jön létre, így nem tanúsítványkiadó aláírása, és semmit sem mond arról, ki építette a csomagot; hogy mit csinál, és hogyan utasítható vissza, azt lásd itt: [a Windows 11 jobb gombos menüje](#a-windows-11-jobb-gombos-menüje).
+A kiadásban az a kis csomag, amely a 7zSTAR-t a Windows 11 jobb gombos menüjének első szintjére teszi (a minden felhasználónak szóló `.msi`-n belül), szintén nincs aláírva, és a telepítő nem ad hozzá tanúsítványt a gépedhez; hogy mit csinál, és hogyan utasítható vissza, azt lásd itt: [a Windows 11 jobb gombos menüje](#a-windows-11-jobb-gombos-menüje).
 
 A figyelmeztetés nem bizonyítja, hogy a fájl rossz, hiánya pedig nem bizonyítaná, hogy jó. Azt viszont magad is ellenőrizheted, hogy a példányod pontosan az-e, amelyet a kiadási oldalon közzétettek. Minden kiadás tartalmaz egy `SHA256SUMS` nevű fájlt: csomagonként egy sor, egy SHA-256 hash, utána a fájlnév.
 
@@ -64,7 +64,7 @@ A figyelmeztetés nem bizonyítja, hogy a fájl rossz, hiánya pedig nem bizony�
    és töltsd le újra. Ha még mindig nem egyezik, jelentsd, kérjük, a
    [SECURITY.md](../../SECURITY.md) leírása szerint.
 
-A `SHA256SUMS` csak az adott kiadásra feltöltött fájlokat fedi le. Ugyanannak a címkének (tag) a saját építése más hasheket ad (a jobb gombos menü csomagját minden buildnél új tanúsítvánnyal írják alá), a forráskód pedig minden kiadással együtt közzé van téve, ha inkább te építenéd meg: lásd [build/README.md](../../build/README.md).
+A `SHA256SUMS` csak az adott kiadásra feltöltött fájlokat fedi le. Ugyanannak a címkének (tag) a saját építése más hasheket ad (a csomagok rögzítik, mikor építették őket), a forráskód pedig minden kiadással együtt közzé van téve, ha inkább te építenéd meg: lásd [build/README.md](../../build/README.md).
 
 Ha a hashek egyeznek, és megnyugtat a fájl eredete:
 
@@ -149,56 +149,54 @@ Windows 11-es csomagja is új nevet kap:
 
 Windows 11-en a bejegyzés az első szintű menüben van, nem a *További lehetőségek megjelenítése* alá temetve, ahol a hivatalos 7-Zip és a WinRAR még mindig áll. A Windows 11 csak akkor listáz ott shell-bővítményt, ha az csomagidentitással érkezik, ezért az MSI a program mellé szállít egy kis, csak identitást hordozó MSIX-csomagot, és telepítés közben regisztrálja. A klasszikus regisztráció is megmarad. Ez teszi a bejegyzést a jobb gombos menübe Windows 10-en és Windows 7-en, amelyek menüje egyszintű, és nincs benne *További lehetőségek megjelenítése*, és ez tartja működőképesen azoknak is, akik visszaállították a régi helyi menüt.
 
-Ezt a csomagot **önaláírt tanúsítvánnyal** írták alá, és a telepítő a `LocalMachine\TrustedPeople` tárolóba teszi – a Windows nem telepít olyan csomagot, amelynek aláírását nem tudja valami megbízhatóra visszavezetni. Az eltávolítás a tanúsítványt a csomaggal együtt eltávolítja. Windows 10-en és Windows 7-en a telepítő egyiket sem teszi: nem ad hozzá tanúsítványt, és nem regisztrál csomagot, a menüt egyedül a klasszikus regisztráció adja.
+Ez a csomag **nincs aláírva**, és a telepítő nem ad hozzá tanúsítványt a gépedhez. A Windows az ilyen aláíratlan csomagot csak rendszergazdától fogadja el, ezért a telepítő emelt jogosultságú része teszi fel a gépre, majd a telepítő regisztrálja a telepítő fiókra. Eltávolítja azt az önaláírt tanúsítványt is, amelyet a 7-ZSTar 26.05.1 a `LocalMachine\TrustedPeople` alá tett, ha még ott van. Windows 10-en és Windows 7-en a telepítő ezek egyikét sem végzi el: nem regisztrál csomagot, és a klasszikus regisztráció egymaga adja a menüt.
 
-Ha nem szeretnél önaláírt tanúsítványban megbízni, csak ezt a részt utasítsd vissza, a többit tartsd meg:
+**Az újratervezett Windows 11-es menü.** A Windows 11 fokozatosan vezeti be az új jobb gombos menüt (a 2026. októberi frissítés, KB5127936 óta), amely a külső gyártók bejegyzéseit a *Gépház > Personalization (Testreszabás) > Context menu (Helyi menü) > App extensions (Alkalmazásbővítmények)* alatt listázza, és az újat **kikapcsolva** hagyja – ami a 7zSTAR-t az első szint helyett egy *App extensions* almenübe tenné. A telepítő ott egyszer bekapcsolja a 7zSTAR-t a telepítő fiókjára: ha kikapcsolod, a 7zSTAR javítása vagy frissítése kikapcsolva hagyja. Az eltávolítás a csomaggal együtt a beállítást is eltávolítja. Ha magad szeretnéd módosítani, nyisd meg azt az oldalt – vagy futtasd a `start ms-settings:personalization-contextmenu-extensions` parancsot, amely az *App extensions* résznél nyitja meg –, és bontsd ki a listát.
+
+Ha a csomagot egyáltalán nem szeretnéd, csak ezt a részt utasítsd vissza, és minden más maradjon:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Ekkor csak a klasszikus menüt kapod, így Windows 11-en a 7zSTAR bejegyzés a jobb gombos menüben a *További lehetőségek megjelenítése* alatt van. Az első szintű bejegyzés későbbi bekapcsolásához, vagy normál telepítés utáni visszavonásához:
+Ekkor csak a klasszikus menüt kapod, így Windows 11-en a 7zSTAR-bejegyzés a jobb gombos menüben a *További lehetőségek megjelenítése* alatt van. Az első szintű bejegyzés későbbi bekapcsolása két lépés, mert a csomag a gépre egyszer kerül fel, de fiókonként regisztrálódik:
+
+1. Egy rendszergazda, a gépre egyszer, egy rendszergazdai PowerShellben:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Minden fiók, amelyik szeretné a bejegyzést, a **saját, hétköznapi** PowerShelljében (nem „Futtatás rendszergazdaként”):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Ne végezd el a 2. lépést olyan rendszergazdai PowerShellből, amelyet valaki más jelszavával nyitottak: a regisztráció annak szól, aki a szkriptet futtatja, így a rendszergazda fiókjára kerülne, a hagyományos fiók pedig továbbra is csak a klasszikus menüt kapná.
+
+Hogy egy fiókra visszavond, az a fiók futtassa a saját PowerShelljében:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Ha megbízol ebben a tanúsítványban, a Windows **bármely más**, ugyanazzal a kulccsal aláírt csomagot is figyelmeztetés nélkül elfogad. Csak erre az egy csomagra használják, és az eltávolítás kiveszi, de ebbe egyezel bele – a fenti `SPARSE=0` az elutasításának módja.
+Ha egy másik fióknál még regisztrálva van a csomag, az számára a gépen marad. Ha ez volt az utolsó fiók, a Windows eltávolítja a csomagot a gépről (Windows 11 26H2-n tesztelve), és mielőtt bármelyik fiók újra regisztrálhatná, egy rendszergazdának még egyszer le kell futtatnia az 1. lépést – vagy meg kell javítania a 7zSTAR-t. Hogy az összes fiókról egyszerre eltávolítsd, egy rendszergazda futtassa ugyanezt a szkriptet `-Unstage` kapcsolóval; a 7zSTAR eltávolítása is ezt teszi.
 
 A csomagregisztráció felhasználónkénti, és a telepítő csak annak futtatja le, aki telepít. Két következmény:
 
-- Ugyanazon a gépen egy második fiók csak a klasszikus menüt kapja, amíg ugyanazt a szkriptet le nem futtatja `-Register`-rel.
-- Az eltávolítás csak annak vonja vissza a regisztrációt, aki az eltávolítást végzi. Ha valaki más regisztrálta, az ő regisztrációja túléli az eltávolítást, és egy már nem létező mappára mutat; az a fiók a
-  `Get-AppxPackage 7zSTAR | Remove-AppxPackage` paranccsal törli.
+- Ugyanazon a gépen egy második fiók csak a klasszikus menüt kapja, amíg ugyanazt a szkriptet le nem futtatja `-Register`-rel. Rendszergazdára nincs szükség, amíg a csomag a gépen van – vagyis amíg legalább egy fiók még regisztrálva van hozzá, mint a telepítő fiók egy normál telepítés után (hagyományos fiókkal tesztelve). Egyébként a `-Register` a naplójában jelzi, hogy a csomag nincs a gépre felvéve, és egy rendszergazda előbb az 1. lépést futtatja.
+- Az eltávolítás a csomagot minden fiókra nézve eltávolítja a gépről, de az *App extensions* beállítást csak annak távolítja el, aki az eltávolítást végzi.
 
-**Ismert korlátozás: az első szintű menü csak akkor regisztrálódik, ha a
-telepítés interaktív, bejelentkezett munkamenetben fut.** A minden
-felhasználónak szóló `.msi` telepítése távoli vagy nem interaktív
-munkamenetből – SSH-n keresztül, vagy felügyeleti eszközből végzett csendes
-telepítéssel – továbbra is sikert jelez, de a Windows 11-es csomag nem
-regisztrálódik, ezért csak a klasszikus menü jelenik meg a *További
-lehetőségek megjelenítése* alatt. A tesztben az `msiexec /i ... /qn`
-SSH-munkamenetből (0. munkamenet) 0-val lépett ki, miközben a
-`Setup-ShellIntegration.ps1` `registration failed: 0x80070005` üzenetet
-jelentett (hozzáférés megtagadva); ugyanez az `.msi` egy rendszergazda
-konzolmunkamenetéből telepítve normálisan regisztrált. A 26.06.1-es verziótól
-a telepítő fiók `%TEMP%\7zSTAR-shell-setup.log` naplója ezt szó szerint
-leírja. Ha utólag szeretnéd felvenni a bejegyzést, jelentkezz be azzal a
-fiókkal az asztalon, és javítsd meg a 7zSTAR-t (*Gépház > Alkalmazások >
-Telepített alkalmazások*, 7zSTAR, *Módosítás*, *Repair* (javítás); vagy
-`msiexec /fa 7zSTAR-<version>-<arch>.msi`), illetve futtasd a fenti szkriptet
-a `-Register` kapcsolóval. Konzolmunkamenetből `msiexec /fa` paranccsal
-kipróbálva: regisztrálta azt a csomagot, amelyet az SSH-n keresztüli telepítés
-nem.
+**Ismert korlátozás: az első szintű menü csak akkor regisztrálódik, ha a telepítés interaktív, bejelentkezett munkamenetben fut.** A minden felhasználónak szóló `.msi` telepítése távoli vagy nem interaktív munkamenetből – SSH-n keresztül, vagy felügyeleti eszközből végzett csendes telepítéssel – továbbra is sikert jelez, de a Windows 11-es csomag nem regisztrálódik, ezért csak a klasszikus menü jelenik meg a *További lehetőségek megjelenítése* alatt. A tesztben az `msiexec /i ... /qn` SSH-munkamenetből (0. munkamenet) 0-val lépett ki, miközben a `Setup-ShellIntegration.ps1` `registration failed: 0x80070005` üzenetet jelentett (hozzáférés megtagadva); ugyanez az `.msi` egy rendszergazda konzolmunkamenetéből telepítve normálisan regisztrált. A 26.06.1-es verziótól a telepítő fiók `%TEMP%\7zSTAR-shell-setup.log` naplója ezt szó szerint leírja; azt, amit a telepítő SYSTEM-ként tett – a régi tanúsítványok eltávolítását, a csomag gépre tételét –, külön `C:\Windows\Temp\7zSTAR-shell-setup-*.log` fájlok tartalmazzák, lépésenként egy, és csak rendszergazda olvashatja őket. Ha utólag szeretnéd felvenni a bejegyzést, jelentkezz be azzal a fiókkal az asztalon, és javítsd meg a 7zSTAR-t (*Gépház > Alkalmazások > Telepített alkalmazások*, 7zSTAR, *Módosítás*, *Repair* (javítás); vagy `msiexec /fa 7zSTAR-<version>-<arch>.msi`), illetve futtasd a fenti szkriptet a `-Register` kapcsolóval, annak a fióknak a saját PowerShelljében. Konzolmunkamenetből `msiexec /fa` paranccsal kipróbálva: regisztrálta azt a csomagot, amelyet az SSH-n keresztüli telepítés nem.
 
-A `-Status` kiírja, mi van a helyén és mi nincs.
+A `-Status` kiírja, mi van a helyén és mi nincs; emelt jogosultsággal futtatva azt is, hogy a csomag a gépen van-e, és mely fiókokhoz.
 
 ### A felhasználónkénti csomag
 
 A `7zSTAR-<version>-<arch>-user.msi` csak az aktuális fióknak telepít, a `%LOCALAPPDATA%\Programs\7zSTAR` mappába, a Felhasználói fiókok felügyelete (UAC) kérése nélkül. Mindent a `HKCU` alatt regisztrál; a csomag semmit nem ír a `HKLM`-be (a Windows Installer saját nyilvántartását leszámítva). Amit nem úgy tesz, mint a gépenkénti csomag:
 
-- **Nincs Windows 11 első szintű menü.** Windows 11-en a 7zSTAR a jobb gombos menüben a *További lehetőségek megjelenítése* alatt van. Az első szintű bejegyzéshez az önaláírt tanúsítványnak az egész gépen megbízhatónak kell lennie, ehhez rendszergazda kell: Windows 11-en mérve a `CurrentUser\TrustedPeople` alatti tanúsítvány nem elég ahhoz, hogy a Windows telepítse a csomagot. Ezért a felhasználónkénti csomag kihagyja.
+- **Nincs Windows 11 első szintű menü.** Windows 11-en a 7zSTAR a jobb gombos menüben a *További lehetőségek megjelenítése* alatt van. Az első szintű bejegyzéshez a csomagját egy rendszergazdának kell a gépre tennie – a Windows ezt az aláíratlan csomagot senki mástól nem fogadja el –, ezért a felhasználónkénti csomag kihagyja.
 - **A kettő közül gépenként csak az egyik.** Mindkét csomag megtagadja a telepítést, amíg a másik telepítve van; az egyiket távolítsd el, mielőtt a másikat telepíted. A gépenkénti csomag csak a futtató fiók felhasználónkénti példányát látja, így egy másik fiók felhasználónkénti telepítését nem észleli.
 - **A Csoportházirend elrejtheti a menüjét.** Ahol az `EnforceShellExtensionSecurity` be van állítva, a Fájlkezelő csak a gépszintű *Approved* kulcs alatt felsorolt shell-bővítményeket tölti be, ebbe pedig a felhasználónkénti telepítés nem tud írni, ezért a jobb gombos menü nem jelenik meg. Ott a gépenkénti csomagot használd.
 - **Egy formátum törlése az Eszközök > Beállítások... > Rendszer alatt a 7zSTAR felkínálását is eltávolítja ahhoz a formátumhoz.** Amikor ott törölsz egy formátumot (kattints a cellájára, amíg üres nem lesz, majd OK), a fájlkezelő törli a teljes

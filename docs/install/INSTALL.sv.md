@@ -32,7 +32,7 @@ Den har bara byggts och testats på Ubuntu 24.04 med gcc 13.3 (x86-64): bygget �
 
 **Installationsprogrammen och programmen i en 7zSTAR-release är inte kodsignerade av någon certifikatutfärdare**, och projektet har inget kodsigneringscertifikat. Windows kan därför inte se vem som har publicerat filen, och när du kör `.msi`, eller ett program från `.zip`, för första gången kan Microsoft Defender SmartScreen stoppa den med en varning. Microsofts utvecklardokumentation listar "No signature" som ett av fallen som visar en varning med rubriken "Windows har skyddat datorn" ("Windows protected your PC"), där användaren måste välja "Kör ändå" ("Run anyway") innan appen körs ([Microsoft][smartscreen-rep]). Företagspolicyer kan ta bort det alternativet helt; på en sådan dator får du fråga den som hanterar den.
 
-Det enda i en release som *är* signerat är det lilla paketet som lägger 7zSTAR på första nivån i högerklicksmenyn i Windows 11, inuti `.msi` för alla användare. Dess certifikat är självsignerat och skapas medan just det paketet byggs, så det är ingen certifikatutfärdares signatur och säger ingenting om vem som byggde paketet; se [högerklicksmenyn i Windows 11](#högerklicksmenyn-i-windows-11) för vad det gör och hur du tackar nej till det.
+Det lilla paketet som lägger 7zSTAR på första nivån i högerklicksmenyn i Windows 11 (inuti `.msi` för alla användare) är inte heller signerat, och installationsprogrammet lägger inte till något certifikat på datorn; se [högerklicksmenyn i Windows 11](#högerklicksmenyn-i-windows-11) för vad det gör och hur du tackar nej till det.
 
 Varningen är inget bevis på att en fil är dålig, och att den uteblir vore inget bevis på att en fil är bra. Det du själv kan kontrollera är att din kopia är exakt den som publicerats på release-sidan. Varje release har en fil som heter `SHA256SUMS`: en rad per paket, en SHA-256-hash följd av filnamnet.
 
@@ -51,7 +51,7 @@ Varningen är inget bevis på att en fil är dålig, och att den uteblir vore in
    filnamn i `SHA256SUMS`; jämförelsen skiljer inte på stora och små bokstäver.
 3. Får du `False`, eller finns filnamnet inte i `SHA256SUMS`, ska du inte köra den: ta bort filen och ladda ner den igen. Stämmer den fortfarande inte, rapportera det enligt beskrivningen i [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` täcker bara filerna som laddats upp till den releasen. Bygger du samma tagg själv får du andra hashar (paketet för högerklicksmenyn signeras med ett nytt certifikat vid varje bygge), och källkoden publiceras med varje release om du hellre vill bygga själv: se [build/README.md](../../build/README.md).
+`SHA256SUMS` täcker bara filerna som laddats upp till den releasen. Bygger du samma tagg själv får du andra hashar (paketen registrerar när de byggdes), och källkoden publiceras med varje release om du hellre vill bygga själv: se [build/README.md](../../build/README.md).
 
 När hasharna stämmer och du är nöjd med varifrån filen kommer:
 
@@ -109,37 +109,54 @@ Till och med version 26.05.1 hette 7zSTAR 7-ZSTar. Installera 26.06.1 ovanpå me
 
 I Windows 11 finns posten i menyn på första nivån, inte undanstoppad under *Visa fler alternativ* där den officiella 7-Zip och WinRAR fortfarande sitter. Windows 11 listar ett shell-tillägg där bara när det kommer med paketidentitet, så MSI levererar ett litet MSIX-paket med enbart identitet bredvid programmet och registrerar det under installationen. Den klassiska registreringen behålls också. Det är den som lägger posten i högerklicksmenyn i Windows 10 och Windows 7, vars meny bara har en nivå utan *Visa fler alternativ*, och som håller den igång för den som har återställt den gamla snabbmenyn.
 
-Det paketet är signerat med ett **självsignerat certifikat**, och installationsprogrammet lägger det i `LocalMachine\TrustedPeople` – Windows distribuerar inte ett paket vars signatur det inte kan koppla till något betrott. Avinstallation tar bort certifikatet tillsammans med paketet. I Windows 10 och Windows 7 gör installationsprogrammet ingetdera: det lägger inte till något certifikat och registrerar inget paket, och den klassiska registreringen ensam ger menyn.
+Det paketet är **osignerat**, och installationsprogrammet lägger inte till något certifikat på datorn. Windows godtar ett osignerat paket av det här slaget bara från en Administratör, så den upphöjda delen av installationsprogrammet lägger det på datorn och registrerar det sedan för kontot som installerar. Det tar också bort det självsignerade certifikat som 7-ZSTar 26.05.1 lade i `LocalMachine\TrustedPeople`, om det fortfarande finns kvar. I Windows 10 och Windows 7 gör installationsprogrammet inget av detta: det registrerar inget paket, och den klassiska registreringen ensam ger menyn.
 
-Vill du hellre inte lita på ett självsignerat certifikat kan du tacka nej till just den delen och behålla allt annat:
+**Den omdesignade Windows 11-menyn.** Windows 11 rullar successivt ut en ny högerklicksmeny (sedan uppdateringen i oktober 2026, KB5127936) som listar poster från tredje part under *Inställningar > Personalization (Anpassning) > Context menu (Snabbmeny) > App extensions (Apptillägg)* och låter en ny post vara **avstängd** – vilket skulle lägga 7zSTAR i en undermeny *App extensions* i stället för på första nivån. Installationsprogrammet slår på 7zSTAR där för kontot som installerar, en enda gång: stänger du av den förblir den avstängd när 7zSTAR repareras eller uppgraderas. Vid avinstallation tas inställningen bort tillsammans med paketet. Vill du ändra den själv öppnar du den sidan – eller kör `start ms-settings:personalization-contextmenu-extensions`, som öppnar den vid *App extensions* – och expanderar listan.
+
+Vill du inte ha paketet alls tackar du nej till just den delen och behåller allt annat:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Du får då bara den klassiska menyn, så i Windows 11 finns 7zSTAR-posten i högerklicksmenyn under *Visa fler alternativ*. För att slå på posten på första nivån senare, eller för att ångra den efter en vanlig installation:
+Då får du bara den klassiska menyn, så i Windows 11 finns 7zSTAR-posten i högerklicksmenyn under *Visa fler alternativ*. Att slå på posten på första nivån senare sker i två steg, eftersom paketet läggs på datorn en gång men registreras per konto:
+
+1. En Administratör, en gång för datorn, i en PowerShell som administratör:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Varje konto som vill ha posten, i sin **egen, vanliga** PowerShell (inte ”Kör som administratör”):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Gör inte steg 2 från en PowerShell som administratör som öppnats med någon annans lösenord: registreringen gäller den som kör skriptet, så den skulle göras för Administratörens konto och standardkontot skulle fortfarande bara ha den klassiska menyn.
+
+För att ångra det för ett konto kör kontot detta i sin egen PowerShell:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Att lita på det certifikatet innebär att Windows också godtar **vilket annat** paket som helst som signerats med samma nyckel utan varning. Det används bara till just det här paketet, och avinstallation tar bort det igen, men det är vad du går med på – `SPARSE=0` ovan är sättet att tacka nej till det.
+Om ett annat konto fortfarande har paketet registrerat ligger det kvar på datorn för det kontot. Om det var det sista kontot tar Windows bort paketet från datorn (testat i Windows 11 26H2), och innan något konto kan registrera det igen måste en Administratör köra steg 1 – eller reparera 7zSTAR – en gång till. För att ta bort det för alla konton på en gång kör en Administratör samma skript med `-Unstage`; att avinstallera 7zSTAR gör det också.
 
 Paketregistreringen sker per användare, och installationsprogrammet kör den bara för den som installerade. Två konsekvenser:
 
-- Ett andra konto på samma dator får bara den klassiska menyn, tills det kör samma skript med `-Register`.
-- Avinstallation avregistrerar det bara för den som avinstallerar. Om någon annan registrerade det överlever den registreringen avinstallationen och pekar på en mapp som inte längre finns; det kontot rensar den med `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Ett andra konto på samma dator får bara den klassiska menyn, tills det kör samma skript med `-Register`. Ingen Administratör behövs så länge paketet ligger på datorn – det vill säga så länge minst ett konto fortfarande är registrerat för det, vilket det installerande kontot är efter en vanlig installation (testat med ett standardkonto). Annars säger `-Register` i sin logg att paketet inte är utlagt på datorn, och en Administratör kör steg 1 först.
+- Avinstallationen tar bort paketet från datorn för alla konton, men tar bara bort inställningen under *App extensions* för den som avinstallerar.
 
-**Känd begränsning: menyn på första nivån registreras bara när installationen körs i en interaktiv, inloggad session.** Installeras `.msi` för alla användare från en fjärrsession eller icke-interaktiv session – över SSH, eller en tyst driftsättning från ett hanteringsverktyg – rapporteras ändå att det lyckades, men Windows 11-paketet registreras inte, så bara den klassiska menyn under *Visa fler alternativ* visas. I testet avslutades `msiexec /i ... /qn` från en SSH-session (session 0) med 0 medan `Setup-ShellIntegration.ps1` rapporterade `registration failed: 0x80070005` (åtkomst nekad); samma `.msi` installerad från en Administratörs konsolsession registrerades normalt. Sedan 26.06.1 står det uttryckligen i loggen `%TEMP%\7zSTAR-shell-setup.log` för det installerande kontot. Vill du lägga till posten i efterhand loggar du in på skrivbordet med det kontot och reparerar 7zSTAR (*Inställningar > Appar > Installerade appar*, 7zSTAR, *Ändra*, *Repair*; eller `msiexec /fa 7zSTAR-<version>-<arch>.msi`), eller kör skriptet ovan med `-Register`. Testat med `msiexec /fa` från konsolsessionen: paketet som installationen över SSH inte hade registrerat blev registrerat.
+**Känd begränsning: menyn på första nivån registreras bara när installationen körs i en interaktiv, inloggad session.** Installeras `.msi` för alla användare från en fjärrsession eller icke-interaktiv session – över SSH, eller en tyst driftsättning från ett hanteringsverktyg – rapporteras ändå att det lyckades, men Windows 11-paketet registreras inte, så bara den klassiska menyn under *Visa fler alternativ* visas. I testet avslutades `msiexec /i ... /qn` från en SSH-session (session 0) med 0 medan `Setup-ShellIntegration.ps1` rapporterade `registration failed: 0x80070005` (åtkomst nekad); samma `.msi` installerad från en Administratörs konsolsession registrerades normalt. Sedan 26.06.1 står det uttryckligen i loggen `%TEMP%\7zSTAR-shell-setup.log` för det installerande kontot. Det installationsprogrammet gjorde som SYSTEM – att ta bort gamla certifikat och lägga paketet på datorn – finns i separata filer `C:\Windows\Temp\7zSTAR-shell-setup-*.log`, en per steg, som bara en Administratör kan läsa. Vill du lägga till posten i efterhand loggar du in på skrivbordet med det kontot och reparerar 7zSTAR (*Inställningar > Appar > Installerade appar*, 7zSTAR, *Ändra*, *Repair*; eller `msiexec /fa 7zSTAR-<version>-<arch>.msi`), eller kör skriptet ovan med `-Register` i det kontots egen PowerShell. Testat med `msiexec /fa` från konsolsessionen: paketet som installationen över SSH inte hade registrerat blev registrerat.
 
-`-Status` skriver ut vad som finns på plats och vad som inte gör det.
+`-Status` skriver ut vad som finns på plats och vad som inte gör det; körs det upphöjt visas också om paketet ligger på datorn och för vilka konton.
 
 ### Paketet per användare
 
 `7zSTAR-<version>-<arch>-user.msi` installerar bara för det aktuella kontot, i `%LOCALAPPDATA%\Programs\7zSTAR`, utan fråga från User Account Control. Allt det registrerar hamnar under `HKCU`; paketet skriver ingenting till `HKLM` (bortsett från Windows Installers egen bokföring). Det den inte gör på samma sätt som paketet per dator:
 
-- **Ingen meny på första nivån i Windows 11.** I Windows 11 finns 7zSTAR i högerklicksmenyn under *Visa fler alternativ*. Posten på första nivån kräver att det självsignerade certifikatet är betrott på hela datorn, vilket kräver en Administratör: uppmätt i Windows 11 räcker inte ett certifikat i `CurrentUser\TrustedPeople` för att Windows ska distribuera paketet. Därför utelämnar paketet per användare den.
+- **Ingen meny på första nivån i Windows 11.** I Windows 11 finns 7zSTAR i högerklicksmenyn under *Visa fler alternativ*. Posten på första nivån kräver att en Administratör lägger paketet på datorn – Windows godtar det osignerade paketet från ingen annan – så paketet per användare utelämnar den.
 - **Ett av de två per dator.** Varje paket vägrar installeras medan det andra är installerat; avinstallera det ena innan du installerar det andra. Paketet per dator kan bara se kopian per användare för det konto som kör det, så en annan användares installation per användare upptäcks inte.
 - **Grupprincip kan dölja dess meny.** Där `EnforceShellExtensionSecurity` är satt läser Utforskaren bara in shell-tillägg som anges under den datorövergripande nyckeln *Approved*, som en installation per användare inte kan skriva till, så högerklicksmenyn visas inte. Använd paketet per dator där.
 - **Att rensa ett format i Verktyg > Alternativ... > System tar också bort 7zSTARs erbjudande för det.** När du rensar ett format där (klicka på dess cell tills den är tom, sedan OK) tar filhanteraren bort hela nycklarna `HKCU\Software\Classes\.<ext>` och `7zSTAR.<ext>` – och för en installation per användare innehåller de nycklarna också det som paketet registrerade för Inställningar > Appar > Standardappar och listan *Öppna med*. 7zSTAR försvinner då från *Öppna med* för det formatet, och Standardappar visar en tom post för det. Reparation av installationen återställer det (kör `.msi` igen och välj *Repair*). Bättre är att tilldela filtyper i Standardappar än i filhanteraren. Paketet per dator har samma svaga punkt på ett ställe, beskrivet under filassociationer nedan.

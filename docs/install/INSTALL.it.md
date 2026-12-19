@@ -32,7 +32,7 @@ Il fork compila un `7zz` nativo (il programma console `Alone2`) con gcc, tramite
 
 **Gli installer e i programmi di una release di 7zSTAR non sono firmati digitalmente da un'autorità di certificazione**, e questo progetto non possiede alcun certificato di firma del codice. Windows quindi non può sapere chi ha pubblicato il file, e quando esegui l'`.msi`, o un programma dello `.zip`, per la prima volta, Microsoft Defender SmartScreen può fermarlo con un avviso. La documentazione per sviluppatori di Microsoft elenca "No signature" (nessuna firma) tra i casi che mostrano un avviso dal titolo "PC protetto da Windows" ("Windows protected your PC" nel testo di Microsoft), in cui l'utente deve scegliere "Run anyway" ("Esegui comunque") prima che l'app venga eseguita ([Microsoft][smartscreen-rep]). I criteri aziendali possono eliminare del tutto questa scelta; su un PC di questo tipo, rivolgiti a chi lo gestisce.
 
-L'unica cosa di una release che *è* firmata è il piccolo pacchetto che porta 7zSTAR al primo livello del menu contestuale di Windows 11, dentro l'`.msi` per tutti gli utenti. Il suo certificato è autofirmato e generato durante la compilazione di quel solo pacchetto, quindi non è la firma di un'autorità di certificazione e non dice nulla su chi ha compilato il pacchetto; vedi [il menu contestuale di Windows 11](#il-menu-contestuale-di-windows-11) per cosa fa e come rifiutarlo.
+Anche il piccolo pacchetto che porta 7zSTAR al primo livello del menu contestuale di Windows 11, dentro l'`.msi` per tutti gli utenti, non è firmato, e l'installer non aggiunge alcun certificato al tuo computer; vedi [il menu contestuale di Windows 11](#il-menu-contestuale-di-windows-11) per cosa fa e come rifiutarlo.
 
 L'avviso non dimostra che un file sia dannoso, e la sua assenza non dimostrerebbe che un file sia sicuro. Quello che puoi verificare tu è che la tua copia sia esattamente quella pubblicata nella pagina della release. Ogni release include un file chiamato `SHA256SUMS`: una riga per pacchetto, con un hash SHA-256 seguito dal nome del file.
 
@@ -51,7 +51,7 @@ L'avviso non dimostra che un file sia dannoso, e la sua assenza non dimostrerebb
    nome di file in `SHA256SUMS`; il confronto ignora maiuscole e minuscole.
 3. Se ottieni `False`, o il nome del file non è in `SHA256SUMS`, non eseguirlo: elimina il file e scaricalo di nuovo. Se ancora non corrisponde, segnalalo come descritto in [SECURITY.md](../../SECURITY.md).
 
-`SHA256SUMS` copre solo i file caricati in quella release. Compilare tu stesso lo stesso tag produce hash diversi (il pacchetto del menu contestuale viene firmato con un nuovo certificato a ogni compilazione), e il codice sorgente è pubblicato con ogni release se preferisci compilarlo: vedi [build/README.md](../../build/README.md).
+`SHA256SUMS` copre solo i file caricati in quella release. Compilare tu stesso lo stesso tag produce hash diversi (i pacchetti registrano il momento in cui sono stati compilati), e il codice sorgente è pubblicato con ogni release se preferisci compilarlo: vedi [build/README.md](../../build/README.md).
 
 Quando gli hash coincidono e ti fidi della provenienza del file:
 
@@ -109,37 +109,54 @@ Fino alla versione 26.05.1, 7zSTAR si chiamava 7-ZSTar. Installa la 26.06.1 sopr
 
 Su Windows 11 la voce è nel menu al primo livello, non nascosta sotto *Mostra altre opzioni* dove stanno ancora il 7-Zip ufficiale e WinRAR. Windows 11 elenca un'estensione della shell lì solo se arriva con un'identità di pacchetto, quindi l'MSI include accanto al programma un piccolo pacchetto MSIX con la sola identità e lo registra durante l'installazione. Viene mantenuta anche la registrazione classica. È quella che mette la voce nel menu contestuale su Windows 10 e Windows 7, il cui menu ha un solo livello e nessun *Mostra altre opzioni*, ed è quella che la fa continuare a funzionare per chi ha ripristinato il vecchio menu contestuale.
 
-Quel pacchetto è firmato con un **certificato autofirmato**, e l'installer lo mette in `LocalMachine\TrustedPeople`: Windows non distribuisce un pacchetto la cui firma non risale a qualcosa di attendibile. La disinstallazione rimuove il certificato insieme al pacchetto. Su Windows 10 e Windows 7 l'installer non fa né l'una né l'altra cosa: non aggiunge nessun certificato e non registra nessun pacchetto, e il menu è fornito dalla sola registrazione classica.
+Quel pacchetto **non è firmato**, e l'installer non aggiunge alcun certificato al tuo computer. Windows accetta un pacchetto non firmato di questo tipo solo da un amministratore, quindi la parte con privilegi elevati dell'installer lo mette sul computer e poi l'installer lo registra per l'account che installa. Rimuove anche il certificato autofirmato che 7-ZSTar 26.05.1 aveva aggiunto in `LocalMachine\TrustedPeople`, se è ancora presente. Su Windows 10 e Windows 7 l'installer non fa nulla di tutto questo: non registra alcun pacchetto, e la sola registrazione classica fornisce il menu.
 
-Se preferisci non considerare attendibile un certificato autofirmato, rifiuta solo quella parte e tieni tutto il resto:
+**Il nuovo menu di Windows 11.** Windows 11 sta introducendo gradualmente un nuovo menu contestuale (dall'aggiornamento di ottobre 2026, KB5127936) che elenca le voci di terze parti in *Impostazioni > Personalization (Personalizzazione) > Context menu (Menu contestuale) > App extensions (Estensioni delle app)* e lascia una voce nuova **disattivata**, il che metterebbe 7zSTAR in un sottomenu *App extensions* invece che al primo livello. L'installer attiva 7zSTAR lì per l'account che installa, una sola volta: se lo disattivi, riparare o aggiornare 7zSTAR lo lascia disattivato. La disinstallazione rimuove questa impostazione insieme al pacchetto. Per cambiarla tu stesso, apri quella pagina (oppure esegui `start ms-settings:personalization-contextmenu-extensions`, che la apre su *App extensions*) ed espandi l'elenco.
+
+Se preferisci non avere affatto il pacchetto, rifiuta solo quella parte e tieni tutto il resto:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-Così ottieni solo il menu classico, quindi su Windows 11 la voce di 7zSTAR è nel menu contestuale sotto *Mostra altre opzioni*. Per attivare più tardi la voce al primo livello, o per annullarla dopo un'installazione normale:
+Avrai quindi solo il menu classico, perciò su Windows 11 la voce di 7zSTAR è nel menu contestuale sotto *Mostra altre opzioni*. Attivare la voce al primo livello in un secondo momento richiede due passaggi, perché il pacchetto viene messo sul computer una sola volta ma registrato per ogni account:
+
+1. Un amministratore, una volta per il computer, in un PowerShell da amministratore:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Ogni account che vuole la voce, nel **proprio** PowerShell normale (non «Esegui come amministratore»):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Non eseguire il passaggio 2 da un PowerShell da amministratore aperto con la password di qualcun altro: la registrazione vale per chi esegue lo script, quindi andrebbe all'account dell'amministratore e l'account standard avrebbe ancora solo il menu classico.
+
+Per annullarlo per un account, quell'account esegue, nel proprio PowerShell:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Considerare attendibile quel certificato significa che Windows accetterà senza avviso anche **qualsiasi altro** pacchetto firmato con la stessa chiave. Viene usato solo per questo pacchetto, e la disinstallazione lo toglie di nuovo, ma è ciò che accetti: `SPARSE=0` qui sopra è il modo per rifiutarlo.
+Se un altro account ha ancora il pacchetto registrato, per lui resta sul computer. Se era l'ultimo account, Windows lo rimuove dal computer (provato su Windows 11 26H2), e prima che qualunque account possa registrarlo di nuovo un amministratore deve eseguire ancora una volta il passaggio 1, oppure riparare 7zSTAR. Per toglierlo a tutti gli account in una volta, un amministratore esegue lo stesso script con `-Unstage`; lo fa anche la disinstallazione di 7zSTAR.
 
 La registrazione del pacchetto è per singolo utente, e l'installer la esegue solo per chi ha installato. Due conseguenze:
 
-- Un secondo account sullo stesso computer ha solo il menu classico, finché non esegue lo stesso script con `-Register`.
-- La disinstallazione annulla la registrazione solo per chi disinstalla. Se l'ha registrato qualcun altro, la sua registrazione sopravvive alla disinstallazione e punta a una cartella che non esiste più; quell'account la rimuove con `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+- Un secondo account sullo stesso computer ha solo il menu classico, finché non esegue lo stesso script con `-Register`. Non serve un amministratore finché il pacchetto è sul computer, cioè finché almeno un account lo ha ancora registrato, come lo è l'account che installa dopo un'installazione normale (provato con un account standard). Altrimenti `-Register` scrive nel suo log che il pacchetto non è sul computer, e un amministratore esegue prima il passaggio 1.
+- La disinstallazione toglie il pacchetto dal computer per tutti gli account, ma rimuove l'impostazione *App extensions* solo per chi disinstalla.
 
-**Limitazione nota: il menu al primo livello viene registrato solo quando l'installazione avviene in una sessione interattiva con accesso effettuato.** Installare l'`.msi` per tutti gli utenti da una sessione remota o non interattiva (via SSH, o una distribuzione silenziosa da uno strumento di gestione) segnala comunque successo, ma il pacchetto per Windows 11 non viene registrato, quindi compare solo il menu classico sotto *Mostra altre opzioni*. Nel test, `msiexec /i ... /qn` da una sessione SSH (sessione 0) è terminato con 0 mentre `Setup-ShellIntegration.ps1` ha riportato `registration failed: 0x80070005` (accesso negato); lo stesso `.msi` installato dalla sessione console di un amministratore si è registrato normalmente. Dalla 26.06.1 il log `%TEMP%\7zSTAR-shell-setup.log` dell'account che installa lo dice chiaramente. Per aggiungere la voce in un secondo momento, accedi al desktop con quell'account e ripara 7zSTAR (*Impostazioni > App > App installate*, 7zSTAR, *Modifica*, *Repair*, cioè ripara; oppure `msiexec /fa 7zSTAR-<version>-<arch>.msi`), oppure esegui lo script qui sopra con `-Register`. Provato con `msiexec /fa` dalla sessione console: ha registrato il pacchetto che l'installazione via SSH non aveva registrato.
+**Limitazione nota: il menu al primo livello viene registrato solo quando l'installazione avviene in una sessione interattiva con accesso effettuato.** Installare l'`.msi` per tutti gli utenti da una sessione remota o non interattiva (via SSH, o una distribuzione silenziosa da uno strumento di gestione) segnala comunque successo, ma il pacchetto per Windows 11 non viene registrato, quindi compare solo il menu classico sotto *Mostra altre opzioni*. Nel test, `msiexec /i ... /qn` da una sessione SSH (sessione 0) è terminato con 0 mentre `Setup-ShellIntegration.ps1` ha riportato `registration failed: 0x80070005` (accesso negato); lo stesso `.msi` installato dalla sessione console di un amministratore si è registrato normalmente. Dalla 26.06.1 il log `%TEMP%\7zSTAR-shell-setup.log` dell'account che installa lo dice chiaramente; ciò che l'installer ha fatto come SYSTEM (rimuovere i vecchi certificati, mettere il pacchetto sul computer) è in file `C:\Windows\Temp\7zSTAR-shell-setup-*.log` separati, uno per passaggio, che può leggere solo un amministratore. Per aggiungere la voce in un secondo momento, accedi al desktop con quell'account e ripara 7zSTAR (*Impostazioni > App > App installate*, 7zSTAR, *Modifica*, *Repair*, cioè ripara; oppure `msiexec /fa 7zSTAR-<version>-<arch>.msi`), oppure esegui lo script qui sopra con `-Register` nel PowerShell personale di quell'account. Provato con `msiexec /fa` dalla sessione console: ha registrato il pacchetto che l'installazione via SSH non aveva registrato.
 
-`-Status` mostra cosa c'è e cosa no.
+`-Status` mostra cosa c'è e cosa no; se eseguito con privilegi elevati, mostra anche se il pacchetto è sul computer e per quali account.
 
 ### Il pacchetto per utente
 
 `7zSTAR-<version>-<arch>-user.msi` si installa solo per l'account corrente, in `%LOCALAPPDATA%\Programs\7zSTAR`, senza richiesta di Controllo dell'account utente (UAC). Tutto ciò che registra va sotto `HKCU`; il pacchetto non scrive nulla in `HKLM` (a parte la contabilità interna di Windows Installer). Ecco cosa non fa come lo fa il pacchetto per computer:
 
-- **Nessun menu al primo livello di Windows 11.** Su Windows 11, 7zSTAR è nel menu contestuale sotto *Mostra altre opzioni*. La voce al primo livello richiede che il certificato autofirmato sia considerato attendibile a livello di computer, cosa che richiede un amministratore: misurato su Windows 11, un certificato in `CurrentUser\TrustedPeople` non basta perché Windows distribuisca il pacchetto. Per questo il pacchetto per singolo utente non la include.
+- **Nessun menu al primo livello di Windows 11.** Su Windows 11, 7zSTAR è nel menu contestuale sotto *Mostra altre opzioni*. La voce al primo livello richiede che il suo pacchetto sia messo sul computer da un amministratore (Windows non accetta quel pacchetto non firmato da nessun altro), quindi il pacchetto per singolo utente non la include.
 - **Uno solo dei due per computer.** Ogni pacchetto rifiuta di installarsi finché è installato l'altro; disinstalla uno prima di installare l'altro. Il pacchetto per computer vede solo la copia per singolo utente dell'account che lo esegue, quindi l'installazione per singolo utente di un altro account non viene rilevata.
 - **Il menu può essere nascosto dai Criteri di gruppo.** Dove è impostato `EnforceShellExtensionSecurity`, Esplora file carica solo le estensioni della shell elencate sotto la chiave *Approved* a livello di computer, che un'installazione per singolo utente non può scrivere, quindi il menu contestuale non compare. Lì usa il pacchetto per computer.
 - **Cancellare un formato in Strumenti > Opzioni > Sistema rimuove anche l'offerta di 7zSTAR per quel formato.** Quando cancelli lì un formato (fai clic sulla sua cella finché è vuota, poi OK), il file manager elimina per intero le chiavi `HKCU\Software\Classes\.<ext>` e `7zSTAR.<ext>`, e in un'installazione per singolo utente quelle chiavi contengono anche ciò che il pacchetto ha registrato per Impostazioni > App > App predefinite e per l'elenco *Apri con*. 7zSTAR sparisce quindi da *Apri con* per quel formato, e App predefinite mostra per esso una voce vuota. Riparare l'installazione la ripristina (esegui di nuovo l'`.msi` e scegli *Repair*, cioè ripara). Meglio ancora, assegna i tipi di file in App predefinite invece che nel file manager. Il pacchetto per computer ha lo stesso punto debole in un caso, descritto sotto nelle associazioni di file.

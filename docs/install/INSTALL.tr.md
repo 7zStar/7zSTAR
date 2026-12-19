@@ -32,7 +32,7 @@ Yalnızca gcc 13.3 ile Ubuntu 24.04’te (x86-64) derlenmiş ve sınanmıştır:
 
 **Bir 7zSTAR sürümündeki yükleyiciler ve programlar bir sertifika yetkilisi tarafından kod imzalı değildir** ve bu projenin elinde bir kod imzalama sertifikası yoktur. Bu nedenle Windows dosyayı kimin yayımladığını söyleyemez ve `.msi` dosyasını ya da `.zip` içindeki bir programı ilk kez çalıştırdığınızda Microsoft Defender SmartScreen bir uyarıyla onu durdurabilir. Microsoft’un geliştirici belgeleri, “No signature” durumunu, “Windows kişisel bilgisayarınızı korudu” (“Windows protected your PC”) başlıklı bir uyarının gösterildiği ve kullanıcının uygulama çalışmadan önce “Yine de çalıştır” (“Run anyway”) seçeneğini seçmesi gereken durumlardan biri olarak listeler ([Microsoft][smartscreen-rep]). Kurumsal ilke bu seçeneği büsbütün kaldırabilir; böyle bir bilgisayarda onu yöneten kişiye sorun.
 
-Bir sürümde imzalı olan tek şey, tüm kullanıcılar için olan `.msi` içinde bulunan ve 7zSTAR’ı Windows 11 sağ tık menüsünün ilk düzeyine koyan küçük pakettir. Sertifikası kendinden imzalıdır ve yalnızca o paket derlenirken üretilir; dolayısıyla bir sertifika yetkilisinin imzası değildir ve paketi kimin derlediği hakkında hiçbir şey söylemez; ne yaptığı ve nasıl reddedileceği için [Windows 11 sağ tık menüsü](#windows-11-sağ-tık-menüsü) bölümüne bakın.
+Windows 11 sağ tık menüsünün ilk düzeyine 7zSTAR’ı koyan küçük paket de (tüm kullanıcılar için olan `.msi` içindedir) imzasızdır ve yükleyici makinenize hiçbir sertifika eklemez; ne yaptığı ve nasıl reddedileceği için [Windows 11 sağ tık menüsü](#windows-11-sağ-tık-menüsü) bölümüne bakın.
 
 Uyarı bir dosyanın kötü olduğunun kanıtı değildir, uyarının olmaması da dosyanın iyi olduğunun kanıtı olmazdı. Kendi başınıza doğrulayabileceğiniz şey, elinizdeki kopyanın sürüm sayfasında yayımlananla birebir aynı olduğudur. Her sürümde `SHA256SUMS` adlı bir dosya bulunur: her paket için bir satır, bir SHA-256 karması ve ardından dosya adı.
 
@@ -49,7 +49,7 @@ Uyarı bir dosyanın kötü olduğunun kanıtı değildir, uyarının olmaması 
    `True`, karmaların aynı olduğu anlamına gelir. Bunun yerine karmalara kendiniz bakmak isterseniz `Get-FileHash -Algorithm SHA256 .\7zSTAR-26.06.1-x64.msi` komutunu çalıştırın ve aynı dosya adını `SHA256SUMS` içinde bulun; karşılaştırma büyük/küçük harf ayrımı yapmaz.
 3. `False` alırsanız ya da dosya adı `SHA256SUMS` içinde yoksa çalıştırmayın: dosyayı silin ve yeniden indirin. Yine de eşleşmezse lütfen [SECURITY.md](../../SECURITY.md) dosyasında anlatıldığı gibi bildirin.
 
-`SHA256SUMS` yalnızca o sürüme yüklenen dosyaları kapsar. Aynı etiketi (tag) kendiniz derlerseniz farklı karmalar elde edersiniz (sağ tık menüsü paketi her derlemede yeni bir sertifikayla imzalanır); kendiniz derlemeyi tercih ederseniz kaynak kodu her sürümle birlikte yayımlanır: bkz. [build/README.md](../../build/README.md).
+`SHA256SUMS` yalnızca o sürüme yüklenen dosyaları kapsar. Aynı etiketi (tag) kendiniz derlerseniz farklı karmalar elde edersiniz (paketler derlendikleri zamanı kaydeder); kendiniz derlemeyi tercih ederseniz kaynak kodu her sürümle birlikte yayımlanır: bkz. [build/README.md](../../build/README.md).
 
 Karmalar eşleştikten ve dosyanın nereden geldiğinden memnun kaldıktan sonra:
 
@@ -107,37 +107,54 @@ Normal bir kurulum sihirbazı çalıştırır: welcome, licence, setup type, opt
 
 Windows 11’de giriş, resmî 7-Zip ile WinRAR’ın hâlâ durduğu *Daha fazla seçenek göster* altına gömülü değil, ilk düzey menüdedir. Windows 11, bir kabuk uzantısını orada yalnızca paket kimliğiyle (package identity) geldiğinde listeler; bu yüzden MSI, programın yanında yalnızca kimlik içeren küçük bir MSIX paketi getirir ve kurulum sırasında onu kaydeder. Klasik kayıt da korunur. Girişi, tek düzeyli ve *Daha fazla seçenek göster* bulunmayan Windows 10 ve Windows 7 menüsüne koyan ve eski sağ tık menüsünü geri getirmiş olanlar için çalışmasını sürdüren de odur.
 
-Bu paket **kendinden imzalı bir sertifikayla** imzalanmıştır ve yükleyici onu `LocalMachine\TrustedPeople` içine koyar; Windows, imzasını güvenilir bir şeye bağlayamadığı bir paketi dağıtmaz. Kaldırma, sertifikayı paketle birlikte kaldırır. Windows 10 ve Windows 7’de yükleyici bunların hiçbirini yapmaz: sertifika eklemez, paket kaydetmez ve menüyü yalnızca klasik kayıt sağlar.
+Bu paket **imzasızdır** ve yükleyici makinenize hiçbir sertifika eklemez. Windows bu türden imzasız bir paketi yalnızca bir yöneticiden kabul eder; bu yüzden yükleyicinin yükseltilmiş kısmı paketi makineye koyar, ardından yükleyici onu kurulumu yapan hesap için kaydeder. Ayrıca 7-ZSTar 26.05.1’in `LocalMachine\TrustedPeople` içine eklediği kendinden imzalı sertifikayı, hâlâ oradaysa, kaldırır. Windows 10 ve Windows 7’de yükleyici bunların hiçbirini yapmaz: paketi kaydetmez ve menüyü yalnızca klasik kayıt sağlar.
 
-Kendinden imzalı bir sertifikaya güvenmek istemiyorsanız yalnızca o kısmı reddedin, geri kalan her şeyi koruyun:
+**Yeniden tasarlanan Windows 11 menüsü.** Windows 11, üçüncü taraf girişleri *Ayarlar > Personalization (Kişiselleştirme) > Context menu (Bağlam menüsü) > App extensions (Uygulama uzantıları)* altında listeleyen yeni bir sağ tık menüsünü kademeli olarak kullanıma sunuyor (Ekim 2026 güncellemesinden, KB5127936, itibaren) ve yeni bir girişi **kapalı** bırakıyor; bu da 7zSTAR’ı ilk düzey yerine bir *App extensions* alt menüsüne koyardı. Yükleyici, kurulumu yapan hesap için 7zSTAR’ı orada bir kez açar: siz kapatırsanız 7zSTAR’ı onarmak ya da yükseltmek onu kapalı bırakır. Kaldırma, paketle birlikte bu ayarı da kaldırır. Kendiniz değiştirmek için o sayfayı açın - ya da sayfayı *App extensions* konumunda açan `start ms-settings:personalization-contextmenu-extensions` komutunu çalıştırın - ve listeyi genişletin.
+
+Paketi hiç istemiyorsanız yalnızca o kısmı reddedin, geri kalan her şeyi koruyun:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
-O zaman yalnızca klasik menüyü alırsınız; yani Windows 11’de 7zSTAR girişi sağ tık menüsünde *Daha fazla seçenek göster* altında olur. İlk düzey girişi sonradan açmak ya da normal bir kurulumdan sonra geri almak için:
+O zaman yalnızca klasik menüyü alırsınız; yani Windows 11’de 7zSTAR girişi sağ tık menüsünde *Daha fazla seçenek göster* altında olur. İlk düzey girişi sonradan açmak iki adımdır, çünkü paket makineye bir kez konur ama hesap başına kaydedilir:
+
+1. Bir yönetici, makine için bir kez, yönetici PowerShell’inde:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Girişi isteyen her hesap, **kendi, olağan** (“Yönetici olarak çalıştır” ile açılmamış) PowerShell’inde:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+2. adımı, başkasının parolasıyla açılmış bir yönetici PowerShell’inden yapmayın: kayıt, betiği çalıştıran kişi içindir; bu yüzden yöneticinin hesabına gider ve standart hesapta yine yalnızca klasik menü olur.
+
+Bir hesap için geri almak üzere o hesap kendi PowerShell’inde şunu çalıştırır:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Bu sertifikaya güvenmek, Windows’un aynı anahtarla imzalanmış **başka herhangi bir** paketi de uyarı vermeden kabul edeceği anlamına gelir. Yalnızca bu tek paket için kullanılır ve kaldırma onu geri alır; ama kabul ettiğiniz şey budur: reddetmenin yolu yukarıdaki `SPARSE=0` seçeneğidir.
+Başka bir hesap paketi hâlâ kaydettirmişse paket onun için makinede kalır. Son hesapsa Windows paketi makineden kaldırır (Windows 11 26H2’de sınandı) ve herhangi bir hesabın onu yeniden kaydedebilmesi için bir yöneticinin 1. adımı - ya da 7zSTAR’ın onarımını - bir kez daha yapması gerekir. Paketi tüm hesaplardan birden kaldırmak için bir yönetici aynı betiği `-Unstage` ile çalıştırır; 7zSTAR’ı kaldırmak da bunu yapar.
 
 Paket kaydı kullanıcı başınadır ve yükleyici onu yalnızca kurulumu yapan kişi için çalıştırır. İki sonucu var:
 
-- Aynı makinedeki ikinci bir hesap, aynı betiği `-Register` ile çalıştırana kadar yalnızca klasik menüyü alır.
-- Kaldırma, kaydı yalnızca kaldırmayı yapan kişi için siler. Başka biri kaydettirmişse onun kaydı kaldırmadan sonra da kalır ve artık var olmayan bir klasörü gösterir; o hesap bunu `Get-AppxPackage 7zSTAR | Remove-AppxPackage` ile temizler.
+- Aynı makinedeki ikinci bir hesap, aynı betiği `-Register` ile çalıştırana kadar yalnızca klasik menüyü alır. Paket makinedeyken - yani en az bir hesap onu hâlâ kayıtlı tutarken, normal bir kurulumdan sonra kurulumu yapan hesap böyledir - yönetici gerekmez (standart bir hesapla sınandı). Aksi hâlde `-Register`, günlüğüne paketin makineye konmadığını yazar ve bir yöneticinin önce 1. adımı yapması gerekir.
+- Kaldırma, paketi tüm hesaplar için makineden kaldırır, ancak *App extensions* ayarını yalnızca kaldırmayı yapan kişi için siler.
 
-**Bilinen sınırlama: ilk düzey menü yalnızca kurulum etkileşimli, oturum açılmış bir oturumda çalıştığında kaydedilir.** Tüm kullanıcılar için olan `.msi` paketini uzak ya da etkileşimsiz bir oturumdan (SSH üzerinden ya da bir yönetim aracından sessiz dağıtımla) kurmak yine başarılı görünür, ancak Windows 11 paketi kaydedilmez; bu yüzden yalnızca *Daha fazla seçenek göster* altındaki klasik menü görünür. Testte, bir SSH oturumundan (oturum 0) `msiexec /i ... /qn` 0 koduyla çıktı, `Setup-ShellIntegration.ps1` ise `registration failed: 0x80070005` (erişim engellendi) bildirdi; aynı `.msi` bir yöneticinin konsol oturumundan kurulduğunda normal şekilde kaydedildi. 26.06.1’den itibaren, kurulumu yapan hesabın `%TEMP%\7zSTAR-shell-setup.log` günlüğü bunu açıkça yazar. Girişi sonradan eklemek için masaüstünde o hesapla oturum açıp 7zSTAR’ı onarın (*Ayarlar > Uygulamalar > Yüklü uygulamalar*, 7zSTAR, *Değiştir*, *Repair* (Onar); ya da `msiexec /fa 7zSTAR-<version>-<arch>.msi`) veya yukarıdaki betiği `-Register` ile çalıştırın. Konsol oturumundan `msiexec /fa` ile sınandı: SSH kurulumunun kaydetmediği paketi kaydetti.
+**Bilinen sınırlama: ilk düzey menü yalnızca kurulum etkileşimli, oturum açılmış bir oturumda çalıştığında kaydedilir.** Tüm kullanıcılar için olan `.msi` paketini uzak ya da etkileşimsiz bir oturumdan (SSH üzerinden ya da bir yönetim aracından sessiz dağıtımla) kurmak yine başarılı görünür, ancak Windows 11 paketi kaydedilmez; bu yüzden yalnızca *Daha fazla seçenek göster* altındaki klasik menü görünür. Testte, bir SSH oturumundan (oturum 0) `msiexec /i ... /qn` 0 koduyla çıktı, `Setup-ShellIntegration.ps1` ise `registration failed: 0x80070005` (erişim engellendi) bildirdi; aynı `.msi` bir yöneticinin konsol oturumundan kurulduğunda normal şekilde kaydedildi. 26.06.1’den itibaren, kurulumu yapan hesabın `%TEMP%\7zSTAR-shell-setup.log` günlüğü bunu açıkça yazar; yükleyicinin SYSTEM olarak yaptıkları - eski sertifikaları kaldırmak, paketi makineye koymak - ise adım başına bir tane olmak üzere ayrı `C:\Windows\Temp\7zSTAR-shell-setup-*.log` dosyalarındadır ve bunları yalnızca bir yönetici okuyabilir. Girişi sonradan eklemek için masaüstünde o hesapla oturum açıp 7zSTAR’ı onarın (*Ayarlar > Uygulamalar > Yüklü uygulamalar*, 7zSTAR, *Değiştir*, *Repair* (Onar); ya da `msiexec /fa 7zSTAR-<version>-<arch>.msi`) veya yukarıdaki betiği o hesabın kendi PowerShell’inde `-Register` ile çalıştırın. Konsol oturumundan `msiexec /fa` ile sınandı: SSH kurulumunun kaydetmediği paketi kaydetti.
 
-`-Status` neyin yerinde olduğunu ve neyin olmadığını yazdırır.
+`-Status` neyin yerinde olduğunu ve neyin olmadığını yazdırır; yükseltilmiş çalıştırıldığında ayrıca paketin makinede olup olmadığını ve hangi hesaplar için olduğunu da yazdırır.
 
 ### Kullanıcıya özel paket
 
 `7zSTAR-<version>-<arch>-user.msi` yalnızca geçerli hesap için, Kullanıcı Hesabı Denetimi (UAC) istemi olmadan `%LOCALAPPDATA%\Programs\7zSTAR` içine kurulur. Kaydettiği her şey `HKCU` altına gider; paket `HKLM` altına hiçbir şey yazmaz (Windows Installer’ın kendi kayıtları hariç). Makine geneli paketin yaptığı gibi yapmadıkları:
 
-- **Windows 11 ilk düzey menüsü yok.** Windows 11’de 7zSTAR, sağ tık menüsünde *Daha fazla seçenek göster* altındadır. İlk düzey giriş, kendinden imzalı sertifikaya makine genelinde güvenilmesini gerektirir ve bu bir yönetici ister: Windows 11’de ölçüldüğü üzere `CurrentUser\TrustedPeople` içindeki bir sertifika Windows’un paketi dağıtması için yetmez. Bu yüzden kullanıcıya özel paket onu dışarıda bırakır.
+- **Windows 11 ilk düzey menüsü yok.** Windows 11’de 7zSTAR, sağ tık menüsünde *Daha fazla seçenek göster* altındadır. İlk düzey giriş için paketin bir yönetici tarafından makineye konması gerekir - Windows o imzasız paketi başkasından kabul etmez - bu yüzden kullanıcıya özel paket onu dışarıda bırakır.
 - **Makinede ikisinden yalnızca biri.** Her paket, diğeri kuruluyken kurulmayı reddeder; birini kurmadan önce diğerini kaldırın. Makine geneli paket yalnızca onu çalıştıran hesabın kullanıcıya özel kopyasını görebilir; bu yüzden başka bir hesabın kullanıcıya özel kurulumu algılanmaz.
 - **Grup İlkesi menüsünü gizleyebilir.** `EnforceShellExtensionSecurity` ayarlı olan yerlerde Dosya Gezgini yalnızca makine genelindeki *Approved* anahtarı altında listelenen kabuk uzantılarını yükler; kullanıcıya özel bir kurulum buraya yazamaz, bu yüzden sağ tık menüsü görünmez. Orada makine geneli paketi kullanın.
 - **Araçlar > Ayarlar... > Sistem’de bir biçimi temizlemek, 7zSTAR’ın o biçim için sunduğu seçeneği de kaldırır.** Orada bir biçimi temizlediğinizde (hücresine boşalana kadar tıklayın, ardından Tamam), dosya yöneticisi `HKCU\Software\Classes\.<ext>` ve `7zSTAR.<ext>` anahtarlarının tamamını siler; kullanıcıya özel bir kurulumda bu anahtarlar, paketin Ayarlar > Uygulamalar > Varsayılan uygulamalar ve *Birlikte aç* listesi için kaydettiklerini de barındırır. 7zSTAR bunun üzerine o biçim için *Birlikte aç* listesinden düşer ve Varsayılan uygulamalar sayfasında o biçim için boş bir giriş görünür. Kurulumu onarmak onu geri getirir (`.msi` dosyasını yeniden çalıştırın ve *Repair* (Onar) seçin). Daha iyisi, dosya türlerini dosya yöneticisinde değil Varsayılan uygulamalar sayfasında atamaktır. Makine geneli paketin de bir yerde aynı zayıf noktası vardır; aşağıda dosya ilişkilendirmeleri bölümünde anlatılıyor.
