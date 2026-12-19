@@ -48,7 +48,7 @@ Each also comes for x86 and arm64; pick the one that matches your Windows. On 64
 
 **Windows may warn you the first time.** The files aren't code-signed, so SmartScreen may stop them ("Windows protected your PC"; you may need to click *More info* to see *Run anyway*), and on Windows 11 with Smart App Control turned on, the `.msi` is blocked outright. Every release has a `SHA256SUMS` file to check your download against. [INSTALL.md](docs/INSTALL.md#unsigned-packages-smartscreen-and-smart-app-control) explains how, and what to do about Smart App Control.
 
-**About the first-level menu:** on Windows 11, the all-users `.msi` adds a small package signed with a self-signed certificate and trusts that certificate; that is what Windows requires for the first level. Uninstalling removes both. If you'd rather not, install with `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0`. The package is registered for the account that runs the installer; other accounts register it separately.
+**About the first-level menu:** on Windows 11, the all-users `.msi` adds a small (unsigned) package; that is what Windows requires for the first level. No certificate is added. On the redesigned Windows 11 menu the installer also switches 7zSTAR on under Settings > Personalization > Context menu > App extensions, where Windows leaves new entries off. Uninstalling removes the package and that setting. If you'd rather not have the package, install with `msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0`. The package is registered for the account that runs the installer; other accounts register it separately.
 
 File associations, uninstalling and the per-user package are covered in [INSTALL.md](docs/INSTALL.md).
 

@@ -597,8 +597,10 @@ on its own it hid the entry, and taking it out brought the entry back. None of
 this is documented. Bandizip described the same test in May 2024
 (<https://www.voidtools.com/forum/viewtopic.php?t=15040>).
 
-Then Windows 11 began rolling out a redesigned context menu with 26200.9807 and
-26300.9807 (KB5127936): *Settings > Personalization > Context menu* places app
+Then Windows 11 began rolling out a redesigned context menu, gradually, with
+KB5127936 (2026-10-28, builds 26200.9818 and 26300.9818; 26200.9807 and
+26300.9807 were its Release Preview builds; 26H1 followed with KB5132265 on
+2026-11-19): *Settings > Personalization > Context menu* places app
 extensions in the main menu or a submenu, and the classic-menu entry is off by
 default. On a 26300.10251 machine that had it, 26.05.1's entry was missing from
 the first level. That machine had, from 2026-11-21 on, a cache entry with flags
@@ -770,7 +772,7 @@ library or its tests that breaks a case fails that push or pull request;
 
 26.06.1 renamed the product from 7-ZSTar to 7zSTAR, and with it every
 internal name: the settings key, the ProgID prefix, the install folders, the
-MSIX identity and the signing certificate's subject. `docs/INSTALL.md`
+MSIX identity (whose package is now unsigned as well, Part 3.19). `docs/INSTALL.md`
 ("Upgrading from 7-ZSTar 26.05.1") promises what an upgrade does; four pieces
 of code keep that promise, all of them temporary.
 
@@ -824,9 +826,11 @@ of code keep that promise, all of them temporary.
   later `ContextMenu` change shows in the menu, and 7zG's history lands in
   the real key too. The smoke test checks that both elements are still
   there. This part is permanent, not migration code.
-- **Package and certificate.** `-Register` and `-TrustCert` first remove a
-  package named `7-ZSTar` and a certificate with subject `CN=7-ZSTar project`
-  if 26.05.1's own uninstall left either.
+- **Package and certificate.** `-Register` first removes a package named
+  `7-ZSTar`, and `-RemoveOldCerts` a certificate with subject
+  `CN=7-ZSTar project`, if 26.05.1's own uninstall left either. (The same
+  `-RemoveOldCerts` also drops `CN=7zSTAR project`, which only 26.06.1 test
+  builds trusted; that part can go at the same time.)
 - **Installer.** `OTHERSCOPEDETECTED` also searches `Software\7-ZSTar` for the
   `Path` value, so the other scope's 26.05.1 still blocks a side-by-side
   install. The per-user package's fixed component GUIDs were replaced
@@ -861,6 +865,142 @@ untouched, as before. A merge that loses the `if` brings back the bare error
 and nothing else: the smoke test's three "adding to an existing" checks catch
 it, and its `.zip` check makes sure the message never reaches upstream's own
 formats.
+
+### 3.19 The Windows 11 package is unsigned, staged by SYSTEM, switched on once
+
+Up to the 26.06.1 test builds the sparse package was signed with a
+self-signed `CN=7zSTAR project` certificate that every per-machine install
+imported into `LocalMachine\TrustedPeople`. That is gone. The package's
+publisher carries the unsigned-package OID
+(`CN=7zSTAR project, OID.2.25.311729368913984317654407730594956997722=1`,
+<https://learn.microsoft.com/windows/msix/package/unsigned-package>), so
+nothing is made, shipped or trusted, and the family name is
+`7zSTAR_pnwy0e3ybam96` (`installer/GUIDS.md`). Measured on Windows 11
+26300.10251 (2026-12-18):
+
+- **Only an elevated caller can deploy it.** Unelevated, `Add-AppxPackage
+  -AllowUnsigned` fails 0x80073D2B ("an unsigned package cannot contain
+  executable activation"). An impersonated deferred custom action is elevated
+  only when msiexec itself was started elevated; launched from Explorer and
+  elevated through UAC, it ran at medium integrity (S-1-16-8192) and failed.
+- **Which Windows 11.** Microsoft's page above says unsigned packages can be
+  installed "As of Windows 11" and names no later build; this project has
+  measured it on 26300 (26H2) only. If somebody on an older Windows 11 has no
+  first-level entry, look first in `C:\Windows\Temp\7zSTAR-shell-setup-Stage-*.log`
+  (as administrator) for "Add-AppxPackage has no -AllowUnsigned".
+- **So it is two steps.** `SparseStage` (SYSTEM) runs
+  `Add-AppxPackage -AllowUnsigned -ExternalLocation ... -Stage`;
+  `SparseRegister` (the installing user, medium integrity is enough) runs
+  `Add-AppxPackage -RegisterByFamilyName`. A real uninstall runs
+  `SparseUnstage` (`Remove-AppxPackage -AllUsers`, SYSTEM) after the user's
+  `SparseUnregister`; an upgrade does not, the new version is staged over it.
+  The script computes the family name from the publisher (`Get-FamilyName`),
+  because an unelevated caller cannot list the staged package. Measured
+  2026-12-19 on 26300.10251: a package that is only staged, registered for
+  nobody, shows up in `Get-AppxPackage -AllUsers` (as `S-1-5-18: Staged`),
+  and `-Unstage` removes it, so an install whose registration failed is
+  cleaned up by the uninstall. When the last registered account
+  unregisters, Windows removes the package from the machine by itself
+  within seconds; `SparseUnstage` then logs "no package to remove", and
+  another account's `-Register` fails until an administrator stages the
+  package again (`-Register` says so in its log).
+- **Upgrades (measured 2026-12-19, 20 rounds in the Windows 11 VM).** An
+  upgrade is a major upgrade: the old product's `SparseUnregister` still runs,
+  then the new one stages and registers. 26.06.1 -> 26.06.2 passed 5/5 and
+  reinstalling the same version 5/5, each with the switch both on and off
+  (it kept its value) and the package registered again within 3-7 s. The
+  variant that skips `SparseUnregister` on upgrade also passed (5/5 + 5/5),
+  so there is no measured gain in it; **the current way stays**, because it
+  keeps the same sequence as a first install and a real uninstall (fewer
+  states to reason about). `Test-SparseIntegration.ps1 -UpgradeMsi` repeats
+  one such upgrade.
+- **PATH.** A fake `powershell.exe` first in the installer process's PATH, or
+  in the installing user's environment PATH, was not run by the SYSTEM actions
+  (the 4688 process-creation events show only the system one); the actions
+  still name it by full path (`SystemPowerShell` in `7zSTAR.wxs`;
+  `Test-MsiRegistry.ps1` fails any SYSTEM exe action that does not), so
+  nothing depends on that measurement. `SparseRegister` and the other
+  impersonated actions run as the installing user and keep the bare name.
+- **Architectures.** x64 is what the tests above ran on. The x86 package was
+  installed on the x64 VM: Stage and Register succeeded (the SYSTEM actions
+  ran the SysWOW64 PowerShell, Register the System32 one) and the first-level
+  entry showed. arm64 was never run.
+- **The per-user MSI cannot carry it**, so `-SparseUser` went, with
+  `-CreateSigningCert` and `-SigningCertThumbprint`. CI no longer makes a
+  certificate.
+- **App extensions switch.** The redesigned menu keeps each user's choice at
+  `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\ContextMenu\
+  Preferences\extensions\<family>`, `Enabled` (DWORD), and treats a missing
+  value as off (`DefaultState\extensions\...` is Windows' own and is
+  rewritten by Explorer). `-Register` writes `Enabled=1` only when there is no
+  value, so a user's 0 survives repair and upgrade. Windows keeps the value
+  when the package is unregistered and registered again (measured), which is
+  what makes that work across an upgrade. `SparseForgetMenuChoice` deletes it
+  on a real uninstall only (`NOT UPGRADINGPRODUCTCODE`). The key is not
+  documented; if a Windows update renames it, the entry simply lands in the
+  *App extensions* submenu again.
+- **The Settings icon** comes from the logos as loose files in the install
+  folder (`Assets\`), not from inside the MSIX (Part 4 step 12 checks it).
+- **Logs.** The impersonated actions append to the installing user's
+  `%TEMP%\7zSTAR-shell-setup.log`. The SYSTEM ones (`SparseRemoveOldCerts`,
+  `SparseStage`, `SparseUnstage`, and the HKLM association cleanup) each
+  create a new `C:\Windows\Temp\7zSTAR-shell-setup-<steps>-<time>-<random>.log`
+  with `CreateNew`: msiexec hands the installing account's `TEMP` on to its
+  SYSTEM actions (measured), and a file SYSTEM appends to by a predictable
+  name in a directory that account controls could be redirected anywhere.
+  One file per run, and nothing cleans them up, on purpose: a SYSTEM cleanup
+  by file name pattern would be the same kind of hole, they are tiny, and
+  only administrators can read that folder. (Windows 10 and 7 get them too:
+  the actions have no version condition, and the script logs "below 22000".)
+  Every run starts with a `--- run <steps> | <integrity> | pid N` line and
+  ends, on every way out, with `--- end <steps> | pid N | exit <n>`; a run
+  without one was killed. `Test-SparseIntegration.ps1` requires the pairs.
+  Each step logs its own failure and returns 1 instead of throwing - also
+  when the registration went through but the App extensions switch, an old
+  package or an old certificate could not be dealt with - and a failed step
+  does not stop the next one (`Invoke-Safely`).
+- **No environment for the SYSTEM steps.** `TEMP` is measured to come from
+  the installing account, so the rest of its environment may too. As SYSTEM
+  the script pins `PSModulePath` to the modules next to powershell.exe
+  before its first cmdlet, and takes the log folder, `whoami.exe`
+  (`[Environment]::SystemDirectory`) and the Program Files folders of
+  26.05.1 (registry) from the system; `LOCALAPPDATA` is used only as the
+  user it belongs to. Not covered: the custom actions start
+  `powershell.exe` by bare name.
+- **One account's administrator is not that account.** `-Register`,
+  `-Unregister` and `-ForgetMenuChoice` act on whoever runs them, so an
+  administrator PowerShell opened with another account's credentials
+  registers for that account. The way for a standard user is: an
+  administrator runs `-Stage` once, the user runs `-Register` unelevated
+  (measured: a standard account registered at medium integrity and got the
+  first-level entry).
+- **No rollback actions, on purpose.** None of the six Sparse custom actions
+  (four of them Appx steps) has a rollback counterpart. If an uninstall is
+  rolled back after them, the files come back but the user's registration
+  and App extensions switch are gone: a repair registers the package again,
+  and - the value now being missing - switches 7zSTAR on again, even for a
+  user who had it off. If an install stages the package and the
+  registration then fails, the staged package stays on the machine with
+  nobody registered: the next repair registers it, an uninstall removes it.
+  A rollback `-Unstage` was considered and left out. Limiting it to
+  `NOT Installed` would keep it out of a failed repair; what cannot be fixed
+  that way is a failed **upgrade**: the new version's install half rolls
+  back, the rollback `-Unstage` takes the package off the machine with
+  `Remove-AppxPackage -AllUsers`, and the old version that the rollback
+  restores does not stage it again - leaving every account without the
+  first-level entry.
+
+`build/Test-Smoke.ps1` fails if signing or certificate trust comes back, if
+the two publisher strings differ or lose the OID, if `installer/GUIDS.md`
+lists a family name the publisher does not yield or the integration test
+carries a copy of it, if the SYSTEM staging or unstaging step goes, or if the
+upgrade conditions change (`SparseForgetMenuChoice` and `SparseUnstage` must
+keep `NOT UPGRADINGPRODUCTCODE`, `SparseUnregister` must not have it).
+`installer/Test-MsiRegistry.ps1 -RequireSparse` checks all six Sparse
+actions in the built MSI: present, deferred, SYSTEM or not, switch,
+condition and order. To move to a real signature later (a CA or the Store),
+the publisher becomes that certificate's subject without the OID: a new
+family name, so every user's switch starts over.
 
 ---
 
@@ -924,23 +1064,27 @@ an edit to a packed document back to step 9.
    (`installer\GUIDS.md`), but only for an architecture whose per-machine and
    per-user packages are both in `dist\` - which is why step 9 builds both. A
    "NOT checked" warning means that half did not run.
-11. **If anything under `installer/sparse/`, the seven custom actions (six in
-   the per-user package) or
-   `Setup-ShellIntegration.ps1` changed:** both of
+11. **If anything under `installer/sparse/`, the custom actions that run
+   `Setup-ShellIntegration.ps1`, or the script itself changed:** both of
    `installer\Test-RemoveAssociations.ps1` (seconds, no elevation - runs the
    association cleanup against a scratch registry key and checks it takes our
    entries and leaves other programs' alone) and
    `installer\Test-SparseIntegration.ps1` (installs and uninstalls for real and
-   diffs machine state across six phases). Nothing else catches a broken custom
+   diffs machine state across seven phases, including `Assets\` and the
+   script's own logs of each phase). Nothing else catches a broken custom
    action: the MSI does not log what they print and they are `Return="ignore"`,
-   so a failure looks exactly like success. Then right-click a file, because
+   so a failure looks exactly like success. It runs msiexec elevated, so the
+   case the two-step stage/register exists for - msiexec started unelevated
+   and elevated through UAC - is covered only by step 12. Then right-click a file, because
    whether the entry is in the Windows 11 first-level menu is the one thing no
    script can check.
 12. **After every mainline merge, whenever a new Windows 11 release is out, and
-   whenever step 11 ran:** install the per-machine `.msi` on Windows 11 and, as
-   the installing user, right-click a file. The entry must be in the first-level
-   menu - on a machine with the redesigned menu (*Settings > Personalization >
-   Context menu*) too, with app extensions set to the main menu - and **Show
+   whenever step 11 ran:** install the per-machine `.msi` on Windows 11 from
+   Explorer (unelevated, through UAC - the case Part 3.19 is about) and, as
+   the installing user, right-click a file. The entry must be in the
+   first-level menu - on a machine with the redesigned menu (*Settings >
+   Personalization > Context menu*) too, straight after install, and 7zSTAR
+   must show its own icon in that page's *App extensions* list - and **Show
    more options** has it twice, which is accepted (Part 3.12).
 13. **Before you push or ask for review:** `git branch --no-merged main` - it
    lists the local branches holding commits `main` does not have. Each one is

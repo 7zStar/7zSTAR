@@ -13,10 +13,22 @@
   program - and, for the all-users package, those set for all users - so they
   no longer show a blank icon. 26.05.1's Windows 11 package and certificate are
   removed by its own uninstall, and by 26.06.1 if anything was left.
+- **No certificate any more.** The small package behind the Windows 11
+  first-level right-click entry is now unsigned, so the all-users installer
+  no longer adds a self-signed certificate to the machine's Trusted People
+  store - and removes the one 26.05.1 added, if it is still there. The
+  package is put on the machine by the installer's elevated part and
+  registered for the account that installs.
 - The Windows 11 first-level right-click entry no longer disappears on the
-  redesigned context menu that Windows 11 is rolling out (from build
-  26200.9807 / 26300.9807). In the classic menu (Show more options), the
+  redesigned context menu that Windows 11 is rolling out (since the October
+  2026 update, KB5127936). In the classic menu (Show more options), the
   account that installed the all-users MSI now sees the entry twice.
+- On that redesigned menu, Windows lists third-party entries under
+  Settings > Personalization > Context menu > App extensions and leaves a new
+  one switched **off**, which put 7zSTAR in a submenu. The installer now
+  switches 7zSTAR on for the account that installs - once: if you switch it
+  off, repairing or upgrading leaves it off. 7zSTAR also has its own icon in
+  that list now instead of a generic one.
 - Adding to an existing `.tar.zst` (or `.tar.gz`, `.tar.xz` and the rest of
   that family) now says that this is not supported and to choose a new name
   or delete the file, instead of the bare "Incorrect function". The archive is

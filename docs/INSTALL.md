@@ -75,11 +75,9 @@ protected your PC", where the user has to choose "Run anyway" before the app
 runs ([Microsoft][smartscreen-rep]). Enterprise policy can remove that choice
 altogether; on such a PC, ask whoever manages it.
 
-The one thing in a release that *is* signed is the small package that puts
-7zSTAR on the first level of the Windows 11 right-click menu, inside the
-all-users `.msi`. Its certificate is self-signed and generated while that one
-package is built, so it is not a certificate authority's signature and says
-nothing about who built the package; see [the Windows 11 right-click
+The small package that puts 7zSTAR on the first level of the Windows 11
+right-click menu, inside the all-users `.msi`, is unsigned too, and the
+installer adds no certificate to your machine; see [the Windows 11 right-click
 menu](#the-windows-11-right-click-menu) for what it does and how to decline it.
 
 The warning is not proof that a file is bad, and its absence would not be proof
@@ -107,9 +105,9 @@ the one published on the release page. Every release carries a file called
    report it as described in [SECURITY.md](../SECURITY.md).
 
 `SHA256SUMS` only covers the files uploaded to that release. Building the same
-tag yourself gives different hashes (the right-click menu package is signed
-with a new certificate on every build), and the source code is published with
-every release if you would rather build it: see [build/README.md](../build/README.md).
+tag yourself gives different hashes (the packages record when they were
+built), and the source code is published with every release if you would
+rather build it: see [build/README.md](../build/README.md).
 
 Once the hashes match and you are happy with where the file came from:
 
@@ -248,43 +246,81 @@ in the right-click menu on Windows 10 and Windows 7, whose menu has a single
 level with no *Show more options*, and what keeps it working for anyone who
 has restored the old context menu.
 
-That package is signed with a **self-signed certificate**, and the installer
-puts it in `LocalMachine\TrustedPeople` - Windows will not deploy a package
-whose signature it cannot chain to something trusted. Uninstalling removes the
-certificate along with the package. On Windows 10 and Windows 7 the installer
-does neither: it adds no certificate and registers no package, and the classic
-registration alone provides the menu.
+That package is **unsigned**, and the installer adds no certificate to your
+machine. Windows accepts an unsigned package of this kind only from an
+administrator, so the elevated part of the installer puts it on the machine
+and the installer then registers it for the account that installs. It also
+removes the self-signed certificate 7-ZSTar 26.05.1 added to
+`LocalMachine\TrustedPeople`, if that is still there. On Windows 10 and
+Windows 7 the installer does none of this: it registers no package, and the
+classic registration alone provides the menu.
 
-If you would rather not trust a self-signed certificate, decline just that
-part and keep everything else:
+**The redesigned Windows 11 menu.** Windows 11 is gradually rolling out a new
+right-click menu (since the October 2026 update, KB5127936) that lists
+third-party entries under *Settings > Personalization > Context menu > App
+extensions* and
+leaves a new one switched **off** - which would put 7zSTAR in an *App
+extensions* submenu instead of the first level. The installer switches 7zSTAR
+on there for the account that installs, once: if you switch it off, repairing
+or upgrading 7zSTAR leaves it off. Uninstalling removes the setting along with
+the package. To change it yourself, open that page - or run
+`start ms-settings:personalization-contextmenu-extensions`, which opens it at
+*App extensions* - and expand the list.
+
+If you would rather not have the package at all, decline just that part and
+keep everything else:
 
 ```
 msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 ```
 
 You then get only the classic menu, so on Windows 11 the 7zSTAR entry is in
-the right-click menu under *Show more options*. To turn the first-level entry
-on later, or to undo it after a normal install:
+the right-click menu under *Show more options*. Turning the first-level entry
+on later is two steps, because the package is put on the machine once but
+registered per account:
+
+1. An administrator, once for the machine, in an administrator PowerShell:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Stage
+   ```
+
+2. Each account that wants the entry, in its **own, ordinary** (not "Run as
+   administrator") PowerShell:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Register
+   ```
+
+Do not do step 2 from an administrator PowerShell opened with someone else's
+password: registration is for whoever runs the script, so it would go to the
+administrator's account and the standard account would still have only the
+classic menu.
+
+To undo it for one account, that account runs, in its own PowerShell:
 
 ```
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -TrustCert -Register
-powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -UntrustCert
+powershell -ExecutionPolicy Bypass -File "C:\Program Files\7zSTAR\Setup-ShellIntegration.ps1" -Unregister -ForgetMenuChoice
 ```
 
-Trusting that certificate means Windows will also accept **any other** package
-signed with the same key without warning. It is only ever used for this one
-package, and uninstalling takes it back out, but that is what you are agreeing
-to - `SPARSE=0` above is the way to decline it.
+If another account still has the package registered, it stays on the machine
+for them. If this was the last account, Windows removes it from the machine
+(tested on Windows 11 26H2), and before any account can register it again an
+administrator has to run step 1 - or repair 7zSTAR - once more. To take it off
+for every account at once, an administrator runs the same script with
+`-Unstage`; uninstalling 7zSTAR does that too.
 
 Package registration is per user, and the installer only runs it for whoever
 installed. Two consequences:
 
 - A second account on the same machine gets the classic menu only, until it
-  runs that same script with `-Register`.
-- Uninstalling only unregisters it for whoever uninstalls. If someone else
-  registered it, their registration outlives the uninstall and points at a
-  folder that is no longer there; that account clears it with
-  `Get-AppxPackage 7zSTAR | Remove-AppxPackage`.
+  runs that same script with `-Register`. No administrator is needed while
+  the package is on the machine - that is, while at least one account is
+  still registered for it, as the installing account is after a normal
+  install (tested with a standard account). Otherwise `-Register` says in its
+  log that the package is not staged, and an administrator runs step 1 first.
+- Uninstalling takes the package off the machine for every account, but
+  removes the *App extensions* setting only for whoever uninstalls.
 
 **Known limitation: the first-level menu is only registered when the install
 runs in an interactive, signed-in session.** Installing the all-users `.msi`
@@ -296,13 +332,17 @@ while `Setup-ShellIntegration.ps1` reported `registration failed: 0x80070005`
 (access denied); the same `.msi` installed from an administrator's console
 session registered normally. Since 26.06.1 the log,
 `%TEMP%\7zSTAR-shell-setup.log` of the installing account, says so in as
-many words. To add the entry afterwards, sign in at the desktop as that
-account and repair 7zSTAR (*Settings > Apps > Installed apps*, 7zSTAR,
-*Modify*, *Repair*; or `msiexec /fa 7zSTAR-<version>-<arch>.msi`), or run
-the script above with `-Register`. Tested with `msiexec /fa` from the console
+many words; what the installer did as SYSTEM - removing old certificates,
+putting the package on the machine - is in separate
+`C:\Windows\Temp\7zSTAR-shell-setup-*.log` files, one per step, which only an
+administrator can read. To add the entry afterwards, sign in at the desktop as
+that account and repair 7zSTAR (*Settings > Apps > Installed apps*, 7zSTAR,
+*Modify*, *Repair*; or `msiexec /fa 7zSTAR-<version>-<arch>.msi`), or run the
+script above with `-Register` in that account's own PowerShell. Tested with `msiexec /fa` from the console
 session: it registered the package the SSH install had not.
 
-`-Status` prints what is and is not in place.
+`-Status` prints what is and is not in place; run elevated, also whether the
+package is on the machine and for which accounts.
 
 ### The per-user package
 
@@ -312,11 +352,9 @@ goes under `HKCU`; the package writes nothing to `HKLM` (Windows Installer's own
 bookkeeping aside). What it does not do the way the per-machine package does:
 
 - **No Windows 11 first-level menu.** On Windows 11, 7zSTAR is in the
-  right-click menu under *Show more options*. The first-level entry needs the
-  self-signed certificate trusted machine-wide, which takes an administrator:
-  measured on Windows 11, a certificate in `CurrentUser\TrustedPeople` is not
-  enough for Windows to deploy the package. So the per-user package leaves it
-  out.
+  right-click menu under *Show more options*. The first-level entry needs its
+  package put on the machine by an administrator - Windows accepts that
+  unsigned package from no one else - so the per-user package leaves it out.
 - **One of the two per machine.** Each package refuses to install while the
   other one is installed; uninstall one before installing the other. The
   per-machine package can only see the per-user copy of the account running
