@@ -77,24 +77,19 @@ jobs:
           & $wix extension add -g WixToolset.Util.wixext/6.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # The per-machine MSI carries a signed sparse MSIX (the Windows 11
-      # first-level context menu), and a runner has no signing certificate.
-      # -CreateSigningCert makes a throwaway self-signed one for CN=7zSTAR
-      # project in this job's Cert:\CurrentUser\My, signs the MSIX with it and
-      # ships its public half inside the MSI. The private key never leaves the
-      # runner and nothing is stored in GitHub secrets. A different certificate
-      # on every run is harmless: uninstalling removes every TrustedPeople
-      # certificate with that subject, and an upgrade removes the old version
-      # first. makeappx and signtool come from the Windows SDKs on the image
-      # (10.0.17763 to 10.0.26100 on windows-2022); Build-Package.ps1 throws if
-      # it cannot find them, so a missing SDK fails this step.
+      # The per-machine MSI carries the sparse MSIX for the Windows 11
+      # first-level context menu. It is unsigned (its publisher carries the
+      # unsigned-package OID), so the runner needs no certificate and nothing
+      # is stored in GitHub secrets. makeappx comes from the Windows SDKs on
+      # the image (10.0.17763 to 10.0.26100 on windows-2022); Build-Package.ps1
+      # throws if it cannot find it, so a missing SDK fails this step.
       - name: Package (msi + zip)
         shell: pwsh
-        run: installer\Build-Package.ps1 -Platform ${{ matrix.platform }} -CreateSigningCert
+        run: installer\Build-Package.ps1 -Platform ${{ matrix.platform }}
 
       # Writes only its own -user.msi into installer\dist, so the per-machine
-      # package from the step above stays. No certificate: the per-user package
-      # carries no sparse package.
+      # package from the step above stays. The per-user package carries no
+      # sparse package: an unsigned one can only be registered elevated.
       - name: Package (per-user msi)
         shell: pwsh
         run: installer\Build-Package.ps1 -Platform ${{ matrix.platform }} -PerUser
@@ -102,7 +97,8 @@ jobs:
       # Both scopes are in dist\ now, which is what the shared-component-GUID
       # check needs (installer\GUIDS.md); it exits non-zero on any failure.
       # -RequireSparse also fails the job if the per-machine MSI came out
-      # without its sparse package, which Build-Package.ps1 would only warn about.
+      # without its sparse package or the custom actions that stage and
+      # register it; every package is checked to carry no certificate.
       - name: Check the packages' registry tables
         shell: pwsh
         run: installer\Test-MsiRegistry.ps1 -RequireSparse

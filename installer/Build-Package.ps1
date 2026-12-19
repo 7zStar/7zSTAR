@@ -4,7 +4,6 @@
 #   pwsh installer\Build-Package.ps1                    # x64, zip + msi
 #   pwsh installer\Build-Package.ps1 -Platform arm64
 #   pwsh installer\Build-Package.ps1 -SkipMsi           # zip only (no WiX needed)
-#   pwsh installer\Build-Package.ps1 -CreateSigningCert # first run on a machine
 #   pwsh installer\Build-Package.ps1 -PerUser           # per-user .msi, no sparse, no zip
 #
 # Both artifacts are cut from the same staging directory, so what the MSI
@@ -31,26 +30,14 @@ param(
     # Passes -d PerUser=1 to `wix build`.
     [switch]$PerUser,
 
-    # Sparse MSIX package for the Windows 11 first-level context menu. Built
-    # into the MSI when a signing certificate is available; -SkipSparse (or no
-    # certificate at all) produces a package that registers only the classic
-    # context menu, which is what every Windows 10 install gets anyway.
+    # Sparse MSIX package for the Windows 11 first-level context menu, built
+    # into the per-machine MSI unless this is given. -SkipSparse produces a
+    # package that registers only the classic context menu, which is what
+    # every Windows 10 install gets anyway. The per-user MSI never carries it:
+    # an unsigned package with executable content can only be registered by an
+    # elevated process (Add-AppxPackage fails 0x80073D2B otherwise, measured
+    # 2026-12-18 on Windows 11 26300), and a per-user install is not one.
     [switch]$SkipSparse,
-    [switch]$CreateSigningCert,
-    [string]$SigningCertThumbprint,
-
-    # Include the sparse package in a per-user build. Only has an effect
-    # together with -PerUser; passes -d SparseUser=1 to `wix build`.
-    # With today's self-signed certificate this variant installs but never
-    # gets the Windows 11 entry. Measured 2026-10-17 on Windows 11 26200: the
-    # installing user, unelevated, imports the certificate into
-    # CurrentUser\TrustedPeople and Add-AppxPackage still fails 0x800B0109;
-    # the same certificate added to LocalMachine\TrustedPeople - which needs
-    # elevation - makes the same unelevated registration succeed. So per-user
-    # builds leave the package out by default, and this switch is kept only
-    # for a certificate issued by a trusted CA, which Microsoft documents as
-    # needing no local trust step at all (not measured here).
-    [switch]$SparseUser,
 
     # Package binaries that carry no source stamp or a stamp that no longer
     # matches the source (build\SourceStamp.ps1). Off by default: packaging
@@ -63,33 +50,21 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if ($SparseUser -and -not $PerUser) {
-    throw "-SparseUser is only valid together with -PerUser."
-}
-if ($SparseUser -and $SkipSparse) {
-    throw "-SparseUser and -SkipSparse contradict each other: -SparseUser is the request for the sparse package."
-}
-if ($SparseUser) {
-    Write-Warning ("-SparseUser: with a self-signed certificate this package installs " +
-                   "but does not get the Windows 11 first-level menu. Measured: " +
-                   "CurrentUser\TrustedPeople is not trusted for deployment " +
-                   "(Add-AppxPackage fails 0x800B0109) and LocalMachine needs " +
-                   "elevation. Only worth building with a CA-issued certificate.")
-}
 $RepoRoot = Split-Path $PSScriptRoot -Parent
 $Stage = Join-Path $PSScriptRoot "stage\$Platform"
 . (Join-Path $RepoRoot 'build\SourceStamp.ps1')
 
-# Identity/@Publisher in sparse\AppxManifest.xml is filled in from the signing
-# certificate's subject, but the certificate has to be found by *something*, so
-# this string is the search key when no thumbprint is given. It also has to
-# match $CertSubject in Setup-ShellIntegration.ps1, which removes the
-# certificate again on uninstall.
-$SigningCertSubject = 'CN=7zSTAR project'
+# Identity/@Publisher of the sparse package. It is not signed: the OID
+# attribute is what Windows requires of an unsigned package's publisher
+# (learn.microsoft.com/windows/msix/package/unsigned-package), and it gives
+# the package an identity no signed package can have. Must match
+# $PackagePublisher in Setup-ShellIntegration.ps1, which tells our package
+# from an older, signed one of the same name.
+$UnsignedPublisher = 'CN=7zSTAR project, OID.2.25.311729368913984317654407730594956997722=1'
 
-# MakeAppx and SignTool ship with the Windows SDK, which is not on PATH and
+# MakeAppx ships with the Windows SDK, which is not on PATH and
 # keeps one directory per SDK version. Newest wins; the x64 build of the tool
-# is fine whatever we are packaging for, since neither looks at target
+# is fine whatever we are packaging for, since it does not look at the target
 # architecture.
 # Anything interpolated into a generated XML attribute goes through this, the
 # same way the language fragment escapes its titles. The file-type table is
@@ -151,11 +126,7 @@ if (($Version -split '\.').Count -gt 3) {
 # else outright, so pad rather than reuse $MsiVersion.
 $PkgFields = @(($MsiVersion -split '\.')) + @('0', '0', '0', '0')
 $PkgVersion = ($PkgFields[0..3]) -join '.'
-$scopeLabel = if ($PerUser) {
-    if ($SparseUser) { 'per-user sparse' } else { 'per-user' }
-} else {
-    'per-machine'
-}
+$scopeLabel = if ($PerUser) { 'per-user' } else { 'per-machine' }
 Write-Host "7zSTAR $Version ($Platform) [$scopeLabel]  msi-version=$MsiVersion  package-version=$PkgVersion"
 
 # --- payload ---------------------------------------------------------------
@@ -341,11 +312,7 @@ if (-not $SkipMsi) {
                "  dotnet tool install --global wix --version 6.0.2")
     }
 
-    $msiLeaf = if ($PerUser) {
-        if ($SparseUser) { "7zSTAR-$Version-$Platform-user-sparse.msi" } else { "7zSTAR-$Version-$Platform-user.msi" }
-    } else {
-        "7zSTAR-$Version-$Platform.msi"
-    }
+    $msiLeaf = if ($PerUser) { "7zSTAR-$Version-$Platform-user.msi" } else { "7zSTAR-$Version-$Platform.msi" }
     $msiPath = Join-Path $OutputDir $msiLeaf
     if (Test-Path $msiPath) { Remove-Item $msiPath -Force }
     Remove-SourceStamp (Get-SourceStampPath $msiPath)
@@ -359,107 +326,47 @@ if (-not $SkipMsi) {
     # sparse\AppxManifest.xml for what it declares and why, and
     # Setup-ShellIntegration.ps1 for what the custom actions do with it.
     #
-    # Optional on purpose: without a signing certificate this step is skipped
-    # and the MSI still builds, minus the Windows 11 entry. Signing is not
-    # something a clean clone or a CI runner can do.
-    # Under -PerUser, sparse is only built if -SparseUser is explicitly requested.
+    # Unsigned (Identity/@Publisher carries the unsigned-package OID, see
+    # $UnsignedPublisher): no certificate to make, keep or trust, on a
+    # developer machine, a CI runner or the user's. The price is that only an
+    # elevated process can register it, which is why only the per-machine MSI
+    # carries it. -SkipSparse leaves it out.
     $SparseDir = $null
-    $buildSparse = -not $SkipSparse -and (-not $PerUser -or $SparseUser)
+    $buildSparse = -not $SkipSparse -and -not $PerUser
     if ($buildSparse) {
         $sparseSrc = Join-Path $PSScriptRoot 'sparse'
+        $SparseDir = Join-Path $PSScriptRoot "obj\sparse\$Platform"
+        if (Test-Path $SparseDir) { Remove-Item $SparseDir -Recurse -Force }
+        $pkgStage = Join-Path $SparseDir 'pkg'
+        New-Item -ItemType Directory -Force (Join-Path $pkgStage 'Assets') | Out-Null
+        Copy-Item (Join-Path $sparseSrc 'Assets\*') (Join-Path $pkgStage 'Assets') -Force
 
-        $cert = $null
-        if ($SigningCertThumbprint) {
-            $cert = @(Get-ChildItem Cert:\CurrentUser\My |
-                      Where-Object { $_.Thumbprint -eq $SigningCertThumbprint })[0]
-            if (-not $cert) {
-                throw "No certificate with thumbprint $SigningCertThumbprint in Cert:\CurrentUser\My"
-            }
-        } else {
-            # Newest usable one wins if a previous certificate has been left
-            # behind; identity is the subject, which they share.
-            $cert = @(Get-ChildItem Cert:\CurrentUser\My |
-                      Where-Object { $_.Subject -eq $SigningCertSubject -and $_.HasPrivateKey } |
-                      Sort-Object NotAfter -Descending)[0]
+        $manifest = (Get-Content (Join-Path $sparseSrc 'AppxManifest.xml') -Raw).
+                        Replace('%PUBLISHER%', [Security.SecurityElement]::Escape($UnsignedPublisher)).
+                        Replace('%VERSION%', $PkgVersion)
+        if ($manifest -match '%[A-Z_]+%') {
+            throw "Unsubstituted token $($Matches[0]) left in AppxManifest.xml"
+        }
+        [IO.File]::WriteAllText((Join-Path $pkgStage 'AppxManifest.xml'), $manifest,
+                                (New-Object Text.UTF8Encoding $false))
+
+        $makeappx = Find-SdkTool 'makeappx.exe'
+        $msixPath = Join-Path $SparseDir '7zSTAR.msix'
+
+        # /nv skips semantic validation: the manifest names files that are
+        # deliberately not in the package (7zFM.exe, 7-zip.dll), which is
+        # the whole point of an external-location package.
+        # Output captured rather than discarded: makeappx reports what is
+        # actually wrong (a malformed manifest, say) on stdout, and swallowing
+        # it leaves only an exit code to go on.
+        $toolOut = & $makeappx pack /d $pkgStage /p $msixPath /nv /o 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $toolOut | ForEach-Object { Write-Host "    $_" }
+            throw "makeappx pack failed with exit code $LASTEXITCODE"
         }
 
-        if (-not $cert -and $CreateSigningCert) {
-            # Self-signed, so end users have to be told to trust it - the MSI
-            # imports it into TrustedPeople (LocalMachine, or CurrentUser for
-            # -SparseUser). Swapping in a
-            # CA-issued certificate later needs no change here or in the
-            # manifest: only the subject string above, and only if it differs.
-            $cert = New-SelfSignedCertificate -Type CodeSigningCert `
-                        -Subject $SigningCertSubject `
-                        -KeyUsage DigitalSignature `
-                        -FriendlyName '7zSTAR package signing (self-signed)' `
-                        -CertStoreLocation Cert:\CurrentUser\My `
-                        -NotAfter (Get-Date).AddYears(5) `
-                        -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3')
-            Write-Host "  cert  created $($cert.Thumbprint) ($SigningCertSubject)"
-        }
-
-        if (-not $cert -and $SparseUser) {
-            # -SparseUser asks for nothing but the sparse package; quietly
-            # dropping it would leave a "-user-sparse.msi" without one.
-            throw ("-SparseUser: no signing certificate for '$SigningCertSubject' in " +
-                   "Cert:\CurrentUser\My. Re-run with -CreateSigningCert, or drop -SparseUser.")
-        }
-        if (-not $cert) {
-            Write-Warning ("No signing certificate for '$SigningCertSubject' in " +
-                           "Cert:\CurrentUser\My - building without the sparse package. " +
-                           "The MSI will register only the classic context menu, so on " +
-                           "Windows 11 7zSTAR stays under `"Show more options`". " +
-                           "Re-run with -CreateSigningCert to make one.")
-        } else {
-            $SparseDir = Join-Path $PSScriptRoot "obj\sparse\$Platform"
-            if (Test-Path $SparseDir) { Remove-Item $SparseDir -Recurse -Force }
-            $pkgStage = Join-Path $SparseDir 'pkg'
-            New-Item -ItemType Directory -Force (Join-Path $pkgStage 'Assets') | Out-Null
-            Copy-Item (Join-Path $sparseSrc 'Assets\*') (Join-Path $pkgStage 'Assets') -Force
-
-            # Publisher must equal the certificate subject byte for byte or
-            # deployment fails; taking it from the certificate is what keeps
-            # the two from drifting.
-            $manifest = (Get-Content (Join-Path $sparseSrc 'AppxManifest.xml') -Raw).
-                            Replace('%PUBLISHER%', [Security.SecurityElement]::Escape($cert.Subject)).
-                            Replace('%VERSION%', $PkgVersion)
-            if ($manifest -match '%[A-Z_]+%') {
-                throw "Unsubstituted token $($Matches[0]) left in AppxManifest.xml"
-            }
-            [IO.File]::WriteAllText((Join-Path $pkgStage 'AppxManifest.xml'), $manifest,
-                                    (New-Object Text.UTF8Encoding $false))
-
-            $makeappx = Find-SdkTool 'makeappx.exe'
-            $signtool = Find-SdkTool 'signtool.exe'
-            $msixPath = Join-Path $SparseDir '7zSTAR.msix'
-
-            # /nv skips semantic validation: the manifest names files that are
-            # deliberately not in the package (7zFM.exe, 7-zip.dll), which is
-            # the whole point of an external-location package.
-            # Output captured rather than discarded: both tools report what is
-            # actually wrong (a malformed manifest, an unusable certificate) on
-            # stdout, and swallowing it leaves only an exit code to go on.
-            $toolOut = & $makeappx pack /d $pkgStage /p $msixPath /nv /o 2>&1
-            if ($LASTEXITCODE -ne 0) {
-                $toolOut | ForEach-Object { Write-Host "    $_" }
-                throw "makeappx pack failed with exit code $LASTEXITCODE"
-            }
-
-            $toolOut = & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint $msixPath 2>&1
-            if ($LASTEXITCODE -ne 0) {
-                $toolOut | ForEach-Object { Write-Host "    $_" }
-                throw "signtool sign failed with exit code $LASTEXITCODE"
-            }
-
-            # The .cer travels with the MSI: the install-time custom action
-            # imports this exact public key, so it cannot disagree with the
-            # signature above.
-            Export-Certificate -Cert $cert -FilePath (Join-Path $SparseDir '7zSTAR.cer') -Type CERT | Out-Null
-
-            Write-Host ("  sparse  7zSTAR.msix $((Get-Item $msixPath).Length) bytes, " +
-                        "signed by $($cert.Thumbprint)")
-        }
+        Write-Host ("  sparse  7zSTAR.msix $((Get-Item $msixPath).Length) bytes, unsigned " +
+                    "($UnsignedPublisher)")
     }
 
     # --- licence page ------------------------------------------------------
@@ -743,9 +650,8 @@ if (-not $SkipMsi) {
     # Four bind paths, in the order WiX searches them. -ext needs the matching
     # `wix extension add -g <id>/<version>` to have been run once per machine.
     # Built as an array so the sparse-package inputs can be left out entirely
-    # when there was no certificate to sign with: the .wxs gates its sparse
-    # components on IncludeSparse (set by Sparse=1 or SparseUser=1), and
-    # their Source files resolve through the extra bind path.
+    # (-SkipSparse, -PerUser): the .wxs gates its sparse components on
+    # Sparse=1, and their Source files resolve through the extra bind path.
     $wixArgs = @(
         'build', (Join-Path $PSScriptRoot '7zSTAR.wxs'), $langWxs, $assocWxs,
         '-arch', $Platform,
@@ -763,11 +669,7 @@ if (-not $SkipMsi) {
         $wixArgs += @('-d', 'PerUser=1')
     }
     if ($SparseDir) {
-        if ($PerUser) {
-            $wixArgs += @('-d', 'SparseUser=1', '-bindpath', $SparseDir)
-        } else {
-            $wixArgs += @('-d', 'Sparse=1', '-bindpath', $SparseDir)
-        }
+        $wixArgs += @('-d', 'Sparse=1', '-bindpath', $SparseDir)
     }
     $wixArgs += @('-o', $msiPath)
 

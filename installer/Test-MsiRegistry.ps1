@@ -30,12 +30,14 @@ param(
     # architectures.
     [string[]]$Msi,
 
-    # Also require every per-machine package to carry the signed sparse MSIX
-    # (7zSTAR.msix) and its certificate (7zSTAR.cer). Build-Package.ps1 only
-    # warns when it has no certificate to sign with and then builds a package
-    # without them - minus the Windows 11 first-level menu - so a CI run that
-    # lost its certificate step would stay green. Per-user packages are left
-    # alone: they carry no sparse package by default.
+    # Also require every per-machine package to carry the (unsigned) sparse
+    # MSIX, 7zSTAR.msix, with the custom actions that stage and register it.
+    # Build-Package.ps1 -SkipSparse builds a package without it - minus the
+    # Windows 11 first-level menu - so a CI run that passed it by mistake
+    # would otherwise stay green. Per-user packages never carry it (there is
+    # no per-user sparse variant any more: Build-Package.ps1 lost -SparseUser,
+    # because an unsigned package can only be registered elevated), so these
+    # checks skip them; the no-certificate checks still apply to both scopes.
     [switch]$RequireSparse,
 
     # Check .msi files that carry no source stamp (a downloaded release, say)
@@ -178,13 +180,85 @@ foreach ($path in $Msi) {
     # wins over INSTALLFOLDER from the command line - pins Program Files.
     # Per-user keeps the choice.
     $main = @(Get-MsiRows $path 'SELECT `Feature`, `Directory_` FROM `Feature` WHERE `Feature` = ''Main''' 2)
+
+    # The package is unsigned (Build-Package.ps1): no certificate travels with
+    # any package and nothing is trusted, whatever the scope. File.FileName is
+    # "short|long" when the long name is not a valid 8.3 name, so compare the
+    # part after the bar.
+    $names = @(Get-MsiRows $path 'SELECT `FileName` FROM `File`' 1 |
+               ForEach-Object { ($_[0] -split '\|')[-1] })
+    $cas = @{}
+    foreach ($r in (Get-MsiRows $path 'SELECT `Action`, `Type`, `Target` FROM `CustomAction`' 3)) { $cas[$r[0]] = $r }
+    $checks['carries no certificate (7zSTAR.cer)'] = -not ($names -contains '7zSTAR.cer')
+    $checks['no custom action trusts a certificate'] =
+        @($cas.Keys | Where-Object { $_ -match 'TrustCert' -or $cas[$_][2] -match '-TrustCert|-UntrustCert|Import-Certificate' }).Count -eq 0
+    # SYSTEM actions (deferred, 0x400, NoImpersonate, 0x800) that run an .exe
+    # from a command line (type 34: 0x22) must name it by full path: a bare
+    # name is looked up through a PATH that can come from the installing
+    # account (7zSTAR.wxs, SystemPowerShell).
+    $bare = @($cas.Keys | Where-Object {
+        $ty = [int]$cas[$_][1]
+        ($ty -band 0x3F) -eq 0x22 -and ($ty -band 0x400) -and ($ty -band 0x800) -and
+        $cas[$_][2] -notmatch '^"\[System(64)?Folder\][^"]+\.exe" '
+    })
+    $checks['SYSTEM actions start programs by full path'] = ($bare.Count -eq 0)
+    if ($bare.Count) { $bare | ForEach-Object { Write-Host "    ** ${_}: $($cas[$_][2])" } }
     if ($perMachine -and $RequireSparse) {
-        # File.FileName is "short|long" when the long name is not a valid 8.3
-        # name, so compare the part after the bar.
-        $names = @(Get-MsiRows $path 'SELECT `FileName` FROM `File`' 1 |
-                   ForEach-Object { ($_[0] -split '\|')[-1] })
         $checks['carries the sparse package (7zSTAR.msix)'] = ($names -contains '7zSTAR.msix')
-        $checks['carries its certificate (7zSTAR.cer)'] = ($names -contains '7zSTAR.cer')
+        # Every Sparse* custom action, as 7zSTAR.wxs declares it: deferred
+        # (msidbCustomActionTypeInScript, 0x400), SYSTEM or not
+        # (msidbCustomActionTypeNoImpersonate, 0x800), the switch it passes,
+        # and what its InstallExecuteSequence condition must and must not say.
+        # The conditions are the design: without NOT UPGRADINGPRODUCTCODE an
+        # upgrade forgets the user's App extensions choice and unstages the
+        # package; with it on Unregister an upgrade would leave the old
+        # version registered (MAINTAINING.md Part 3.19).
+        $inScript = 0x400
+        $noImp = 0x800
+        $seqs = @{}
+        foreach ($r in (Get-MsiRows $path 'SELECT `Action`, `Sequence`, `Condition` FROM `InstallExecuteSequence`' 3)) { $seqs[$r[0]] = $r }
+        $sparseActions = @(
+            @{ Id = 'SparseRemoveOldCerts';   System = $true;  Switch = '-RemoveOldCerts';   Has = @('NOT REMOVE');                                     Lacks = @('SPARSE') },
+            @{ Id = 'SparseStage';            System = $true;  Switch = '-Stage';            Has = @('NOT REMOVE', 'SPARSE <> "0"');                    Lacks = @() },
+            @{ Id = 'SparseRegister';         System = $false; Switch = '-Register';         Has = @('NOT REMOVE', 'SPARSE <> "0"');                    Lacks = @() },
+            @{ Id = 'SparseUnregister';       System = $false; Switch = '-Unregister';       Has = @('REMOVE="ALL"', '&Main=2');                        Lacks = @('UPGRADINGPRODUCTCODE', 'SPARSE') },
+            @{ Id = 'SparseForgetMenuChoice'; System = $false; Switch = '-ForgetMenuChoice'; Has = @('REMOVE="ALL"', '&Main=2', 'NOT UPGRADINGPRODUCTCODE'); Lacks = @('SPARSE') },
+            @{ Id = 'SparseUnstage';          System = $true;  Switch = '-Unstage';          Has = @('REMOVE="ALL"', '&Main=2', 'NOT UPGRADINGPRODUCTCODE'); Lacks = @('SPARSE') }
+        )
+        foreach ($a in $sparseActions) {
+            $id = $a.Id
+            $why = @()
+            if (-not $cas.ContainsKey($id)) { $why += 'no CustomAction row' }
+            else {
+                $type = [int]$cas[$id][1]
+                if (($type -band $inScript) -eq 0) { $why += "not deferred (Type $type)" }
+                $isSystem = ($type -band $noImp) -ne 0
+                if ($isSystem -ne $a.System) { $why += "Impersonate=$(if ($isSystem) { 'no' } else { 'yes' }) (Type $type)" }
+                if ($cas[$id][2] -notmatch [regex]::Escape($a.Switch)) { $why += "command line lacks $($a.Switch)" }
+            }
+            if (-not $seqs.ContainsKey($id)) { $why += 'not in InstallExecuteSequence' }
+            else {
+                $cond = ($seqs[$id][2] -replace '\s+', ' ')
+                foreach ($h in $a.Has) { if (-not $cond.Contains($h)) { $why += "condition lacks '$h'" } }
+                # Plain substring: a Lacks entry must not appear in any form
+                # (no row lists a Lacks entry that one of its Has entries contains).
+                foreach ($l in $a.Lacks) { if ($cond.Contains($l)) { $why += "condition has '$l'" } }
+            }
+            $label = "$id $(if ($a.System) { 'as SYSTEM' } else { 'as the user' }), deferred, condition as designed"
+            $checks[$label] = ($why.Count -eq 0)
+            if ($why.Count) {
+                $shown = if ($seqs.ContainsKey($id)) { $seqs[$id][2] } else { '(none)' }
+                Write-Host "    ** ${id}: $($why -join '; ')  [condition: $shown]"
+            }
+        }
+        $seq = { param($n) if ($seqs.ContainsKey($n)) { [int]$seqs[$n][1] } else { 0 } }
+        $checks['stages before it registers'] =
+            ((& $seq 'SparseStage') -gt 0 -and (& $seq 'SparseStage') -lt (& $seq 'SparseRegister'))
+        $checks['unregisters, forgets, unstages in that order, before RemoveFiles'] =
+            ((& $seq 'SparseUnregister') -gt 0 -and
+             (& $seq 'SparseUnregister') -lt (& $seq 'SparseForgetMenuChoice') -and
+             (& $seq 'SparseForgetMenuChoice') -lt (& $seq 'SparseUnstage') -and
+             (& $seq 'SparseUnstage') -lt (& $seq 'RemoveFiles'))
         # The manifest's logos as loose files in INSTALLFOLDER\Assets: Settings'
         # App extensions list takes the icon from the external location
         # (7zSTAR.wxs, SparsePackage). Each file's directory must be named
@@ -195,11 +269,20 @@ foreach ($path in $Msi) {
         }
         $logoRows = @(Get-MsiRows $path 'SELECT `File`.`FileName`, `Component`.`Directory_` FROM `File`, `Component` WHERE `File`.`Component_` = `Component`.`Component`' 2)
         foreach ($logo in 'Square44x44Logo.png', 'Square150x150Logo.png', 'StoreLogo.png') {
-            $hit = @($logoRows | Where-Object { ($_[0] -split '\|')[-1] -eq $logo } | Where-Object {
+            $rows = @($logoRows | Where-Object { ($_[0] -split '\|')[-1] -eq $logo })
+            $hit = @($rows | Where-Object {
                 $d = $dirs[$_[1]]
                 $d -and (($d[2] -split ':')[-1] -split '\|')[-1] -eq 'Assets' -and $d[1] -eq 'INSTALLFOLDER'
             })
             $checks["installs Assets\$logo for the Settings icon"] = ($hit.Count -eq 1)
+            if ($hit.Count -ne 1) {
+                if ($rows.Count -eq 0) { Write-Host "    ** ${logo}: not in the File table" }
+                foreach ($r in $rows) {
+                    $d = $dirs[$r[1]]
+                    $info = if ($d) { "DefaultDir '$($d[2])', Directory_Parent '$($d[1])'" } else { 'no Directory row' }
+                    Write-Host "    ** ${logo}: Directory_ '$($r[1])', $info"
+                }
+            }
         }
     }
     if ($perMachine) {
@@ -236,12 +319,12 @@ foreach ($path in $Msi) {
 # without its other-scope partner is reported as not checked rather than
 # passed over in silence: a run on per-machine packages alone must not read as
 # if this rule had been verified.
-$isUserMsi = { param($p) $p -like '*-user.msi' -or $p -like '*-user-sparse.msi' }
+$isUserMsi = { param($p) $p -like '*-user.msi' }
 $paired = @{}
 foreach ($userMsi in @($Msi | Where-Object { & $isUserMsi $_ })) {
-    # The per-machine package has the same name with or without its sparse
-    # package (Build-Package.ps1), so both per-user variants pair with it.
-    $machineMsi = $userMsi -replace '-user(-sparse)?\.msi$', '.msi'
+    # The per-machine package has the same name without "-user"
+    # (Build-Package.ps1), with or without its sparse package.
+    $machineMsi = $userMsi -replace '-user\.msi$', '.msi'
     if (-not ($Msi -contains $machineMsi)) {
         Write-Warning "$(Split-Path $userMsi -Leaf): no $(Split-Path $machineMsi -Leaf) given - component GUID sharing NOT checked."
         continue

@@ -26,10 +26,12 @@
 
   Build-Package.ps1 substitutes the two tokens and hands the result to
   MakeAppx; this file is the source, obj\sparse\<arch>\ holds the expansion.
-    %PUBLISHER%   subject of the signing certificate, byte for byte - Windows
-                  refuses the package if Identity/@Publisher and the signature
-                  disagree. Taken from the certificate rather than written here
-                  so that moving to a CA-issued certificate needs no edit.
+    %PUBLISHER%   $UnsignedPublisher in Build-Package.ps1: the package is not
+                  signed, and an unsigned package's publisher must carry the
+                  OID attribute Microsoft documents for it (installer\
+                  GUIDS.md). Setup-ShellIntegration.ps1 holds its own copy
+                  ($PackagePublisher) to tell our package from others;
+                  build\Test-Smoke.ps1 checks that the two are identical.
     %VERSION%     four-field package version, from C\7zVersion.h.
 -->
 <Package

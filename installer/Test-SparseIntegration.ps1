@@ -4,22 +4,31 @@
 
 .DESCRIPTION
     Installs and uninstalls the built MSI for real and compares registry, file
-    system, certificate store and Appx state across the phases. This is the
-    only thing that can tell you the custom actions still work: the MSI does
+    system, certificate store, Appx state and the App extensions switch across
+    the phases. This is the only thing that can tell you the custom actions still work: the MSI does
     not capture what they print, they are Return="ignore", and a broken one
     costs the Windows 11 first-level context menu while everything else looks
     perfectly healthy.
 
-        A  clean slate     uninstall any 7zSTAR, drop the package and the
-                           certificate, so what is measured afterwards can
-                           only have come from this MSI
+        A  clean slate     uninstall any 7zSTAR, drop the package for all
+                           users, old certificates and the App extensions
+                           switch, so what is measured afterwards can only
+                           have come from this MSI
         B  BEFORE          baseline snapshot
-        C  install         msiexec /i, then check the certificate was trusted
-                           and the package registered
-        D  uninstall       msiexec /x, then check for residue - including that
-                           the certificate is gone again
+        C  install         msiexec /i, then check the package was staged and
+                           registered, the switch set to 1 and nothing trusted
+        C2 repair          switch 7zSTAR off (Enabled=0), msiexec /fa, check
+                           it is still off
+        C3 upgrade         with -UpgradeMsi only: install that .msi (another
+                           build of the same product, e.g. a higher version)
+                           over it, the switch still off; check the new
+                           package version is registered, still is after
+                           Windows had time to act, and the switch is still
+                           off. Without -UpgradeMsi: SKIP
+        D  uninstall       msiexec /x, then check for residue - including the
+                           staged package and the switch
         E  SPARSE=0        install with the opt-out, check that the files are
-                           laid down but nothing is trusted or registered
+                           laid down but nothing is staged or registered
         F  uninstall       residue check again
         G  reinstall       leaves the machine with 7zSTAR installed normally
 
@@ -32,7 +41,7 @@
     obj\sparse-test\assoc-backup and `reg import` on each one restores them;
     a re-run will not overwrite that backup with an empty one.
 
-    Run it after any change to the four Sparse* custom actions, to their
+    Run it after any change to the Sparse* custom actions, to their
     conditions or sequencing, or to Setup-ShellIntegration.ps1. It relaunches
     itself through UAC - msiexec cannot install a per-machine package without
     elevation.
@@ -49,6 +58,11 @@ param(
     # Defaults to the newest .msi in installer\dist.
     [string]$Msi,
     [string]$OutDir,
+
+    # A second package of the same product for phase C3: a higher version, or
+    # the same version rebuilt (it has its own ProductCode, so it installs as
+    # a major upgrade). Not freshness-checked: it is a test build by nature.
+    [string]$UpgradeMsi,
 
     # Install an .msi that carries no source stamp (a downloaded release, say)
     # or whose stamp no longer matches the source. Off by default: installing
@@ -69,7 +83,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $PackageName  = '7zSTAR'
-$CertSubject  = 'CN=7zSTAR project'
+# Nothing is trusted any more; these are what older builds trusted, which an
+# install must leave (or make) absent.
+$OldCertSubjects = @('CN=7zSTAR project', 'CN=7-ZSTar project')
 $ShellExtId   = '{E9471EF7-A2B2-46B9-95AB-E4421B50C777}'
 $InstallDir   = 'C:\Program Files\7zSTAR'
 $ProgIdPrefix = '7zSTAR.'
@@ -85,6 +101,20 @@ function Get-SelfPath {
 $self = Get-SelfPath
 $selfDir = if ($self) { Split-Path -Parent $self } else { (Get-Location).Path }
 
+# The unsigned package's family and its App extensions switch, derived from
+# Setup-ShellIntegration.ps1 next to this script rather than copied: the
+# publisher string and the HKCU root are read from it, and the family name is
+# computed the way Windows does (and Setup's Get-FamilyName does) - the first
+# 64 bits of SHA-256 over the UTF-16LE publisher, Crockford base32. Changing
+# the publisher (installer\GUIDS.md) then needs no edit here.
+$setupText = [IO.File]::ReadAllText((Join-Path $selfDir 'Setup-ShellIntegration.ps1'))
+$publisher = [regex]::Match($setupText, "\`$PackagePublisher\s*=\s*'([^']+)'").Groups[1].Value
+$menuRoot  = [regex]::Match($setupText, "\`$MenuChoiceRoot\s*=\s*'([^']+)'").Groups[1].Value
+if (-not $publisher -or -not $menuRoot) { throw 'Could not read $PackagePublisher / $MenuChoiceRoot from Setup-ShellIntegration.ps1' }
+$hash = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::Unicode.GetBytes($publisher))
+$bits = (@(0..7 | ForEach-Object { [Convert]::ToString($hash[$_], 2).PadLeft(8, '0') }) -join '') + '0'
+$Family = $PackageName + '_' + ((@(0..12 | ForEach-Object { '0123456789abcdefghjkmnpqrstvwxyz'[[Convert]::ToInt32($bits.Substring($_ * 5, 5), 2)] })) -join '')
+$MenuChoiceKey = "$menuRoot\$Family"
 if (-not $Msi) {
     # Newest .msi for THIS machine's architecture, not simply the newest one:
     # Build-Package.ps1 is usually run for all three in a row, so "newest"
@@ -157,6 +187,7 @@ if (-not (Test-Admin)) {
     $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $self,
                  '-Msi', (ConvertTo-FullPath $Msi), '-OutDir', (ConvertTo-FullPath $OutDir),
                  '-FreshnessToken', $token)
+    if ($UpgradeMsi) { $argList += @('-UpgradeMsi', (ConvertTo-FullPath $UpgradeMsi)) }
     try {
         $p = Start-Process -FilePath $host51 -Verb RunAs -ArgumentList $argList -Wait -PassThru
     } finally {
@@ -180,13 +211,19 @@ function Get-Snapshot {
                 -ErrorAction SilentlyContinue |
            Where-Object { $_.DisplayName -eq '7zSTAR' } | Select-Object -First 1
     [ordered]@{
-        files        = if (Test-Path $InstallDir) { @(Get-ChildItem $InstallDir -File).Count } else { 0 }
+        # Recursive: Assets\ (the Settings icon) is a subfolder.
+        files        = if (Test-Path $InstallDir) { @(Get-ChildItem $InstallDir -Recurse -Force | Where-Object { -not $_.PSIsContainer }).Count } else { 0 }
+        assets       = if (Test-Path (Join-Path $InstallDir 'Assets')) { @(Get-ChildItem (Join-Path $InstallDir 'Assets') -Filter *.png).Count } else { 0 }
         msix         = Test-Path (Join-Path $InstallDir '7zSTAR.msix')
         cer          = Test-Path (Join-Path $InstallDir '7zSTAR.cer')
         setupScript  = Test-Path (Join-Path $InstallDir 'Setup-ShellIntegration.ps1')
         package      = if ($pkg) { $pkg.PackageFullName } else { '' }
-        trustedCerts = @(Get-ChildItem Cert:\LocalMachine\TrustedPeople -ErrorAction SilentlyContinue |
-                         Where-Object { $_.Subject -eq $CertSubject }).Count
+        # Machine-wide: staged, or registered for any account.
+        allUsers     = @(Get-AppxPackage -AllUsers -Name $PackageName -ErrorAction SilentlyContinue).Count
+        menuChoice   = if (Test-Path -LiteralPath $MenuChoiceKey) {
+                           "$((Get-ItemProperty -LiteralPath $MenuChoiceKey -ErrorAction SilentlyContinue).Enabled)" } else { '' }
+        trustedCerts = @(Get-ChildItem Cert:\LocalMachine\TrustedPeople, Cert:\CurrentUser\TrustedPeople -ErrorAction SilentlyContinue |
+                         Where-Object { $OldCertSubjects -contains $_.Subject }).Count
         clsidServer  = (Get-ItemProperty -LiteralPath "Registry::HKEY_CLASSES_ROOT\CLSID\$ShellExtId\InprocServer32" `
                             -ErrorAction SilentlyContinue).'(default)'
         # HKCR\*\... : the * is a real key name, not a wildcard, so this needs
@@ -213,9 +250,9 @@ function Show-Snapshot($name, $s) {
     foreach ($k in $s.Keys) { Say ("      {0,-14}{1}" -f $k, $s[$k]) }
 }
 
-function Invoke-Msi($mode, $logName, $extraArgs) {
+function Invoke-Msi($mode, $logName, $extraArgs, $package = $Msi) {
     $log = Join-Path $OutDir $logName
-    $argList = @($mode, $Msi) + @($extraArgs) + @('/qn', '/l*v', $log)
+    $argList = @($mode, $package) + @($extraArgs) + @('/qn', '/l*v', $log)
     $p = Start-Process msiexec.exe -ArgumentList $argList -Wait -PassThru
     Say ("    msiexec {0} {1}-> exit {2}   log={3}" -f $mode, (@($extraArgs) -join ' '), $p.ExitCode, $logName)
     return $p.ExitCode
@@ -223,6 +260,47 @@ function Invoke-Msi($mode, $logName, $extraArgs) {
 
 $checks = [ordered]@{}
 function Check($name, $ok) { $checks[$name] = [bool]$ok }
+
+# What Setup-ShellIntegration.ps1 logged since $since, from both places it
+# writes to (the SYSTEM actions' TEMP and this account's). Machine state alone
+# cannot tell a working -Stage from the -Register fallback that succeeds here
+# because this script runs elevated, nor a working -Unstage from Windows
+# dropping a package nobody has registered any more; the log can.
+function Get-ShellLog([datetime]$since) {
+    $out = @()
+    # SYSTEM writes one new file per run under the Windows directory's Temp;
+    # every other account appends to its own %TEMP% file.
+    $files = @(Get-ChildItem (Join-Path $env:SystemRoot 'Temp') -Filter '7zSTAR-shell-setup-*.log' -ErrorAction SilentlyContinue |
+                ForEach-Object { $_.FullName }) + @(Join-Path $env:TEMP '7zSTAR-shell-setup.log')
+    foreach ($f in $files) {
+        if (-not (Test-Path -LiteralPath $f)) { continue }
+        foreach ($line in Get-Content -LiteralPath $f -Encoding utf8) {
+            $t = [datetime]::MinValue
+            if ($line.Length -ge 19 -and [datetime]::TryParse($line.Substring(0, 19), [ref]$t) -and $t -ge $since) { $out += $line }
+        }
+    }
+    return $out
+}
+
+# Every run of Setup-ShellIntegration.ps1 writes "--- run <steps> | ... | pid N"
+# and, on every way out, "--- end <steps> | pid N | exit <code>". Returns what is
+# wrong: a run that failed, and a run that has no end line - killed, or thrown
+# outside its own handling - which a search for failures alone would miss.
+function Get-RunProblems([string[]]$log) {
+    $bad = @()
+    for ($i = 0; $i -lt $log.Count; $i++) {
+        $m = [regex]::Match($log[$i], '\] --- run (?<s>.*?) \| .*\| pid (?<p>\d+)$')
+        if (-not $m.Success) { continue }
+        $end = $null
+        for ($j = $i + 1; $j -lt $log.Count; $j++) {
+            $e = [regex]::Match($log[$j], '\] --- end (?<s>.*?) \| pid (?<p>\d+) \| exit (?<c>\d+)')
+            if ($e.Success -and $e.Groups['p'].Value -eq $m.Groups['p'].Value -and $e.Groups['s'].Value -eq $m.Groups['s'].Value) { $end = $e; break }
+        }
+        if (-not $end) { $bad += "$($m.Groups['s'].Value) (pid $($m.Groups['p'].Value)) has no end line" }
+        elseif ($end.Groups['c'].Value -ne '0') { $bad += "$($m.Groups['s'].Value) exit $($end.Groups['c'].Value)" }
+    }
+    return $bad
+}
 
 function Get-ProgIdCount {
     @(Get-ChildItem $UserClasses -ErrorAction SilentlyContinue |
@@ -294,11 +372,18 @@ Say "    msi: $Msi"
 $assocBackup = Join-Path $OutDir 'assoc-backup'
 $progIdsBefore = Get-ProgIdCount
 Say "    backing up $(Backup-Associations $assocBackup) association key(s), $progIdsBefore ProgID(s) -> $assocBackup"
-$pkg = Get-AppxPackage -Name $PackageName -ErrorAction SilentlyContinue
-if ($pkg) { Remove-AppxPackage -Package $pkg.PackageFullName; Say "    removed package $($pkg.PackageFullName)" }
+foreach ($pkg in @(Get-AppxPackage -AllUsers -Name $PackageName -ErrorAction SilentlyContinue)) {
+    if (-not $pkg) { continue }
+    Remove-AppxPackage -Package $pkg.PackageFullName -AllUsers
+    Say "    removed package $($pkg.PackageFullName) for all users"
+}
 Get-ChildItem Cert:\LocalMachine\TrustedPeople -ErrorAction SilentlyContinue |
-    Where-Object { $_.Subject -eq $CertSubject } |
-    ForEach-Object { Remove-Item -LiteralPath $_.PSPath -Force; Say "    untrusted $($_.Thumbprint)" }
+    Where-Object { $OldCertSubjects -contains $_.Subject } |
+    ForEach-Object { Remove-Item -LiteralPath $_.PSPath -Force; Say "    untrusted $($_.Thumbprint) ($($_.Subject))" }
+if (Test-Path -LiteralPath $MenuChoiceKey) {
+    Remove-Item -LiteralPath $MenuChoiceKey -Recurse -Force
+    Say "    removed the App extensions switch for $Family"
+}
 Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
     Where-Object { $_.DisplayName -eq '7zSTAR' } |
     ForEach-Object {
@@ -313,25 +398,109 @@ Show-Snapshot 'BEFORE' $before
 
 Say ''
 Say '=== C. install (default) ==='
+$sinceC = (Get-Date).AddSeconds(-1)
 Check 'install exit 0' ((Invoke-Msi '/i' 'install.log' @()) -eq 0)
+$logC = @(Get-ShellLog $sinceC)
+$logC | ForEach-Object { Say "      log: $_" }
 $onC = Get-Snapshot
 Show-Snapshot 'INSTALLED' $onC
 Check 'msix installed'                 $onC.msix
-Check 'cer installed'                  $onC.cer
+Check 'no certificate installed'       (-not $onC.cer)
 Check 'setup script installed'         $onC.setupScript
-Check 'certificate trusted on install' ($onC.trustedCerts -ge 1)
+Check 'nothing trusted on install'     ($onC.trustedCerts -eq 0)
+# Staged by SparseStage and registered from what was staged - not by
+# -Register's elevated fallback, which only works because this run is elevated
+# and would hide a broken SparseStage.
+Check 'package staged on install'      ($onC.allUsers -ge 1 -and
+                                        @($logC | Where-Object { $_ -match '\] --- run -Stage \|.*\(system\)' }).Count -ge 1 -and
+                                        @($logC | Where-Object { $_ -match "\] staged $Family " }).Count -ge 1)
+Check 'three logos in Assets\'         ($onC.assets -eq 3)
+$badC = @(Get-RunProblems $logC)
+$badC | ForEach-Object { Say "      ** $_" }
+Check 'every install step ran to the end, exit 0' ($badC.Count -eq 0 -and @($logC | Where-Object { $_ -match '\] --- run ' }).Count -ge 4)
+Check 'registered what was staged'     (@($logC | Where-Object { $_ -match 'registering the staged .* failed' }).Count -eq 0)
 Check 'package registered on install'  ($onC.package -ne '')
+Check 'App extensions switch set to 1' ($onC.menuChoice -eq '1')
 Check 'classic menu still registered'  ($onC.shellexFiles -eq $ShellExtId)
 Check 'ProgIDs registered machine-wide' ($onC.progIds -gt 0)
 Check 'listed in Default apps'          ($onC.capabilities -and $onC.registeredApp)
 
 Say ''
+Say '=== C2. switched off, then repaired ==='
+# What Settings > Personalization > Context menu > App extensions writes when
+# the user turns 7zSTAR off. A repair must leave it off.
+if (-not (Test-Path -LiteralPath $MenuChoiceKey)) { New-Item -Path $MenuChoiceKey -Force | Out-Null }
+New-ItemProperty -LiteralPath $MenuChoiceKey -Name Enabled -PropertyType DWord -Value 0 -Force | Out-Null
+Check 'repair exit 0' ((Invoke-Msi '/fa' 'repair.log' @()) -eq 0)
+$onC2 = Get-Snapshot
+Show-Snapshot 'REPAIRED' $onC2
+Check 'switch still off after repair'   ($onC2.menuChoice -eq '0')
+Check 'package registered after repair' ($onC2.package -ne '')
+
+Say ''
+Say '=== C3. upgrade over it, switched off ==='
+# The installed package, for phase D: uninstalling the first .msi after an
+# upgrade would find its ProductCode gone.
+$installedMsi = $Msi
+if ($UpgradeMsi) {
+    $wi = New-Object -ComObject WindowsInstaller.Installer
+    $db = $wi.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $wi, @((ConvertTo-FullPath $UpgradeMsi), 0))
+    $vw = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, @("SELECT ``Value`` FROM ``Property`` WHERE ``Property`` = 'ProductVersion'"))
+    $null = $vw.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $vw, $null)
+    $rec = $vw.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $vw, $null)
+    $upVersion = $rec.GetType().InvokeMember('StringData', 'GetProperty', $null, $rec, @(1))
+    $null = $vw.GetType().InvokeMember('Close', 'InvokeMethod', $null, $vw, $null)
+    foreach ($o in $rec, $vw, $db, $wi) { $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($o) }
+    # Package versions have four fields (Build-Package.ps1).
+    $upPackage = (@($upVersion -split '\.') + @('0', '0', '0', '0'))[0..3] -join '.'
+    $sinceC3 = (Get-Date).AddSeconds(-1)
+    $log3 = Join-Path $OutDir 'upgrade.log'
+    $p3 = Start-Process msiexec.exe -ArgumentList @('/i', "`"$(ConvertTo-FullPath $UpgradeMsi)`"", '/qn', '/l*v', "`"$log3`"") -Wait -PassThru
+    Say "    msiexec /i (upgrade to $upVersion) -> exit $($p3.ExitCode)   log=upgrade.log"
+    $installedMsi = $UpgradeMsi
+    Check 'upgrade exit 0' ($p3.ExitCode -eq 0)
+    $onC3 = Get-Snapshot
+    Show-Snapshot 'UPGRADED' $onC3
+    # Windows drops a package once nobody has it registered, on its own time:
+    # an old registration removed late must not take the new one with it.
+    Start-Sleep 15
+    $onC3b = Get-Snapshot
+    $logC3 = @(Get-ShellLog $sinceC3)
+    $logC3 | ForEach-Object { Say "      log: $_" }
+    $badC3 = @(Get-RunProblems $logC3)
+    $badC3 | ForEach-Object { Say "      ** $_" }
+    Check 'one 7zSTAR installed after upgrade'      ($onC3b.arpVersion -eq $upVersion)
+    Check 'new package registered after upgrade'    ($onC3.package -match ('^7zSTAR_' + [regex]::Escape($upPackage) + '_'))
+    Check 'still registered 15 s later'             ($onC3b.package -eq $onC3.package -and $onC3b.allUsers -ge 1)
+    Check 'switch still off after upgrade'          ($onC3b.menuChoice -eq '0')
+    Check 'upgrade registered what was staged'      (@($logC3 | Where-Object { $_ -match 'registering the staged .* failed' }).Count -eq 0)
+    Check 'every upgrade step ran to the end, exit 0' ($badC3.Count -eq 0 -and @($logC3 | Where-Object { $_ -match '\] --- run ' }).Count -ge 4)
+} else {
+    Say '    SKIP: no -UpgradeMsi given (build one with a higher version to test a same-family upgrade)'
+}
+
+Say ''
 Say '=== D. uninstall ==='
-Check 'uninstall exit 0' ((Invoke-Msi '/x' 'uninstall.log' @()) -eq 0)
+$sinceD = (Get-Date).AddSeconds(-1)
+Check 'uninstall exit 0' ((Invoke-Msi '/x' 'uninstall.log' @() $installedMsi) -eq 0)
+$logD = @(Get-ShellLog $sinceD)
+$logD | ForEach-Object { Say "      log: $_" }
 $onD = Get-Snapshot
 Show-Snapshot 'UNINSTALLED' $onD
 Check 'package gone after uninstall'    ($onD.package -eq '')
-Check 'certificate gone after uninstall' ($onD.trustedCerts -eq 0)
+# Windows may drop a package once its last user unregisters it, so an empty
+# list alone does not show SparseUnstage ran; its own log line does.
+Check 'package gone for all users'      ($onD.allUsers -eq 0)
+# By the run headers the script writes, plus the step's own result line.
+Check 'SparseUnstage ran'               (@($logD | Where-Object { $_ -match '\] --- run -Unstage \|.*\(system\)' }).Count -ge 1 -and
+                                         @($logD | Where-Object { $_ -match 'for all users$' -and $_ -match '\] (removed |no package to remove)' }).Count -ge 1)
+Check 'SparseForgetMenuChoice ran'      (@($logD | Where-Object { $_ -match '\] --- run -ForgetMenuChoice \|' }).Count -ge 1 -and
+                                         @($logD | Where-Object { $_ -match '\] (forgot menu choice|no menu choice to forget)' }).Count -ge 1)
+$badD = @(Get-RunProblems $logD)
+$badD | ForEach-Object { Say "      ** $_" }
+Check 'every uninstall step ran to the end, exit 0' ($badD.Count -eq 0 -and @($logD | Where-Object { $_ -match '\] --- run ' }).Count -ge 4)
+Check 'switch gone after uninstall'     ($onD.menuChoice -eq '')
+Check 'nothing trusted after uninstall' ($onD.trustedCerts -eq 0)
 Check 'files gone after uninstall'      ($onD.files -eq 0)
 Check 'clsid gone after uninstall'      ([string]::IsNullOrEmpty($onD.clsidServer))
 Check 'ARP gone after uninstall'        ($onD.arpVersion -eq '')
@@ -369,7 +538,9 @@ Show-Snapshot 'INSTALLED (SPARSE=0)' $onE
 Check 'SPARSE=0 still installs the program' ($onE.files -gt 0)
 Check 'SPARSE=0 keeps the classic menu'     ($onE.shellexFiles -eq $ShellExtId)
 Check 'SPARSE=0 trusts nothing'             ($onE.trustedCerts -eq 0)
+Check 'SPARSE=0 stages nothing'             ($onE.allUsers -eq 0)
 Check 'SPARSE=0 registers nothing'          ($onE.package -eq '')
+Check 'SPARSE=0 sets no switch'             ($onE.menuChoice -eq '')
 
 Say ''
 Say '=== F. uninstall after SPARSE=0 ==='

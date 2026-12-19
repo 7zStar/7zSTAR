@@ -65,31 +65,28 @@ jobs:
           & $wix extension add -g WixToolset.Util.wixext/6.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # Signing: nothing in the release is signed by a certificate authority,
-      # and no signing key is stored in GitHub. The one thing that is signed is
-      # the sparse MSIX inside the per-machine MSI (the Windows 11 first-level
-      # context menu): -CreateSigningCert makes a throwaway self-signed
-      # certificate for CN=7zSTAR project in this job's Cert:\CurrentUser\My,
-      # signs the MSIX with it and ships only its public half inside the MSI.
-      # The private key dies with the runner. A different certificate for every
-      # package (each architecture is its own job) is harmless: uninstalling removes every TrustedPeople
-      # certificate with that subject, and an upgrade removes the old version
-      # first. Consequence: the same tag built on another machine has other
-      # hashes, so SHA256SUMS is only valid for what this workflow uploaded.
-      # makeappx and signtool come from the Windows SDKs on the image
-      # (10.0.17763 to 10.0.26100 on windows-2022); Build-Package.ps1 throws if
-      # it cannot find them, so a missing SDK fails this step.
+      # Signing: nothing in the release is signed, and no signing key is
+      # stored in GitHub. The sparse MSIX inside the per-machine MSI (the
+      # Windows 11 first-level context menu) is unsigned on purpose: its
+      # publisher carries the unsigned-package OID, and the install stages it
+      # as SYSTEM, so no certificate is made, shipped or trusted. SHA256SUMS
+      # is only valid for what this workflow uploaded. makeappx comes from the
+      # Windows SDKs on the image (10.0.17763 to 10.0.26100 on windows-2022);
+      # Build-Package.ps1 throws if it cannot find it, so a missing SDK fails
+      # this step.
       - name: Package
         shell: pwsh
-        run: installer\Build-Package.ps1 -Platform ${{ matrix.platform }} -CreateSigningCert
+        run: installer\Build-Package.ps1 -Platform ${{ matrix.platform }}
 
-      # No certificate: the per-user package carries no sparse package.
+      # The per-user package carries no sparse package: an unsigned one can
+      # only be registered elevated.
       - name: Package (per-user msi)
         shell: pwsh
         run: installer\Build-Package.ps1 -Platform ${{ matrix.platform }} -PerUser
 
       # -RequireSparse fails the job if the per-machine MSI came out without
-      # its sparse package, which Build-Package.ps1 would only warn about.
+      # its sparse package or the custom actions that stage and register it;
+      # every package is checked to carry no certificate.
       - name: Check the packages' registry tables
         shell: pwsh
         run: installer\Test-MsiRegistry.ps1 -RequireSparse
@@ -182,13 +179,10 @@ jobs:
 
             Compare your download against `SHA256SUMS`. These artifacts are
             **not code-signed**, so Windows SmartScreen will warn on first run.
-            The only signature is on the Windows 11 context-menu package
-            inside the per-machine `.msi`: a self-signed certificate generated
-            while building that one package (each architecture has its own),
-            whose public half the installer adds to the machine's Trusted
-            People store and the uninstaller removes again.
-            It is not a certificate-authority signature and says nothing about
-            who built the package.
+            The Windows 11 context-menu package inside the per-machine `.msi`
+            is not signed either: the installer adds no certificate to the
+            machine, and removes the one 7-ZSTar 26.05.1 added if it is
+            still there.
 
             ## Packages
 

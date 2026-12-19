@@ -668,6 +668,51 @@ if ($haveSources) {
         }
     }
 
+    # The sparse package is unsigned (MAINTAINING.md Part 3.19). A merge or a
+    # revert that brings the certificate back would build, package and pass
+    # the MSI table checks only if those were updated too; these catch it in
+    # the source. The two publisher strings must also stay identical, or
+    # Setup-ShellIntegration.ps1 treats our own package as a stranger and
+    # removes it; and the family name installer\GUIDS.md gives must be the
+    # one that publisher yields. The upgrade conditions are the design: an
+    # upgrade keeps the user's App extensions choice and the staged package.
+    Check "sparse package stays unsigned and staged; upgrades keep the menu choice" {
+        $oid = 'OID.2.25.311729368913984317654407730594956997722=1'
+        $pkg = Get-Content (Join-Path $RepoRoot 'installer\Build-Package.ps1') -Raw
+        $setup = Get-Content (Join-Path $RepoRoot 'installer\Setup-ShellIntegration.ps1') -Raw
+        $wxs = Get-Content (Join-Path $RepoRoot 'installer\7zSTAR.wxs') -Raw
+        $a = [regex]::Match($pkg, '\$UnsignedPublisher\s*=\s*''([^'']+)''').Groups[1].Value
+        $b = [regex]::Match($setup, '\$PackagePublisher\s*=\s*''([^'']+)''').Groups[1].Value
+        if (-not $a.EndsWith(", $oid")) { return "Build-Package.ps1 `$UnsignedPublisher is not an unsigned-package publisher: '$a'" }
+        if ($a -cne $b) { return "publisher differs: Build-Package.ps1 '$a', Setup-ShellIntegration.ps1 '$b'" }
+        # Family name = name + '_' + Crockford base32 of the first 64 bits of
+        # SHA-256 over the UTF-16LE publisher (what Windows and Setup's
+        # Get-FamilyName compute). GUIDS.md lists it; the integration test
+        # derives it and must not carry a copy.
+        $h = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::Unicode.GetBytes($a))
+        $bits = (@(0..7 | ForEach-Object { [Convert]::ToString($h[$_], 2).PadLeft(8, '0') }) -join '') + '0'
+        $family = '7zSTAR_' + ((@(0..12 | ForEach-Object { '0123456789abcdefghjkmnpqrstvwxyz'[[Convert]::ToInt32($bits.Substring($_ * 5, 5), 2)] })) -join '')
+        $guids = Get-Content (Join-Path $RepoRoot 'installer\GUIDS.md') -Raw
+        if (-not $guids.Contains("``$family``")) { return "installer\GUIDS.md does not list the family name $family that the publisher yields" }
+        $sit = Get-Content (Join-Path $RepoRoot 'installer\Test-SparseIntegration.ps1') -Raw
+        if ($sit -match '7zSTAR_[0-9a-z]{13}') { return "Test-SparseIntegration.ps1 hard-codes a family name ($($Matches[0])); it must derive it" }
+        if ($pkg -match 'signtool|New-SelfSignedCertificate|Export-Certificate') { return 'Build-Package.ps1 signs or exports a certificate again' }
+        if ($wxs -match '7zSTAR\.cer|-TrustCert|-UntrustCert') { return '7zSTAR.wxs ships or trusts a certificate again' }
+        if ($setup -match 'Import-Certificate') { return 'Setup-ShellIntegration.ps1 imports a certificate again' }
+        if ($setup -notmatch 'RegisterByFamilyName') { return 'Setup-ShellIntegration.ps1 no longer registers the staged package by family name' }
+        if ($wxs -notmatch 'Id="SparseStage"[^>]*Impersonate="no"') { return '7zSTAR.wxs has no SYSTEM SparseStage action' }
+        if ($wxs -notmatch 'Id="SparseUnstage"[^>]*Impersonate="no"') { return '7zSTAR.wxs has no SYSTEM SparseUnstage action' }
+        # An upgrade must keep the user's App extensions choice and the staged
+        # package: both only go with a real uninstall (MAINTAINING.md 3.19).
+        foreach ($id in 'SparseForgetMenuChoice', 'SparseUnstage') {
+            $m = [regex]::Match($wxs, '<Custom Action="' + $id + '"[^>]*Condition="([^"]*)"')
+            if (-not $m.Success) { return "7zSTAR.wxs does not schedule $id" }
+            if ($m.Groups[1].Value -notmatch 'NOT UPGRADINGPRODUCTCODE') { return "7zSTAR.wxs: $id would run on an upgrade (no NOT UPGRADINGPRODUCTCODE)" }
+        }
+        $m = [regex]::Match($wxs, '<Custom Action="SparseUnregister"[^>]*Condition="([^"]*)"')
+        if (-not $m.Success -or $m.Groups[1].Value -match 'UPGRADINGPRODUCTCODE') { return '7zSTAR.wxs: SparseUnregister must run on an upgrade too' }
+    }
+
     Check "context menu still has the one-step tar.zst item" {
         $live = LiveCode 'CPP\7zip\UI\Explorer\ContextMenu.cpp'
         if (-not $live.Contains('CMD_REC( kCompressToTarZst')) {

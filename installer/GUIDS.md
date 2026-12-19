@@ -10,22 +10,26 @@ from official 7-Zip. **Do not regenerate them.**
 | `{E9471EF7-A2B2-46B9-95AB-E4421B50C777}` | **Shell extension CLSID** | `7zSTAR.wxs`, `sparse/AppxManifest.xml`, `CPP/7zip/Guid.txt`, `CPP/7zip/UI/Explorer/` |
 
 The sparse MSIX package that carries the Windows 11 context menu has an
-identity of its own, which is a name and a certificate subject rather than a
-GUID — but it behaves like one of these, so it belongs here:
+identity of its own, which is a name and a publisher rather than a GUID — but
+it behaves like one of these, so it belongs here:
 
 | Value | Role | Where |
 |---|---|---|
 | `7zSTAR` | MSIX `Identity/@Name` | `sparse/AppxManifest.xml`, `Setup-ShellIntegration.ps1` (`$PackageName`) |
-| `CN=7zSTAR project` | MSIX `Identity/@Publisher` **and** the signing certificate's subject | `Build-Package.ps1` (`$SigningCertSubject`), `Setup-ShellIntegration.ps1` (`$CertSubject`) |
+| `CN=7zSTAR project, OID.2.25.311729368913984317654407730594956997722=1` | MSIX `Identity/@Publisher` (unsigned package) | `Build-Package.ps1` (`$UnsignedPublisher`), `Setup-ShellIntegration.ps1` (`$PackagePublisher`); `build/Test-Smoke.ps1` checks the two are identical and carry the OID; `Test-SparseIntegration.ps1` reads Setup's copy |
+| `7zSTAR_pnwy0e3ybam96` | package family name that follows from the two | `Setup-ShellIntegration.ps1` computes it (`Get-FamilyName`), and so do `Test-SparseIntegration.ps1` (`$Family`, `$MenuChoiceKey`) and `build/Test-Smoke.ps1`, which checks it against this table; it keys the user's App extensions switch under `Setup-ShellIntegration.ps1`'s `$MenuChoiceRoot` |
 
-Publisher is not written into the manifest by hand: `Build-Package.ps1`
-substitutes the signing certificate's own subject, because Windows refuses to
-deploy a package whose `Identity/@Publisher` and signature disagree. The
-literal above is only the *search key* used to find the certificate, and the
-value `Setup-ShellIntegration.ps1` matches on when it removes the certificate
-at uninstall. Moving from the current self-signed certificate to a CA-issued
-one means changing those two strings together — or issuing the new certificate
-with the same subject, which changes nothing at all.
+The package is not signed. The OID attribute is what Windows requires of an
+unsigned package's publisher
+(<https://learn.microsoft.com/windows/msix/package/unsigned-package>), so the
+two strings above must stay identical. Changing the publisher changes the
+family name, and with it every user's App extensions switch and any
+registration a second account made by hand. Up to the 26.06.1 test builds the
+package was signed with a self-signed `CN=7zSTAR project` (family
+`7zSTAR_279qz9cd4ta6r`); `Setup-ShellIntegration.ps1` removes that package and
+certificate when it finds them. Moving to a CA-issued or Store signature later
+means a publisher equal to that certificate's subject, without the OID - a new
+family again.
 
 ## Why not upstream's
 

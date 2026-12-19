@@ -65,31 +65,31 @@
   <!-- Per-scope GUIDs of the registry-keyed components; why in the file. -->
   <?include ComponentGuids.wxi ?>
 
-  <!-- Sparse MSIX package (Windows 11 first-level context menu):
-       - Under perMachine: included when Sparse is defined.
-       - Under perUser: included ONLY when SparseUser is defined; the default
-         leaves it out.
-       When included under perUser, the certificate custom actions run with
-       Impersonate="yes" (no SYSTEM, no elevation) - and that is not enough
-       with a self-signed certificate. Measured 2026-10-17 on Windows 11
-       26200: the installing user, unelevated, puts the certificate into
-       CurrentUser\TrustedPeople and Add-AppxPackage still fails 0x800B0109;
-       adding it to LocalMachine\TrustedPeople, which needs elevation, is
-       what makes registration work. So a SparseUser build installs without
-       the Windows 11 entry. It is kept for a CA-issued certificate, which
-       needs no local trust step (Microsoft's documentation; not measured). -->
-  <?ifdef PerUser ?>
-    <?ifdef SparseUser ?>
-      <?define IncludeSparse = "1" ?>
-      <?define SparseCertImpersonate = "yes" ?>
-      <?define SparseCertStore = "Cert:\CurrentUser\TrustedPeople" ?>
-    <?endif ?>
-  <?else ?>
+  <!-- Sparse MSIX package (Windows 11 first-level context menu): per-machine
+       only, when Build-Package.ps1 passes Sparse=1. The package is unsigned,
+       and Windows registers an unsigned package with executable content only
+       for an elevated caller (Add-AppxPackage fails 0x80073D2B otherwise,
+       measured 2026-12-18 on Windows 11 26300), which a per-user install is
+       not. -->
+  <?ifndef PerUser ?>
     <?ifdef Sparse ?>
       <?define IncludeSparse = "1" ?>
-      <?define SparseCertImpersonate = "no" ?>
-      <?define SparseCertStore = "Cert:\LocalMachine\TrustedPeople" ?>
     <?endif ?>
+  <?endif ?>
+
+  <!-- The SYSTEM custom actions' PowerShell, by full path. msiexec hands the
+       installing account's TEMP on to its SYSTEM actions (measured), so the
+       rest of that environment may follow. Measured 2026-12-19 (Windows 11
+       26300): a fake powershell.exe first in the installer process's PATH, or
+       in the installing user's PATH, was NOT run by the SYSTEM actions - the
+       system one was. The full path does not rely on that search order.
+       Formatted by the installer when it schedules the action. [SystemFolder]
+       in the x86 package: System32 on 32-bit Windows, SysWOW64 on 64-bit, the
+       same 32-bit host the bare name gave. -->
+  <?if $(sys.BUILDARCH) = "x86" ?>
+    <?define SystemPowerShell = "[SystemFolder]WindowsPowerShell\v1.0\powershell.exe" ?>
+  <?else ?>
+    <?define SystemPowerShell = "[System64Folder]WindowsPowerShell\v1.0\powershell.exe" ?>
   <?endif ?>
 
   <!-- Must match the CLSID compiled into the shell extension
@@ -264,9 +264,8 @@
       line is overridden by the SetDirectory below.
 
       Because the install folder holds what runs with more than an ordinary
-      user's rights: Setup-ShellIntegration.ps1, run by SparseTrustCert and
-      SparseUntrustCert as SYSTEM and by the impersonated custom actions as
-      the installing administrator, elevated; and 7-zip.dll, which every
+      user's rights: Setup-ShellIntegration.ps1, run by the custom actions
+      with Impersonate="no" as SYSTEM; and 7-zip.dll, which every
       user's Explorer loads. Program Files is writable by administrators only.
       A folder made elsewhere inherits its parent's permissions instead, and
       under C:\ that includes Modify for every Authenticated User: measured, a
@@ -475,11 +474,12 @@
 
       <Component>
         <!-- Not inside the sparse fragment: this script also cleans up file
-             associations at uninstall, which a build without a signing
-             certificate still has to do. Installed rather than run from a temp
-             copy so it can be used by hand afterwards - package registration
-             is per user and the custom actions only ever run for whoever
-             installed, so a second account repairs it with -Register.
+             associations at uninstall, which a build without the sparse
+             package (-SkipSparse, per-user) still has to do. Installed rather
+             than run from a temp copy so it can be used by hand afterwards -
+             package registration is per user and the custom actions only ever
+             run for whoever installed, so a second account registers the
+             already staged package with -Register.
              -Status prints what is and is not in place. -->
         <File Source="Setup-ShellIntegration.ps1" KeyPath="yes" />
       </Component>
@@ -541,7 +541,7 @@
                   Execute="deferred" Impersonate="yes" Return="ignore" />
     <?ifndef PerUser ?>
     <CustomAction Id="RemoveLegacyMachineAssociations" Directory="INSTALLFOLDER"
-                  ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -RemoveLegacyAssociations -Machine"
+                  ExeCommand="&quot;$(var.SystemPowerShell)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -RemoveLegacyAssociations -Machine"
                   Execute="deferred" Impersonate="no" Return="ignore" />
     <?endif ?>
     <InstallExecuteSequence>
@@ -570,10 +570,11 @@
       both registrations, so the installing user sees the entry there twice;
       that is accepted (MAINTAINING.md Part 3.12).
 
-      Present only when Build-Package.ps1 had a certificate to sign with
-      (-d Sparse=1 for per-machine, -d SparseUser=1 for per-user). Without it
-      the package still installs and still gets the classic menu - the Windows
-      11 entry is the only thing missing.
+      Per-machine only, and left out by Build-Package.ps1 -SkipSparse. Without
+      it the package still installs and still gets the classic menu - the
+      Windows 11 entry is the only thing missing. The MSIX is unsigned (its
+      publisher carries the unsigned-package OID), so there is no certificate
+      to ship or trust.
 
       Both registrations are kept deliberately. They drive the same CLSID, and
       keeping the classic one is what makes the entry survive for users who
@@ -582,15 +583,6 @@
     <ComponentGroup Id="SparsePackage" Directory="INSTALLFOLDER">
       <Component>
         <File Source="7zSTAR.msix" KeyPath="yes" />
-      </Component>
-      <Component>
-        <!-- Public half of the signing certificate. Self-signed, so it has to
-             be trusted locally before deployment will accept the package;
-             SparseTrustCert below does that with the install's own elevation
-             (per-machine) or standard user context (per-user).
-             Ships as a file rather than being embedded in the custom action so
-             that what is trusted can be inspected before and after. -->
-        <File Source="7zSTAR.cer" KeyPath="yes" />
       </Component>
       <!-- The manifest's three logos, also laid down as loose files under the
            install folder. For a package with an external location, Settings >
@@ -620,47 +612,69 @@
       and the script defaults every path to its own directory, so nothing has
       to be passed in.
 
-      Elevation differs by step and install scope:
-        TrustCert/UntrustCert  Impersonate="no"  (per-machine) - LocalMachine\TrustedPeople
-                                                               needs the elevated service.
-                               Impersonate="yes" (per-user)    - CurrentUser\TrustedPeople
-                                                               without elevation, which
-                                                               deployment does not trust
-                                                               (see the note at the top).
-        Register/Unregister    Impersonate="yes" (both)        - Appx registration is per
-                                                               user; as SYSTEM it would
-                                                               register for the wrong one.
+      Elevation differs by step:
+        RemoveOldCerts,     Impersonate="no"  - LocalMachine\TrustedPeople and
+        Stage, Unstage                          the machine-wide package store
+                                                need the elevated service.
+        Register,           Impersonate="yes" - Appx registration is per user;
+        Unregister,                             as SYSTEM it would register for
+        ForgetMenuChoice                        the wrong one. The menu choice
+                                                is the same user's HKCU.
+      As SYSTEM, RemoveOldCerts reaches LocalMachine\TrustedPeople only - the
+      CurrentUser store it sees is SYSTEM's. The installing user's own copies
+      of an old certificate are removed by Register, which runs as that user
+      and needs no elevation for its own store.
+      Why Stage and Register are two steps: the package is unsigned, and
+      Windows takes an unsigned package with executable content only from an
+      elevated caller (0x80073D2B otherwise). An impersonated deferred action
+      is elevated only when msiexec itself was started elevated; started from
+      Explorer and elevated through UAC, it runs at medium integrity
+      (measured 2026-12-18 on Windows 11 26300). So SYSTEM stages the package
+      and the user's own action registers what is staged, which needs no
+      elevation.
 
       Return="ignore" throughout: failing to get the Windows 11 entry must not
       fail the installation, because everything else - including the classic
       context menu - is already in place by then. That does hide failures, and
       an /l*v log does not help: measured, the MSI captures nothing a
       Directory-type custom action writes to stdout. So the script keeps its
-      own log, %TEMP%\7zSTAR-shell-setup.log - C:\Windows\Temp for the
-      elevated pair, the user's temp for the impersonated pair.
+      own logs: the impersonated actions append to the installing user's
+      %TEMP%\7zSTAR-shell-setup.log; the SYSTEM ones each create a new
+      C:\Windows\Temp\7zSTAR-shell-setup-<steps>-<time>-<random>.log. Not
+      %TEMP% for SYSTEM: measured 2026-12-18 on Windows 11 26300, msiexec
+      hands the installing account's TEMP on to its SYSTEM actions, and a
+      file SYSTEM appends to in a directory that account controls could be
+      redirected anywhere (Setup-ShellIntegration.ps1, $LogPath).
     -->
-    <CustomAction Id="SparseTrustCert" Directory="INSTALLFOLDER"
-                  ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -TrustCert -CertStore &quot;$(var.SparseCertStore)&quot;"
-                  Execute="deferred" Impersonate="$(var.SparseCertImpersonate)" Return="ignore" />
+    <CustomAction Id="SparseRemoveOldCerts" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;$(var.SystemPowerShell)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -RemoveOldCerts"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="SparseStage" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;$(var.SystemPowerShell)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -Stage"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <CustomAction Id="SparseUnstage" Directory="INSTALLFOLDER"
+                  ExeCommand="&quot;$(var.SystemPowerShell)&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -Unstage"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
     <CustomAction Id="SparseRegister" Directory="INSTALLFOLDER"
                   ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -Register"
                   Execute="deferred" Impersonate="yes" Return="ignore" />
     <CustomAction Id="SparseUnregister" Directory="INSTALLFOLDER"
                   ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -Unregister"
                   Execute="deferred" Impersonate="yes" Return="ignore" />
-    <CustomAction Id="SparseUntrustCert" Directory="INSTALLFOLDER"
-                  ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -UntrustCert -CertStore &quot;$(var.SparseCertStore)&quot;"
-                  Execute="deferred" Impersonate="$(var.SparseCertImpersonate)" Return="ignore" />
+    <CustomAction Id="SparseForgetMenuChoice" Directory="INSTALLFOLDER"
+                  ExeCommand="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Setup-ShellIntegration.ps1&quot; -ForgetMenuChoice"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
 
     <!--
       Opt-out: msiexec /i 7zSTAR-<version>-<arch>.msi SPARSE=0
 
-      Trusting a self-signed certificate machine-wide is a decision somebody
-      may reasonably decline, and declining should not cost them the whole
-      installer. With SPARSE=0 the files are still laid down but nothing is
-      trusted and nothing is registered, so 7zSTAR behaves the way it does on
-      Windows 10: present, under "Show more options". Setup-ShellIntegration.ps1
-      -TrustCert -Register turns it on later without reinstalling.
+      With SPARSE=0 the files are still laid down but nothing is registered,
+      so 7zSTAR behaves the way it does on Windows 10: present, under "Show
+      more options". To turn it on later without reinstalling, an
+      administrator runs Setup-ShellIntegration.ps1 -Stage once, and each
+      account that wants the entry runs it with -Register, unelevated: run
+      from an administrator's PowerShell, -Register would register the
+      administrator's account.
 
       Secure="yes" puts it in SecureCustomProperties. Without that, a property
       set on the command line does not survive the handoff to the elevated
@@ -672,28 +686,40 @@
     <InstallExecuteSequence>
       <!-- Before RemoveFiles, or the script it runs has already been deleted.
            Not gated on SPARSE: an uninstall has to clean up whatever an
-           earlier install left, whatever it was told at the time. Both modes
-           are no-ops when there is nothing registered or trusted.
+           earlier install left, whatever it was told at the time. It is a
+           no-op when nothing is registered.
 
            &Main=2 as well as REMOVE=ALL: AllowAbsent="no" stops the wizard
            offering to drop the Main feature, but it does not stop
            `msiexec /x ... REMOVE=Main` on the command line. That path deletes
-           the three files through normal component tracking while REMOVE is
+           the files through normal component tracking while REMOVE is
            "Main", not "ALL" - which would strip the package from disk and
-           leave its registration and our certificate behind. The feature
-           action state catches both. -->
+           leave its registration behind. The feature action state catches
+           both. -->
       <Custom Action="SparseUnregister" Before="RemoveFiles"
               Condition="REMOVE=&quot;ALL&quot; OR &amp;Main=2" />
-      <Custom Action="SparseUntrustCert" After="SparseUnregister"
-              Condition="REMOVE=&quot;ALL&quot; OR &amp;Main=2" />
-      <!-- After InstallFiles, so the .msix, the .cer and the script exist.
+      <!-- The user's App extensions switch for 7zSTAR goes only with a real
+           uninstall. The uninstall half of an upgrade runs with
+           UPGRADINGPRODUCTCODE set and keeps it, so a user who switched
+           7zSTAR off in Settings still has it off after the upgrade (Register
+           writes the switch only when it is missing). -->
+      <Custom Action="SparseForgetMenuChoice" After="SparseUnregister"
+              Condition="(REMOVE=&quot;ALL&quot; OR &amp;Main=2) AND NOT UPGRADINGPRODUCTCODE" />
+      <!-- The staged package, for every account, also only with a real
+           uninstall: on an upgrade the new version is staged over it. -->
+      <Custom Action="SparseUnstage" After="SparseForgetMenuChoice"
+              Condition="(REMOVE=&quot;ALL&quot; OR &amp;Main=2) AND NOT UPGRADINGPRODUCTCODE" />
+      <!-- After InstallFiles, so the .msix, the logos and the script exist.
            NOT REMOVE covers install, repair and the install half of a major
            upgrade; the uninstall half runs with REMOVE=ALL and is skipped.
            An unset SPARSE is the empty string, which is not "0", so the
-           default is on. -->
-      <Custom Action="SparseTrustCert" After="InstallFiles"
+           default is on. RemoveOldCerts is not gated on SPARSE: whatever an
+           older build trusted should go either way. -->
+      <Custom Action="SparseRemoveOldCerts" After="InstallFiles"
+              Condition="NOT REMOVE" />
+      <Custom Action="SparseStage" After="SparseRemoveOldCerts"
               Condition="NOT REMOVE AND SPARSE &lt;&gt; &quot;0&quot;" />
-      <Custom Action="SparseRegister" After="SparseTrustCert"
+      <Custom Action="SparseRegister" After="SparseStage"
               Condition="NOT REMOVE AND SPARSE &lt;&gt; &quot;0&quot;" />
     </InstallExecuteSequence>
   </Fragment>
