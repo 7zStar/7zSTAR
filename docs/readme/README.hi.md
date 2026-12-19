@@ -1,4 +1,4 @@
-<!-- synced-with: README.md @ 039715e -->
+<!-- synced-with: README.md @ b009d2c -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../logo/wordmark-dark@3x.png">
   <img src="../logo/wordmark-light@3x.png" alt="7zSTAR" width="230">
